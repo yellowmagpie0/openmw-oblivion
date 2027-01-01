@@ -507,6 +507,20 @@ function ui.corridor(segment, points, aim, report)
     end
 end
 
+function ui.escortPassage(step, point, aim)
+    local foe = nearest({0x1770c, 0x17752}, 118)
+    local p = self.position
+    local x, y = aim(foe and foe.position + vec(0, 0, 75) or vec(point.x, point.y, p.z + 100))
+    local action = ui.bankAction(false, point, x)
+    if foe then
+        action = math.abs(x) < 400 and math.abs(y) < 540 and 'strike' or 'align'
+    elseif step == 6 and (point - p):length() < 90 and math.abs(x) < 500 then
+        action = 'jump'
+    end
+    print('UI passage ' .. action)
+    return x, y
+end
+
 function ui.stairs(point, rat)
     -- The collision edge of the stone stairs lies inside the navigation mesh.
     if self.position.y > 426 and rat.position.y > 925 then

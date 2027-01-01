@@ -31,6 +31,7 @@ def build_course(args, out):
     config = files["config/openmw.cfg"]
     config["content"] = (config["content"].replace("start=ImperialDungeon01\n", "")
                          .replace("skip-menu=1", "skip-menu=0").replace("new-game=1", "new-game=0"))
+    files["config/settings.cfg"]["content"] += "\n[Game]\ndifficulty = 0\n"
     observer = files["test-data/scripts/tutorial_passage_observer.lua"]
     observer["content"] = adapt_observer(observer["content"])
     data.update(name="Oblivion title, new game and tutorial escape", terminate_after_actions=False,

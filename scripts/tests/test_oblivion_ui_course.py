@@ -78,6 +78,7 @@ class OblivionUiCourseTest(unittest.TestCase):
         config = self.files["config/openmw.cfg"].splitlines()
         self.assertIn("new-game=0", config)
         self.assertIn("skip-menu=0", config)
+        self.assertIn("difficulty = 0", self.files["config/settings.cfg"].splitlines())
         self.assertFalse(any(line.startswith("start=") for line in config))
         self.assertFalse(any("load-savegame" in arg for arg in self.course_data["command"]))
         self.assertFalse(self.course_data["terminate_after_actions"])
@@ -229,6 +230,8 @@ class OblivionUiCourseTest(unittest.TestCase):
         branch = steps[-1]
         self.assertRegex("UI passage align", branch["pattern"])
         self.assertEqual(branch["cases"]["align"][0]["type"], "sleep")
+        self.assertIn({"type": "key", "value": "e"}, branch["cases"]["jump"])
+        self.assertIn({"type": "mouse_down", "button": 1}, branch["cases"]["strike"])
         self.assertLess(branch["cases"]["step"][0]["seconds"], branch["cases"]["walk"][0]["seconds"])
         self.assertIn("print('Adaptive route complete')\n  print('UI passage align')", self.lua)
 

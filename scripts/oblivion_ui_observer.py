@@ -154,8 +154,8 @@ def targets(parts):
 def exit_route(parts):
     marker = "print('Adaptive route complete')"
     text = change(parts[55], marker, marker + "\n  print('UI passage align')")
-    marker = "print(string.format('Adaptive route aim x=%d y=%d point=%d',x,y,step))"
-    parts[55] = change(text, marker, marker + "\n  print('UI passage '..ui.bankAction(false,p,x))")
+    parts[55] = change(text, "local x,y=aim(util.vector3(p.x,p.y,self.position.z+100))",
+                       "local x,y=ui.escortPassage(step,p,aim)")
     marker = "print(string.format('Baurus activation aim x=%d y=%d',x,y))"
     parts[62] = change(parts[62], marker, marker + "\n  ui.greetBaurus(b,x,y)")
     parts[64] = change(parts[64], "5011.9,9344.1,-1440", "5055.0,9344.1,-1440")

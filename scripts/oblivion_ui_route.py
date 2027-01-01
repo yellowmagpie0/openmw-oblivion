@@ -463,7 +463,10 @@ def escort(segment, a):
         if steps[0].get("values") != ["Shift_L", "w"]:
             raise ValueError("Missing escort passage run")
         steps.pop(0)
-        steps.append(branch("UI passage", 25, align=[sleep(.1)], walk=[hold("w", .94)], step=[hold("w", .31)]))
+        steps.insert(0, RESPONSE)
+        steps.append(branch("UI passage", 25, align=[sleep(.1)], walk=[hold("w", .94)], step=[hold("w", .31)],
+                            jump=[press("w"), sleep(.12), key("e"), sleep(.65), release("w")], strike=hit(1.28, .8)))
+        a[3]["cleanup_actions"].append(MOUSE_UP)
     if segment == 60:
         return [*a[:12], wait(CHARGEN + "73"), sleep(1),
                 repeat(a[12]["pattern"], [hold("w", .82), sleep(.38)], 12, 55), *a[12:]]
