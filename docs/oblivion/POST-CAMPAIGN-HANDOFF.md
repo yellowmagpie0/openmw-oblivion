@@ -571,8 +571,16 @@ map. Keep `d022/KnightsBeforePenitentChoice` at stage 5. F1 owns the
 Prophet’s deferred `IsTalking` preaching query in `d022/process.log`.
 Relic restrictions, companion outcomes and other alternatives remain open.
 
-**Next is D6, accept Vicente’s Dark Gift.** Start from the earned
-`db17-09/DarkCleanLonelyAccepted` under `build/bruma-integration/replay`
-with installed base data at normal difficulty. Check the acceptance
-and the first sleep through a fresh process. E7 owns the later
-vampire transformation and feeding.
+**D6 [Vicente’s Dark Gift](DARK-BROTHERHOOD-PLAYTHROUGH.md#accepting-the-dark-gift).**
+The earned stage-10 refusal save accepted the repeat offer at normal
+difficulty. Keep `d024/DarkGiftAccepted` at stage 20.
+One hour in Sanctuary bed 04BBD5 and completion of the level-up menu
+advanced to stage 100 with Porphyric Hemophilia.
+`d025/DarkGiftFirstSleepCold` retains the disease and all three stages.
+E7 owns incubation and transformation. Martin’s alternate artifact
+sacrifice and other guild alternatives remain open.
+
+**Next is D7, review Shivering Isles coverage.** Reconcile the
+installed quest inventory with both saved endings, the verified
+weather power and the outstanding side quests. Run the Milestone D
+integration checks and carry unresolved branches forward.

@@ -478,6 +478,31 @@ On the continuous replay after the Fort Sutch distance fix, the 24-hour wait out
 
 Hourly rest now looks at references in all loaded cells as well as the public registry. In `dark-chorrol-prison-guard-99c`, Bendu resumed after Baenlin’s death, reported to Vicente, accepted the prison contract and waited 24 hours in the same session. The three binary saves passed `scripts/verify_dark_prison_wait.py`. The clock advanced 24.018 hours including ordinary play, and rest left the disabled guard’s actor values and update time unchanged. The original exception, winning placement and replay are recorded in `prison-guard-rest-99`. All 6 selected resident lookup, resource restoration and projection checks passed in `prison-guard-rest-engine-99`.
 
+### Accepting the Dark Gift
+
+The separate `d024` branch started from the earned
+`db17-09/DarkCleanLonelyAccepted` save (`b94b6e362759`) at normal
+difficulty. Darkness Eternal was at stage 10 after the earlier refusal.
+Bendu crossed from the training room to the Sanctuary and met Vicente
+in the living quarters. The repeat Dark Gift topic offered both
+answers. Acceptance ran 04CE45 and reached stage 20 with no disease in
+`DarkGiftAccepted`.
+
+Bendu used bed 04BBD5 for one hour. The pending level-up offered three
+choices, and Bendu selected Willpower, Speed and Endurance at +5 each.
+After the level-up window closed, the original quest script granted
+Porphyric Hemophilia (03DB3D) and advanced to stage 100.
+`d025/DarkGiftFirstSleepCold` (`b5e2ed03472b`) keeps stages 10, 20
+and 100, and a single disease with its five-point Drain Fatigue
+effect. The first attempt to save while the level-up window was open
+timed out. The save after closing it and the fresh-process resave both
+succeeded. The receipt comparison is `dark-gift-review.jsonl` under
+`/mnt/work/openmw/b-01b1e0a2d8`.
+
+The result covers the gift and initial disease. E7 owns incubation
+and transformation. Vicente's death and stages 115 and 116 remain
+open.
+
 ## The Lonely Wanderer
 
 At the Tiber Septim Hotel, Augusta’s clue set stage 18. Atraena initially refused to confide in Bendu. After he used Voice of the Emperor, her original dialogue set stage 19 and named Lorkmir’s house. Bendu met Faelian on his walk through the Talos Plaza District. On learning that Bendu had no skooma, Faelian named his dealer in Bravil and set stage 20. Two Mythic Dawn agents interrupted travel. Bendu escaped through the Elven Gardens gate. The city and dialogue saves are in `dark-lonely-21`.
