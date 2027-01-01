@@ -30,8 +30,8 @@ cmake --build build --target esmtool components-tests -j2
 ./build/components-tests --gtest_filter='ESM4RawRecord.*'
 python3 scripts/oblivion_compat.py baseline \
   --build build \
-  --oblivion-data "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data" \
-  --morrowind-data "/home/maciek/.local/share/Steam/steamapps/common/Morrowind/Data Files" \
+  --oblivion-data "$HOME/.local/share/Steam/steamapps/common/Oblivion/Data" \
+  --morrowind-data "$HOME/.local/share/Steam/steamapps/common/Morrowind/Data Files" \
   --census-all --require-lossless-tes4 \
   --output build/oblivion-compat/m1
 ```
@@ -74,7 +74,7 @@ ASAN_OPTIONS='detect_leaks=1:halt_on_error=1:abort_on_error=1' \
 UBSAN_OPTIONS='print_stacktrace=1:halt_on_error=1' \
   python3 scripts/oblivion_compat.py baseline \
   --build build-oblivion-sanitized \
-  --oblivion-data "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data" \
+  --oblivion-data "$HOME/.local/share/Steam/steamapps/common/Oblivion/Data" \
   --census-all --require-lossless-tes4 \
   --output build/oblivion-compat/m1-sanitized
 ```

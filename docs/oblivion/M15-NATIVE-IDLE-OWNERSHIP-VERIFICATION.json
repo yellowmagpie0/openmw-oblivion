@@ -34,7 +34,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+            "build",
             "--target",
             "openmw",
             "openmw-tests",
@@ -48,7 +48,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -57,11 +57,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-idle-resource-normal-03/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-idle-resource-normal-03/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -105,7 +105,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "openmw",
             "openmw-tests",
@@ -119,7 +119,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -128,11 +128,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-idle-resource-sanitized-03/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-idle-resource-sanitized-03/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -176,7 +176,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "openmw",
             "openmw-tests",
@@ -190,7 +190,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -199,11 +199,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_filter=NativeIdleResourceTest.*:NativeIdleWorldResourceTest.*:OblivionWorldTest.NativeGetUp*:OblivionWorldTest.GetUp*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-idle-resource-leaks-01/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-idle-resource-leaks-01/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,

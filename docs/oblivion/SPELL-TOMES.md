@@ -1,7 +1,7 @@
 # Spell Tomes
 
 [Normal-difficulty controls and evidence](HORSE-ARMOR.md)
-in `/mnt/work/openmw/b-01b1e0a2d8`. Runtime 3c18c21619fb.
+in `build/evidence/b-01b1e0a2d8`. Runtime 3c18c21619fb.
 Start with the earned level 5 `b232/Outside` 888ab1316819
 at Arkved's Tower. No supplied items or spells.
 Oblivion.esm followed by DLCSpellTomes.esp 3146d1f39366

@@ -96,12 +96,12 @@
   "normal_runtime": {
     "passed": true,
     "scope": "Real stalled-stage50 checkpoint advances52/54/56 with existing passive6-input course; not full escape acceptance",
-    "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/waiting-follower-yield-01/retained-saves/3-0003-Quicksave.omwsave",
+    "save": "build/oblivion-compat/sewer-escape/waiting-follower-yield-01/retained-saves/3-0003-Quicksave.omwsave",
     "save_sha256": "37362b980a39151003c28095f25d54426e75d3c27a676c356e65ba0e2d45d3ef",
     "native_save_exact": true,
     "entry": {
       "passed": true,
-      "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-after-birthsign-01/retained-saves/3-0023-Quicksave.omwsave",
+      "source_save": "build/oblivion-compat/sewer-escape/remaining-after-birthsign-01/retained-saves/3-0023-Quicksave.omwsave",
       "source_save_sha256": "16b9f120e35fe5daee2f93d675d6b09254caafacf6fab52146f8aa383376c2c9",
       "whole_state_restore": true,
       "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",

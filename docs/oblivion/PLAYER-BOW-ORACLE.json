@@ -2,15 +2,15 @@
   "status": "reused independent native rules; real runtime integration remains active",
   "identity": {
     "Oblivion.exe": {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Oblivion.exe",
+      "path": "build/local/steam/steamapps/common/Oblivion/Oblivion.exe",
       "sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6"
     },
     "Data/Oblivion.esm": {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
       "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
     },
     "mesh_archive": {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Meshes.bsa",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Meshes.bsa",
       "sha256": "d05bb62f933856105536beb06c26bcdf5fa37f685152a39ece587e7f26b4e99b",
       "bytes": 671405897,
       "scope": "Installed mesh/animation archive used by real bow courses; winning WEAP/AMMO model paths and historical stock KF/Arrow:0 provenance are separate checks."

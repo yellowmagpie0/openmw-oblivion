@@ -244,13 +244,13 @@
         "start_ticks": 1040585,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/normal-crypt-skeleton-close-baseline-02/config",
+          "build/oblivion-compat/crypt-skeleton/normal-crypt-skeleton-close-baseline-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/security-use/sanitized-final-security-level-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/security-use/sanitized-final-security-level-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "9160a1218eb1b89d5a2b2370ef9e63e7d7bdd1f874d53153b9021d248c1312d2"
       },
@@ -339,13 +339,13 @@
         "start_ticks": 1146976,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/normal-crypt-skeleton-melee-equip-01/config",
+          "build/oblivion-compat/crypt-skeleton/normal-crypt-skeleton-melee-equip-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/security-use/sanitized-final-security-level-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/security-use/sanitized-final-security-level-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "f4d77bae4f93f3f4937d421f11bda789f670104e0cc7ce27cbf7d4fa48ec2ff1"
       },
@@ -434,13 +434,13 @@
         "start_ticks": 1192722,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/normal-crypt-skeleton-weapon-restart-01/config",
+          "build/oblivion-compat/crypt-skeleton/normal-crypt-skeleton-weapon-restart-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/normal-crypt-skeleton-melee-equip-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crypt-skeleton/normal-crypt-skeleton-melee-equip-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "f4d77bae4f93f3f4937d421f11bda789f670104e0cc7ce27cbf7d4fa48ec2ff1"
       },
@@ -529,13 +529,13 @@
         "start_ticks": 1221856,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-equip-01/config",
+          "build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-equip-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/security-use/sanitized-final-security-level-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/security-use/sanitized-final-security-level-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "04f5afa98651e3754421e5895c9a49ad85a5f0906727153ae4e708acce204f1d"
       },
@@ -561,13 +561,13 @@
           "start_ticks": 1221856,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-equip-01/config",
+            "build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-equip-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/security-use/sanitized-final-security-level-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/security-use/sanitized-final-security-level-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "04f5afa98651e3754421e5895c9a49ad85a5f0906727153ae4e708acce204f1d"
         },
@@ -578,7 +578,7 @@
           "SDL_AUDIODRIVER": "dummy",
           "LIBGL_ALWAYS_SOFTWARE": "1",
           "__GLX_VENDOR_LIBRARY_NAME": "mesa",
-          "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-equip-01/sdl-input.so"
+          "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-equip-01/sdl-input.so"
         }
       }
     },
@@ -650,13 +650,13 @@
         "start_ticks": 1252855,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-restart-01/config",
+          "build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-restart-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-equip-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-equip-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "04f5afa98651e3754421e5895c9a49ad85a5f0906727153ae4e708acce204f1d"
       },
@@ -682,13 +682,13 @@
           "start_ticks": 1252855,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-restart-01/config",
+            "build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-restart-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-equip-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-equip-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "04f5afa98651e3754421e5895c9a49ad85a5f0906727153ae4e708acce204f1d"
         },
@@ -699,7 +699,7 @@
           "SDL_AUDIODRIVER": "dummy",
           "LIBGL_ALWAYS_SOFTWARE": "1",
           "__GLX_VENDOR_LIBRARY_NAME": "mesa",
-          "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-restart-01/sdl-input.so"
+          "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/crypt-skeleton/sanitized-crypt-skeleton-weapon-restart-01/sdl-input.so"
         }
       }
     }

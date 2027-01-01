@@ -14,10 +14,10 @@
     "runner_pid": 218936,
     "game_pid": 218963,
     "argv": [
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+      "build/openmw",
       "--replace=config",
       "--config",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-07/config",
+      "build/oblivion-compat/sewer-escape/full-escape-continuous-07/config",
       "--no-sound=1",
       "--no-grab"
     ],
@@ -125,7 +125,7 @@
     "live": "live-3-19.json",
     "live_sha256": "c234627fcc7865424cda0266c65810d740b355a78dc551a205363ee5f0e163d9",
     "result": "committed",
-    "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-07/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+    "save": "build/oblivion-compat/sewer-escape/full-escape-continuous-07/userdata/saves/Bendu_Olo/Quicksave.omwsave",
     "save_sha256": "f184c23730950df347fec11b968c870bc6b3685e8f0e8f5955eb8337eb305648",
     "target": "dynamic:player:0000000000000001"
   },

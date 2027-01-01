@@ -377,14 +377,14 @@
       "start_ticks": 42646744,
       "observed_utc": "2026-11-17T11:19:22.034387+00:00",
       "cmdline": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+        "build/m15-sanitize/components-tests",
         "--gtest_filter=*",
         "--gtest_repeat=1",
         "--gtest_shuffle=0",
-        "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-blood-feast/sanitized-components-final-01/components.xml",
+        "--gtest_output=xml:build/oblivion-compat/kvatch-blood-feast/sanitized-components-final-01/components.xml",
         ""
       ],
-      "executable": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+      "executable": "build/m15-sanitize/components-tests",
       "binary_sha256": "31a252b6f91d45d8274f5287d4410399b5b88020568a100ab5fa69d23d4d62f6",
       "environment": {
         "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
@@ -411,14 +411,14 @@
       "start_ticks": 42660849,
       "observed_utc": "2026-11-17T11:21:47.091681+00:00",
       "cmdline": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+        "build/m15-sanitize/openmw-tests",
         "--gtest_filter=*-WorkerCounts/*",
         "--gtest_repeat=1",
         "--gtest_shuffle=0",
-        "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-blood-feast/sanitized-engine-rest-final-01/engine.xml",
+        "--gtest_output=xml:build/oblivion-compat/kvatch-blood-feast/sanitized-engine-rest-final-01/engine.xml",
         ""
       ],
-      "executable": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+      "executable": "build/m15-sanitize/openmw-tests",
       "binary_sha256": "521f6d86f4da3452a4f2156ad02201cef7d8627cc6867ef869d784c7c2e08beb",
       "environment": {
         "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",

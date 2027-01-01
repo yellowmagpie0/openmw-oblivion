@@ -46,13 +46,13 @@
       "start_ticks": 21995518,
       "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
       "argv": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skill-book-drop/pre-change-openmw",
+        "build/oblivion-compat/skill-book-drop/pre-change-openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skill-book-drop/normal-acquisition-04/config",
+        "build/oblivion-compat/skill-book-drop/normal-acquisition-04/config",
         "--no-sound=1",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ordinary-book-read/normal-skill-book-regression-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/ordinary-book-read/normal-skill-book-regression-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
       ],
       "exe_sha256": "fa6e4f184b6a2aa8b33843a4aa8b4e76ed1378a21e5bdc0bebedaaba587e1c0f"
     }
@@ -71,13 +71,13 @@
       "start_ticks": 22005425,
       "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
       "argv": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skill-book-drop/pre-change-openmw",
+        "build/oblivion-compat/skill-book-drop/pre-change-openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skill-book-drop/normal-baseline-01/config",
+        "build/oblivion-compat/skill-book-drop/normal-baseline-01/config",
         "--no-sound=1",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skill-book-drop/normal-acquisition-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/skill-book-drop/normal-acquisition-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
       ],
       "exe_sha256": "fa6e4f184b6a2aa8b33843a4aa8b4e76ed1378a21e5bdc0bebedaaba587e1c0f"
     }

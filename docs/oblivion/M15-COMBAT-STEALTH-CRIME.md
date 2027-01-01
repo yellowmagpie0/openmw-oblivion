@@ -8866,7 +8866,7 @@ cmake --build build --target components-tests openmw-tests openmw esmtool -j2
   --gtest_filter='OblivionAiTest.*:OblivionProfileServicesTest.*' \
   --gtest_output="xml:$OUT/engine.xml"
 python3 -m unittest discover -s scripts/tests -p 'test_*.py'
-DATA='/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data'
+DATA="$HOME/.local/share/Steam/steamapps/common/Oblivion/Data"
 python3 scripts/oblivion_compat.py baseline --build "$PWD/build" \
   --oblivion-data "$DATA" --census-all --require-lossless-tes4 \
   --hash-archives --output "$OUT/content"
@@ -8921,7 +8921,7 @@ For the three scenario commands the shared arguments were:
 python3 scripts/oblivion_compat.py scenario MANIFEST --output FRESH_OUTPUT \
   --variable "source=$PWD" --variable "openmw=$PWD/build/openmw" \
   --variable "resources=$PWD/build/resources" \
-  --variable "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data"
+  --variable "oblivion_data=$HOME/.local/share/Steam/steamapps/common/Oblivion/Data"
 ```
 
 Both M13 prison captures were subsequently opened and inspected: textured
@@ -8931,7 +8931,7 @@ visibly establishes the claimed equipment state. Keep the inventory/save
 assertions separate from equipment visual acceptance.
 
 M13 additionally used the two variables above. The Morrowind manifest used
-`--variable 'morrowind_data=/home/maciek/.local/share/Steam/steamapps/common/Morrowind/Data Files'`.
+`--variable "morrowind_data=$HOME/.local/share/Steam/steamapps/common/Morrowind/Data Files"`.
 Exact commands and substitutions are also recoverable from each scenario
 report and its generated configuration. All three outputs were fresh.
 
@@ -9433,7 +9433,7 @@ python3 scripts/oblivion_compat.py m15-restart \
   --variable openmw="$PWD/build/openmw" \
   --variable resources="$PWD/build/resources" \
   --variable fixture_data="$PWD/build/oblivion-compat/m15/S1/observation-03/fixture" \
-  --variable oblivion_data='/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data'
+  --variable oblivion_data="$HOME/.local/share/Steam/steamapps/common/Oblivion/Data"
 python3 scripts/oblivion_compat.py m15-verify \
   build/oblivion-compat/m15/S1/my-fresh-restart --restart
 ```
@@ -9528,7 +9528,7 @@ returns failure while the independent rule/default gates remain open.
 
 ```sh
 python3 scripts/oblivion_compat.py m15-audit \
-  --oblivion-data '/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data' \
+  --oblivion-data "$HOME/.local/share/Steam/steamapps/common/Oblivion/Data" \
   --output build/oblivion-compat/m15/S2/audit-01
 ```
 
@@ -15388,7 +15388,7 @@ The portable bundle after correction25 is retained under
 Review in a separate checkout so the shared dirty workspace stays intact:
 
 ```bash
-git clone --branch m15-implementation /home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S3/isolated-git-progress-03/m15-progress.bundle ~/openmw-oblivion-m15-review
+git clone --branch m15-implementation build/oblivion-compat/m15/S3/isolated-git-progress-03/m15-progress.bundle ~/openmw-oblivion-m15-review
 cd ~/openmw-oblivion-m15-review
 git log --oneline -25
 ```
@@ -20440,7 +20440,7 @@ python3 scripts/oblivion_compat.py scenario \
   scripts/data/oblivion_compat/oblivion_m15_native_missed_swish.json \
   --output "$OUT" --variable "openmw=$PWD/build/openmw" \
   --variable "resources=$PWD/build/resources" \
-  --variable "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data" \
+  --variable "oblivion_data=$HOME/.local/share/Steam/steamapps/common/Oblivion/Data" \
   --variable "miss_fixture=$PWD/build/oblivion-compat/m15/S4/native-player-removeitem-restart-01/fixture"
 ```
 
@@ -22038,7 +22038,7 @@ were not changed or rerun. ASan leak checks disabled; UBSan halts on error.
 Normal/sanitized01 retain compiler failures from temporary-file quota exhaustion
 (`Disk quota exceeded` writing compiler assembly files under/tmp), before tests.
 The unchanged source passes fresh02 with compiler temporary storage redirected:
-`TMPDIR=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/compiler-tmp`.
+`TMPDIR=build/oblivion-compat/m15/compiler-tmp`.
 The ignored workspace directory has adequate storage; no unrelated temporary
 files or retained evidence were removed. This environment setting should be
 used for subsequent large parallel builds in this session.

@@ -78,13 +78,13 @@
             "start_ticks": 207137819,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/normal-use-final-02/config",
+              "build/oblivion-compat/bonemeal/normal-use-final-02/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/next-content/normal-bonemeal-acquire-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/next-content/normal-bonemeal-acquire-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "b60abba201b28f77ef854e36febf959e46b862a327b3cf3ec08d84bb42ca5442"
           },
@@ -128,13 +128,13 @@
             "start_ticks": 207144870,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/normal-pending_restart-final-02/config",
+              "build/oblivion-compat/bonemeal/normal-pending_restart-final-02/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/normal-use-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/bonemeal/normal-use-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "b60abba201b28f77ef854e36febf959e46b862a327b3cf3ec08d84bb42ca5442"
           },
@@ -171,13 +171,13 @@
             "start_ticks": 207151037,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/normal-completed_restart-final-02/config",
+              "build/oblivion-compat/bonemeal/normal-completed_restart-final-02/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/normal-pending_restart-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/bonemeal/normal-pending_restart-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "b60abba201b28f77ef854e36febf959e46b862a327b3cf3ec08d84bb42ca5442"
           },
@@ -214,13 +214,13 @@
             "start_ticks": 207157202,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/normal-food_regression-final-02/config",
+              "build/oblivion-compat/bonemeal/normal-food_regression-final-02/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ingredient-use/lettuce-use-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/ingredient-use/lettuce-use-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "b60abba201b28f77ef854e36febf959e46b862a327b3cf3ec08d84bb42ca5442"
           },
@@ -262,13 +262,13 @@
             "start_ticks": 207661531,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/sanitized-use-final-02/config",
+              "build/oblivion-compat/bonemeal/sanitized-use-final-02/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/next-content/normal-bonemeal-acquire-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/next-content/normal-bonemeal-acquire-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "de20498df9fb2ca17f10da17696de433f24f53b0deff7637f5604f76a110767a"
           },
@@ -316,13 +316,13 @@
             "start_ticks": 207734539,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/sanitized-pending_restart-final-03/config",
+              "build/oblivion-compat/bonemeal/sanitized-pending_restart-final-03/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/sanitized-use-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/bonemeal/sanitized-use-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "de20498df9fb2ca17f10da17696de433f24f53b0deff7637f5604f76a110767a"
           },
@@ -363,13 +363,13 @@
             "start_ticks": 207763987,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/sanitized-completed_restart-final-03/config",
+              "build/oblivion-compat/bonemeal/sanitized-completed_restart-final-03/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/sanitized-pending_restart-final-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/bonemeal/sanitized-pending_restart-final-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "de20498df9fb2ca17f10da17696de433f24f53b0deff7637f5604f76a110767a"
           },
@@ -410,13 +410,13 @@
             "start_ticks": 207791514,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal/sanitized-food_regression-final-03/config",
+              "build/oblivion-compat/bonemeal/sanitized-food_regression-final-03/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ingredient-use/lettuce-use-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/ingredient-use/lettuce-use-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "de20498df9fb2ca17f10da17696de433f24f53b0deff7637f5604f76a110767a"
           },

@@ -209,7 +209,7 @@
         "source_fingerprint": "5b911ac043a3ff6e43be65d4fd1f2fc83e8f54136ca6de54121b8d4c6c23e42a"
       },
       "cpp_sha256": "b109819c92cc2cdc68053e0ac49a4d79cb2253c4a5a995e3b7e24c3562408eeb",
-      "gate": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/renault-hair/engine-normal-focused-01/verification.json"
+      "gate": "build/oblivion-compat/renault-hair/engine-normal-focused-01/verification.json"
     },
     "sanitized": {
       "path": "build/oblivion-compat/renault-hair/candidate-assets/sanitized-dev-01/openmw",
@@ -236,13 +236,13 @@
             "start_ticks": 32007491,
             "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/renault-hair/candidate-assets/normal-dev-01/openmw",
+              "build/oblivion-compat/renault-hair/candidate-assets/normal-dev-01/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/renault-hair/normal-head-loot-01/config",
+              "build/oblivion-compat/renault-hair/normal-head-loot-01/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "3424d10231c80d57e3f2089be30a1f56bf80e4166e3096a60ba0e40693f120df"
           },
@@ -276,13 +276,13 @@
             "start_ticks": 32015067,
             "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/renault-hair/candidate-assets/normal-dev-01/openmw",
+              "build/oblivion-compat/renault-hair/candidate-assets/normal-dev-01/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/renault-hair/normal-head-cold-01/config",
+              "build/oblivion-compat/renault-hair/normal-head-cold-01/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/renault-hair/normal-head-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/renault-hair/normal-head-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "3424d10231c80d57e3f2089be30a1f56bf80e4166e3096a60ba0e40693f120df"
           },
@@ -318,13 +318,13 @@
             "start_ticks": 32146574,
             "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/renault-hair/candidate-assets/sanitized-dev-01/openmw",
+              "build/oblivion-compat/renault-hair/candidate-assets/sanitized-dev-01/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/renault-hair/sanitized-head-loot-01/config",
+              "build/oblivion-compat/renault-hair/sanitized-head-loot-01/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "436e2a999f58257f642ec56ba7d664dbdc6211dd6df46eb8cf1b2339f7370dcd"
           },
@@ -358,13 +358,13 @@
             "start_ticks": 32194073,
             "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/renault-hair/candidate-assets/sanitized-dev-01/openmw",
+              "build/oblivion-compat/renault-hair/candidate-assets/sanitized-dev-01/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/renault-hair/sanitized-head-cold-01/config",
+              "build/oblivion-compat/renault-hair/sanitized-head-cold-01/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/renault-hair/sanitized-head-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/renault-hair/sanitized-head-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "436e2a999f58257f642ec56ba7d664dbdc6211dd6df46eb8cf1b2339f7370dcd"
           },

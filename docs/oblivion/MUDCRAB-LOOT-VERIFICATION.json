@@ -82,13 +82,13 @@
         "start_ticks": 194792031,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-baseline-01/config",
+          "build/oblivion-compat/creature-loot/mudcrab-baseline-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "6958ea2e4b8fbcf7390ba7f24960d7fd9f43baa3a81cf07cb3c58d3fbf384a49"
       },
@@ -96,23 +96,23 @@
         "driver_pid": 784011,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_mudcrab_loot_baseline.json",
+          "scripts/data/oblivion_compat/oblivion_mudcrab_loot_baseline.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-baseline-01",
+          "build/oblivion-compat/creature-loot/mudcrab-baseline-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-final-normal-resources-01",
+          "resources=build/oblivion-compat/vilverin/levelled-final-normal-resources-01",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "cb89fc17ac333a5c4cbd03c0fa1445302e41ac3fd73102111494bf1a2e55f4b8",
         "input_unchanged": true,
         "captured": true
@@ -149,13 +149,13 @@
         "start_ticks": 194840246,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-spawn-01/config",
+          "build/oblivion-compat/creature-loot/mudcrab-spawn-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "78285c12e35d3ded9a5251ca25665c69b286744110104741a8a7005e1e70db8a"
       },
@@ -163,23 +163,23 @@
         "driver_pid": 784585,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_mudcrab_loot_spawn.json",
+          "scripts/data/oblivion_compat/oblivion_mudcrab_loot_spawn.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-spawn-01",
+          "build/oblivion-compat/creature-loot/mudcrab-spawn-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+          "resources=build/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "cb89fc17ac333a5c4cbd03c0fa1445302e41ac3fd73102111494bf1a2e55f4b8",
         "input_unchanged": true,
         "captured": true
@@ -216,13 +216,13 @@
         "start_ticks": 194846722,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-restart-01/config",
+          "build/oblivion-compat/creature-loot/mudcrab-restart-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "78285c12e35d3ded9a5251ca25665c69b286744110104741a8a7005e1e70db8a"
       },
@@ -230,23 +230,23 @@
         "driver_pid": 784767,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_mudcrab_loot_restart.json",
+          "scripts/data/oblivion_compat/oblivion_mudcrab_loot_restart.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-restart-01",
+          "build/oblivion-compat/creature-loot/mudcrab-restart-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+          "resources=build/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "b0621f621331198f4f4f1792c5e3eca8ac156d3378b91ba1ea575f1f2aeceffb",
         "input_unchanged": true,
         "captured": true
@@ -283,13 +283,13 @@
         "start_ticks": 194860916,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-approach-02/config",
+          "build/oblivion-compat/creature-loot/mudcrab-approach-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/creature-loot/mudcrab-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "78285c12e35d3ded9a5251ca25665c69b286744110104741a8a7005e1e70db8a"
       },
@@ -297,23 +297,23 @@
         "driver_pid": 785134,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_mudcrab_approach.json",
+          "scripts/data/oblivion_compat/oblivion_mudcrab_approach.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-approach-02",
+          "build/oblivion-compat/creature-loot/mudcrab-approach-02",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+          "resources=build/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/creature-loot/mudcrab-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/creature-loot/mudcrab-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "6311b3bc962f98df039672d8d3b8a685c538bba496a5f6a8b0301a9d94a9ad3f",
         "input_unchanged": true,
         "captured": true
@@ -347,13 +347,13 @@
         "start_ticks": 194875439,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-select-01/config",
+          "build/oblivion-compat/creature-loot/mudcrab-select-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/creature-loot/mudcrab-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "78285c12e35d3ded9a5251ca25665c69b286744110104741a8a7005e1e70db8a"
       },
@@ -361,23 +361,23 @@
         "driver_pid": 785573,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-select-manifest.json",
+          "build/oblivion-compat/creature-loot/mudcrab-select-manifest.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-select-01",
+          "build/oblivion-compat/creature-loot/mudcrab-select-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+          "resources=build/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/creature-loot/mudcrab-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/creature-loot/mudcrab-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "766e396d81a8e28d5ee0f47507af8a71a8e8b3114eaf0b025e9ec5e1a1497e1f",
         "input_unchanged": true,
         "captured": true
@@ -414,13 +414,13 @@
         "start_ticks": 194883809,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-victory-02/config",
+          "build/oblivion-compat/creature-loot/mudcrab-victory-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-select-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/creature-loot/mudcrab-select-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "ea01c181a0a3d0c9237fd62ddbc93e607cac7e6d6d9c104e6cfd6d7becf243bf"
       },
@@ -428,23 +428,23 @@
         "driver_pid": 786411,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_mudcrab_flare_victory.json",
+          "scripts/data/oblivion_compat/oblivion_mudcrab_flare_victory.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-victory-02",
+          "build/oblivion-compat/creature-loot/mudcrab-victory-02",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+          "resources=build/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-select-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/creature-loot/mudcrab-select-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-select-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/creature-loot/mudcrab-select-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "d94957a9d164131bff04a4831b353349ea45c0cad2c884d7c8f19e6a994719ce",
         "input_unchanged": true,
         "captured": true
@@ -481,13 +481,13 @@
         "start_ticks": 194908712,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-corpse-loot-02/config",
+          "build/oblivion-compat/creature-loot/mudcrab-corpse-loot-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-victory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/creature-loot/mudcrab-victory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "ea01c181a0a3d0c9237fd62ddbc93e607cac7e6d6d9c104e6cfd6d7becf243bf"
       },
@@ -495,23 +495,23 @@
         "driver_pid": 792023,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-corpse-closer-manifest.json",
+          "build/oblivion-compat/creature-loot/mudcrab-corpse-closer-manifest.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-corpse-loot-02",
+          "build/oblivion-compat/creature-loot/mudcrab-corpse-loot-02",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+          "resources=build/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-victory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/creature-loot/mudcrab-victory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-victory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/creature-loot/mudcrab-victory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "b0c238232074711502ecfd80437af2dcd52c187f674f903b44b453f76a6300ca",
         "input_unchanged": true,
         "captured": true
@@ -548,13 +548,13 @@
         "start_ticks": 194921711,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-looted-restart-01/config",
+          "build/oblivion-compat/creature-loot/mudcrab-looted-restart-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-corpse-loot-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/creature-loot/mudcrab-corpse-loot-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "ea01c181a0a3d0c9237fd62ddbc93e607cac7e6d6d9c104e6cfd6d7becf243bf"
       },
@@ -562,23 +562,23 @@
         "driver_pid": 796688,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_mudcrab_looted_restart.json",
+          "scripts/data/oblivion_compat/oblivion_mudcrab_looted_restart.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-looted-restart-01",
+          "build/oblivion-compat/creature-loot/mudcrab-looted-restart-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+          "resources=build/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-corpse-loot-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/creature-loot/mudcrab-corpse-loot-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-corpse-loot-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/creature-loot/mudcrab-corpse-loot-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "c06c53d6099e886daa005dab9c4564a80ea1bb977917460902a5be0b2c72cc31",
         "input_unchanged": true,
         "captured": true
@@ -615,13 +615,13 @@
         "start_ticks": 194928516,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-baseline-compatibility-01/config",
+          "build/oblivion-compat/creature-loot/mudcrab-baseline-compatibility-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-baseline-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/creature-loot/mudcrab-baseline-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "ea01c181a0a3d0c9237fd62ddbc93e607cac7e6d6d9c104e6cfd6d7becf243bf"
       },
@@ -629,23 +629,23 @@
         "driver_pid": 797212,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_mudcrab_loot_restart.json",
+          "scripts/data/oblivion_compat/oblivion_mudcrab_loot_restart.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-baseline-compatibility-01",
+          "build/oblivion-compat/creature-loot/mudcrab-baseline-compatibility-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+          "resources=build/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-baseline-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/creature-loot/mudcrab-baseline-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-baseline-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/creature-loot/mudcrab-baseline-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "d43e595006c6c053826fbfb555489ea7b77e10cf8aeeba13f42d2abb15edfee4",
         "input_unchanged": true,
         "captured": true
@@ -682,13 +682,13 @@
         "start_ticks": 194973589,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-sanitized-spawn-02/config",
+          "build/oblivion-compat/creature-loot/mudcrab-sanitized-spawn-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "a31453d2a7391a57b0438cc339deda74bb35ab209080cfffefaea2e145860389"
       },
@@ -696,23 +696,23 @@
         "driver_pid": 797944,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_mudcrab_loot_spawn_sanitized.json",
+          "scripts/data/oblivion_compat/oblivion_mudcrab_loot_spawn_sanitized.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-sanitized-spawn-02",
+          "build/oblivion-compat/creature-loot/mudcrab-sanitized-spawn-02",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "openmw=build/m15-sanitize/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-sanitized-resources-01",
+          "resources=build/oblivion-compat/creature-loot/mudcrab-sanitized-resources-01",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/sewer-escape/joined-final-exterior-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "cb89fc17ac333a5c4cbd03c0fa1445302e41ac3fd73102111494bf1a2e55f4b8",
         "input_unchanged": true,
         "captured": true
@@ -752,13 +752,13 @@
         "start_ticks": 195012180,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-sanitized-restart-01/config",
+          "build/oblivion-compat/creature-loot/mudcrab-sanitized-restart-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "a31453d2a7391a57b0438cc339deda74bb35ab209080cfffefaea2e145860389"
       },
@@ -766,23 +766,23 @@
         "driver_pid": 798395,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_mudcrab_loot_restart_sanitized.json",
+          "scripts/data/oblivion_compat/oblivion_mudcrab_loot_restart_sanitized.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-sanitized-restart-01",
+          "build/oblivion-compat/creature-loot/mudcrab-sanitized-restart-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "openmw=build/m15-sanitize/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-sanitized-resources-01",
+          "resources=build/oblivion-compat/creature-loot/mudcrab-sanitized-resources-01",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/creature-loot/mudcrab-spawn-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "b0621f621331198f4f4f1792c5e3eca8ac156d3378b91ba1ea575f1f2aeceffb",
         "input_unchanged": true,
         "captured": true

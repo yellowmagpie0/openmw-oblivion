@@ -23,7 +23,7 @@ python3 scripts/oblivion_compat.py m15-restart \
   --variable openmw="$PWD/build/openmw" \
   --variable resources="$PWD/build/resources" \
   --variable fixture_data="$PWD/build/oblivion-compat/m15/S1/observation-03/fixture" \
-  --variable 'oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data'
+  --variable "oblivion_data=$HOME/.local/share/Steam/steamapps/common/Oblivion/Data"
 ```
 
 Check fixture availability rather than reconstructing from this example's

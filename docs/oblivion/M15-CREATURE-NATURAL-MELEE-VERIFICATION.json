@@ -190,15 +190,15 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-natural-melee-runtime-normal-03/first/config",
+                "build/oblivion-compat/m15/S4/creature-natural-melee-runtime-normal-03/first/config",
                 "--no-grab"
               ],
               "executable_sha256": "3ce41b5d87846bec0946a1cff70bee20499b42fbad169a3b551fd633901852fc",
               "loaded_libraries": {
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+                "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
               }
             },
             "audio": {
@@ -223,16 +223,16 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-natural-melee-runtime-normal-03/second/config",
+                "build/oblivion-compat/m15/S4/creature-natural-melee-runtime-normal-03/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-natural-melee-runtime-normal-03/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/creature-natural-melee-runtime-normal-03/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "3ce41b5d87846bec0946a1cff70bee20499b42fbad169a3b551fd633901852fc",
               "loaded_libraries": {
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+                "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
               }
             },
             "audio": {
@@ -267,15 +267,15 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-natural-melee-runtime-sanitized-03/first/config",
+                "build/oblivion-compat/m15/S4/creature-natural-melee-runtime-sanitized-03/first/config",
                 "--no-grab"
               ],
               "executable_sha256": "ad59761975c6e21c60407e82ab79fbc3d4037440c7b782dcfd62a287a1564a04",
               "loaded_libraries": {
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
+                "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
                 "/usr/lib64/libasan.so.8.0.0": "e4a7dbd1207e0140f2ddedecdf6ffaba87e542693247d9f51b5ec1e9b320da9f",
                 "/usr/lib64/libubsan.so.1.0.0": "7a86e4af33a636ea89cc64295e04bb02fc067d8f2f929d87475d971f852b4f17"
               }
@@ -302,16 +302,16 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-natural-melee-runtime-sanitized-03/second-retry-02/config",
+                "build/oblivion-compat/m15/S4/creature-natural-melee-runtime-sanitized-03/second-retry-02/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-natural-melee-runtime-sanitized-03/second-retry-02/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/creature-natural-melee-runtime-sanitized-03/second-retry-02/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "ad59761975c6e21c60407e82ab79fbc3d4037440c7b782dcfd62a287a1564a04",
               "loaded_libraries": {
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
+                "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
                 "/usr/lib64/libasan.so.8.0.0": "e4a7dbd1207e0140f2ddedecdf6ffaba87e542693247d9f51b5ec1e9b320da9f",
                 "/usr/lib64/libubsan.so.1.0.0": "7a86e4af33a636ea89cc64295e04bb02fc067d8f2f929d87475d971f852b4f17"
               }
@@ -339,14 +339,14 @@
       "clock_ticks_per_second": 100,
       "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
       "command": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "build/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-natural-melee-visual-normal-12/first/config"
+        "build/oblivion-compat/m15/S4/creature-natural-melee-visual-normal-12/first/config"
       ],
       "executable_sha256": "3ce41b5d87846bec0946a1cff70bee20499b42fbad169a3b551fd633901852fc",
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
       }
     },
     "save": {

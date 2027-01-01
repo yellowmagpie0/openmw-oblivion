@@ -286,7 +286,7 @@
         {
           "duration_seconds": 18.770339,
           "passed": true,
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/process.log",
+          "path": "build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/process.log",
           "pattern": "M10 native music state music/dungeon:",
           "poll_interval_seconds": 0.1,
           "type": "wait_log"
@@ -294,7 +294,7 @@
         {
           "duration_seconds": 97.123619,
           "passed": true,
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/process.log",
+          "path": "build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/process.log",
           "pattern": "M7 ObScript: setstage quest=content:oblivion.esm:0253bf stage=30",
           "poll_interval_seconds": 0.1,
           "type": "wait_log"
@@ -326,7 +326,7 @@
             "/usr/bin/import",
             "-window",
             "root",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/real-quest-audio-weather.png"
+            "build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/real-quest-audio-weather.png"
           ],
           "duration_seconds": 0.488889,
           "exit_code": 0,
@@ -335,7 +335,7 @@
             "height": 720,
             "mean": 0.268031,
             "passed": true,
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/real-quest-audio-weather.png",
+            "path": "build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/real-quest-audio-weather.png",
             "thresholds": {
               "maximum_mean": 0.999,
               "minimum_entropy": 0.04,
@@ -371,7 +371,7 @@
             {
               "missing_ascii": [],
               "passed": true,
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/m10-runtime.wav",
+              "path": "build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/m10-runtime.wav",
               "size": 48734276,
               "unexpected_ascii": []
             }
@@ -387,7 +387,7 @@
             {
               "missing_ascii": [],
               "passed": true,
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/obscript-report.json",
+              "path": "build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/obscript-report.json",
               "size": 27632796,
               "unexpected_ascii": []
             }
@@ -403,7 +403,7 @@
             {
               "missing_ascii": [],
               "passed": true,
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+              "path": "build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
               "size": 11312001,
               "unexpected_ascii": []
             }
@@ -415,10 +415,10 @@
       ],
       "actions_complete": true,
       "command": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-class-runtime-binaries-01/openmw-normal",
+        "build/oblivion-compat/m15/S4/native-dialogue-class-runtime-binaries-01/openmw-normal",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/config",
+        "build/oblivion-compat/m15/S4/native-dialogue-class-audio-normal-03/config",
         "--no-grab"
       ],
       "duration_seconds": 131.029146,
@@ -430,7 +430,7 @@
         "events": 0,
         "passed": true
       },
-      "manifest": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-class-launch-01/audio-normal-03-manifest.json",
+      "manifest": "build/oblivion-compat/m15/S4/native-dialogue-class-launch-01/audio-normal-03-manifest.json",
       "missing_expected_log": [],
       "name": "native-class-condition-command-audio-regression",
       "passed": true,
@@ -506,11 +506,11 @@
       "scope": "Independent raw merge of three runtime plugins: quest365/254 then INFO72/68 match actual ordered true observations; class parameter836 equals raw NPC.CNAM independently reinspected. Selected original voice remains150C7. No native whole-selector ordering or common melee claim",
       "sources": [
         {
-          "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+          "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
           "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
         },
         {
-          "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Knights.esp",
+          "path": "build/local/steam/steamapps/common/Oblivion/Data/Knights.esp",
           "sha256": "a0b48c54ef788fd17a3c042c24795e52aefa76050d226448b91005b36f5d681b"
         },
         {

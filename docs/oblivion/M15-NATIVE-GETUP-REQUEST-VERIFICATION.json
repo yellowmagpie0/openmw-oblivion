@@ -108,8 +108,8 @@
     "sources": {
       "components/esm4/nativeidlerequest.cpp": "2a648d2b641f556ba62a1da322a575edc18685e799a6f8b79829245ea786d655",
       "components/esm4/nativeidlerequest.hpp": "ea9d037a8b327276c6bb216b96323696c9c5b26ccc30afba91db3fefcd36a9a2",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-registration-work-01/compare03.cpp": "e334cdc0959d0226bedc6fcb990541e17ad0bb18dc3032439890e291df07dc61",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-registration-work-01/comparison-corpus03.txt": "b1c5d54c9d33ae948b4645cf34f94377056971d265c1005657c2c4d748b3a016"
+      "build/oblivion-compat/m15/S4/native-getup-registration-work-01/compare03.cpp": "e334cdc0959d0226bedc6fcb990541e17ad0bb18dc3032439890e291df07dc61",
+      "build/oblivion-compat/m15/S4/native-getup-registration-work-01/comparison-corpus03.txt": "b1c5d54c9d33ae948b4645cf34f94377056971d265c1005657c2c4d748b3a016"
     }
   },
   "reused_original_protocol": {

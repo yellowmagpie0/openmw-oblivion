@@ -408,7 +408,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "components-tests",
               "-j",
@@ -420,7 +420,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+              "build/components-tests",
               "--gtest_list_tests"
             ],
             "log": "components-inventory.txt",
@@ -429,11 +429,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+              "build/components-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-checks-04/components.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pose-snapshot-checks-04/components.xml"
             ],
             "log": "components.log",
             "returncode": 0,
@@ -443,7 +443,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "openmw",
               "openmw-tests",
@@ -457,7 +457,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -466,11 +466,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-checks-04/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pose-snapshot-checks-04/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -554,7 +554,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "components-tests",
               "-j",
@@ -566,7 +566,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_list_tests"
             ],
             "log": "sanitize-inventory.txt",
@@ -575,11 +575,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_filter=ESM4*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-sanitized-checks-05/sanitize.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pose-snapshot-sanitized-checks-05/sanitize.xml"
             ],
             "log": "sanitize.log",
             "returncode": 0,
@@ -589,7 +589,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "openmw",
               "openmw-tests",
@@ -603,7 +603,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -612,11 +612,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-sanitized-checks-05/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pose-snapshot-sanitized-checks-05/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -982,7 +982,7 @@
           "health_actor_count": 9,
           "camera_first_person": false,
           "binary_pin": {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "path": "build/openmw",
             "sha256": "8470c88b7f53a11a32efb3838845542ae02e140bf4e66e53d83200abf5030e49"
           },
           "process_epochs": [
@@ -992,12 +992,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-normal-01/first/config",
+                "build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-normal-01/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "8470c88b7f53a11a32efb3838845542ae02e140bf4e66e53d83200abf5030e49"
             },
@@ -1007,12 +1007,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-normal-01/second/config",
+                "build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-normal-01/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "8470c88b7f53a11a32efb3838845542ae02e140bf4e66e53d83200abf5030e49"
             }
@@ -1153,7 +1153,7 @@
           "health_actor_count": 9,
           "camera_first_person": false,
           "binary_pin": {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "path": "build/m15-sanitize/openmw",
             "sha256": "9c9b09308da1e0cd3daeded6f56a8bc94ab821dd35728a2fdaa8b8d6381ec28a"
           },
           "process_epochs": [
@@ -1163,12 +1163,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-sanitized-01/first/config",
+                "build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-sanitized-01/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "9c9b09308da1e0cd3daeded6f56a8bc94ab821dd35728a2fdaa8b8d6381ec28a"
             },
@@ -1178,12 +1178,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-sanitized-01/second/config",
+                "build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-sanitized-01/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-pose-snapshot-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "9c9b09308da1e0cd3daeded6f56a8bc94ab821dd35728a2fdaa8b8d6381ec28a"
             }

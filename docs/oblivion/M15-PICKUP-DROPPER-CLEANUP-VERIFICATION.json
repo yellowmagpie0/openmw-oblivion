@@ -23,7 +23,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "openmw",
               "openmw-tests",
@@ -37,7 +37,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -46,11 +46,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -60,7 +60,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "components-tests",
               "-j",
@@ -72,7 +72,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+              "build/components-tests",
               "--gtest_list_tests"
             ],
             "log": "components-inventory.txt",
@@ -81,11 +81,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+              "build/components-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/components.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/components.xml"
             ],
             "log": "components.log",
             "returncode": 0,
@@ -151,7 +151,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "openmw",
               "openmw-tests",
@@ -165,7 +165,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -174,11 +174,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -188,7 +188,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "components-tests",
               "-j",
@@ -200,7 +200,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_list_tests"
             ],
             "log": "components-inventory.txt",
@@ -209,11 +209,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/components.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/components.xml"
             ],
             "log": "components.log",
             "returncode": 0,
@@ -284,12 +284,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-normal-01/first/config",
+                "build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-normal-01/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "c68c5e4a93bebfee6ca19275bad864217cf959ea83df5f00d929e36a8785fa1e"
             },
@@ -299,12 +299,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-normal-01/second/config",
+                "build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-normal-01/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "c68c5e4a93bebfee6ca19275bad864217cf959ea83df5f00d929e36a8785fa1e"
             }
@@ -429,7 +429,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                      "build",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -443,7 +443,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -452,11 +452,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -466,7 +466,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                      "build",
                       "--target",
                       "components-tests",
                       "-j",
@@ -478,7 +478,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+                      "build/components-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "components-inventory.txt",
@@ -487,11 +487,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+                      "build/components-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/components.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/components.xml"
                     ],
                     "log": "components.log",
                     "returncode": 0,
@@ -557,7 +557,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+                      "build/m15-sanitize",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -571,7 +571,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                      "build/m15-sanitize/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -580,11 +580,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                      "build/m15-sanitize/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -594,7 +594,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+                      "build/m15-sanitize",
                       "--target",
                       "components-tests",
                       "-j",
@@ -606,7 +606,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+                      "build/m15-sanitize/components-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "components-inventory.txt",
@@ -615,11 +615,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+                      "build/m15-sanitize/components-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/components.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/components.xml"
                     ],
                     "log": "components.log",
                     "returncode": 0,
@@ -678,7 +678,7 @@
         }
       },
       "application": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "path": "build/openmw",
         "sha256": "c68c5e4a93bebfee6ca19275bad864217cf959ea83df5f00d929e36a8785fa1e"
       },
       "preregistered_pin": {
@@ -718,7 +718,7 @@
                 "argv": [
                   "cmake",
                   "--build",
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                  "build",
                   "--target",
                   "openmw",
                   "openmw-tests",
@@ -732,7 +732,7 @@
               },
               {
                 "argv": [
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                  "build/openmw-tests",
                   "--gtest_list_tests"
                 ],
                 "log": "engine-inventory.txt",
@@ -741,11 +741,11 @@
               },
               {
                 "argv": [
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                  "build/openmw-tests",
                   "--gtest_filter=*",
                   "--gtest_repeat=1",
                   "--gtest_shuffle=0",
-                  "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/engine.xml"
+                  "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/engine.xml"
                 ],
                 "log": "engine.log",
                 "returncode": 0,
@@ -755,7 +755,7 @@
                 "argv": [
                   "cmake",
                   "--build",
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                  "build",
                   "--target",
                   "components-tests",
                   "-j",
@@ -767,7 +767,7 @@
               },
               {
                 "argv": [
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+                  "build/components-tests",
                   "--gtest_list_tests"
                 ],
                 "log": "components-inventory.txt",
@@ -776,11 +776,11 @@
               },
               {
                 "argv": [
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+                  "build/components-tests",
                   "--gtest_filter=*",
                   "--gtest_repeat=1",
                   "--gtest_shuffle=0",
-                  "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/components.xml"
+                  "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/components.xml"
                 ],
                 "log": "components.log",
                 "returncode": 0,
@@ -852,12 +852,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-sanitized-01/first/config",
+                "build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-sanitized-01/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "2b45779b44332652640f3f3a6d788fb944d6ab3aab8323844fd4afeeb992cbfd"
             },
@@ -867,12 +867,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-sanitized-01/second/config",
+                "build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-sanitized-01/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-pickup-cleanup-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "2b45779b44332652640f3f3a6d788fb944d6ab3aab8323844fd4afeeb992cbfd"
             }
@@ -997,7 +997,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                      "build",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -1011,7 +1011,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -1020,11 +1020,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -1034,7 +1034,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                      "build",
                       "--target",
                       "components-tests",
                       "-j",
@@ -1046,7 +1046,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+                      "build/components-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "components-inventory.txt",
@@ -1055,11 +1055,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+                      "build/components-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/components.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-normal-02/components.xml"
                     ],
                     "log": "components.log",
                     "returncode": 0,
@@ -1125,7 +1125,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+                      "build/m15-sanitize",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -1139,7 +1139,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                      "build/m15-sanitize/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -1148,11 +1148,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                      "build/m15-sanitize/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -1162,7 +1162,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+                      "build/m15-sanitize",
                       "--target",
                       "components-tests",
                       "-j",
@@ -1174,7 +1174,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+                      "build/m15-sanitize/components-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "components-inventory.txt",
@@ -1183,11 +1183,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+                      "build/m15-sanitize/components-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/components.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-pickup-cleanup-sanitized-02/components.xml"
                     ],
                     "log": "components.log",
                     "returncode": 0,
@@ -1246,7 +1246,7 @@
         }
       },
       "application": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "path": "build/m15-sanitize/openmw",
         "sha256": "2b45779b44332652640f3f3a6d788fb944d6ab3aab8323844fd4afeeb992cbfd"
       },
       "preregistered_pin": {
@@ -1299,18 +1299,18 @@
           {
             "name": "NativePickupRemovesLiveDropperListBeforeObserversAndRetainsItemDropper",
             "failures": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 0\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 1\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 2\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 3\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 4\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 5\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 0\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 1\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 2\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 3\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 4\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 5\n/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n"
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 0\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 1\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 2\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 3\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 4\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 5\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: false\n",
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 0\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n",
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 1\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n",
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 2\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n",
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 3\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n",
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 4\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n",
+              "apps/openmw_tests/mwworld/testoblivionworld.cpp:25759\nExpected equality of these values:\n  fixture.mOther.getCellRef().getCount()\n    Which is: 2\n  1\nGoogle Test trace:\napps/openmw_tests/mwworld/testoblivionworld.cpp:25716: 5\napps/openmw_tests/mwworld/testoblivionworld.cpp:25715: true\n"
             ]
           },
           {

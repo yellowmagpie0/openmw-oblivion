@@ -120,12 +120,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/config",
+          "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "0968d8666d3e1faee8d4800c4c8c1e1cb233bdde632c7be21df8e7b25e2ba25b"
       },
@@ -135,21 +135,21 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/config",
+          "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "0968d8666d3e1faee8d4800c4c8c1e1cb233bdde632c7be21df8e7b25e2ba25b"
       }
     },
     "binary": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+      "path": "build/openmw",
       "sha256": "0968d8666d3e1faee8d4800c4c8c1e1cb233bdde632c7be21df8e7b25e2ba25b",
       "tested_source_head": "b2399b57b81de90dbf9f43cc9a155f28a86a2024",
-      "build_log": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-authority-normal-04/engine-build.log"
+      "build_log": "build/oblivion-compat/m15/S4/native-friend-hit-authority-normal-04/engine-build.log"
     },
     "snapshots": 2,
     "exact_initial_restore": true,
@@ -163,82 +163,82 @@
     ],
     "artifacts": [
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/live-1-2.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/live-1-2.json",
         "sha256": "64549ee1d9455ac6b45c2a7d62a33ee28b59da3144607736967d0af281652195",
         "bytes": 27138935
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/snapshots/save-3.omwsave",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/snapshots/save-3.omwsave",
         "sha256": "169584cc84a2a8c612f21da2a5a1b2aabe50686ebb73930b708cfeb8d13ea22d",
         "bytes": 11724451
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/live-1-3.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/live-1-3.json",
         "sha256": "01bace2a364dc2659eb98c4b65c24e1ad593cc9697e13c129970259495db05b8",
         "bytes": 27909275
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/scenario.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/scenario.json",
         "sha256": "f17256c401fda65c10a7dc2e91ee82f0b6baf68f93866ec748d18a694c4ba7c2",
         "bytes": 5399
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/events.jsonl",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/events.jsonl",
         "sha256": "b3360e48c8808bba0ad50ea701901e01520a4b747d5b7b02cf123dc5b119c310",
         "bytes": 1586
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/input-pristine.omwsave",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/input-pristine.omwsave",
         "sha256": "9b4547781272190fa3f3f5013eafb492f1a80634906ac829bd874972c1782534",
         "bytes": 11385060
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/friend-hit-query.png",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/friend-hit-query.png",
         "sha256": "38c98f2871b6022573447c051e8532563d1526796054b151e01889b7916fc2b4",
         "bytes": 1136649
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/process-epoch.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/first/process-epoch.json",
         "sha256": "7a2ec0275bdd13b702c7d7f2946f4e579dac5b74ff27314d13187972f431a7ff",
         "bytes": 676
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/live-2-2.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/live-2-2.json",
         "sha256": "01bace2a364dc2659eb98c4b65c24e1ad593cc9697e13c129970259495db05b8",
         "bytes": 27909275
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/snapshots/save-3.omwsave",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/snapshots/save-3.omwsave",
         "sha256": "1b88f39fc3b4a39df3b59d5e616c801e71b16dddfca1a58a3bf8acbd8e1b9f72",
         "bytes": 12253127
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/live-2-3.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/live-2-3.json",
         "sha256": "9579503664a195d8a1a67b93c8dd5cc27038f63f990ff6b7910ba5cd9d211f5e",
         "bytes": 29161612
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/scenario.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/scenario.json",
         "sha256": "a9fb32261ebc1e753dbb9cba420257481a94ed4f29d2429ce026941875df877a",
         "bytes": 5417
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/events.jsonl",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/events.jsonl",
         "sha256": "3490efed5e1080d02b27ba8fa0c5d57414aab2b1bada566fd49ce52865eea74a",
         "bytes": 1588
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/input-pristine.omwsave",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/input-pristine.omwsave",
         "sha256": "169584cc84a2a8c612f21da2a5a1b2aabe50686ebb73930b708cfeb8d13ea22d",
         "bytes": 11724451
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/friend-hit-query.png",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/friend-hit-query.png",
         "sha256": "7e359371d2e060c88df599493387940c79f9966ee68ddf46936e49617c72c8bc",
         "bytes": 1140780
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/process-epoch.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-runtime-03/second/process-epoch.json",
         "sha256": "edd16e1aa3b3f6d260c157033d3d8ddc3d7df4b4fbacc7a8bb4d29027c3df766",
         "bytes": 678
       }
@@ -253,60 +253,60 @@
     "exact_initial_apart_from_declared_upgrade": true,
     "exact_binary_live": true,
     "binary": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+      "path": "build/openmw",
       "sha256": "98862d890b36d16801aac5ef11adc6d052a51a39a912e3345b9331d93bd7edc7",
       "tested_source_head": "b2399b57b81de90dbf9f43cc9a155f28a86a2024",
-      "build_log": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-authority-normal-03/engine-build.log"
+      "build_log": "build/oblivion-compat/m15/S4/native-friend-hit-authority-normal-03/engine-build.log"
     },
     "full_M15S4_acceptance": false,
     "artifacts": [
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/staged-input.omwsave",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/staged-input.omwsave",
         "sha256": "3794eaa9062ecbb13df4aaa93817e70d53cb251d8121de729a799ef223efbc9e",
         "bytes": 11384824
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/manifest.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/manifest.json",
         "sha256": "90346f5b072cec224de0c202ade5a77b67260803f657ab8596dfc0490b4d29d4",
         "bytes": 21706
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/binary-pin.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/binary-pin.json",
         "sha256": "4b44f5f0a60896e68c0d2d6225c555a3e5b1442722c9a0b3629b351c97fd05de",
         "bytes": 369
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/scenario.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/scenario.json",
         "sha256": "a78fdfcbf6ddce544a4dff8edf0f3dee4c4ff42959e2f807c8e034acc092a213",
         "bytes": 5400
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/events.jsonl",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/events.jsonl",
         "sha256": "47c9f72255294148d1e34a40674a56973282e3f5bb8e29ba795d6eb563434a49",
         "bytes": 1598
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/process-epoch.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/process-epoch.json",
         "sha256": "3c0c071c901ea78fc5c44bbab2b996a6568fc8cdb1067372642e2323a6bae5df",
         "bytes": 680
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/snapshots/save-3.omwsave",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/snapshots/save-3.omwsave",
         "sha256": "40c99d2ac01a53839d8d8412448a3205a411d77f2e308433758f9125325c55b8",
         "bytes": 11723932
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/live-1-2.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/live-1-2.json",
         "sha256": "93be4a966d580711c516706087ff0a66738e9ace1dbc6777ed7c8b1e02ee034d",
         "bytes": 27138621
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/live-1-3.json",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/live-1-3.json",
         "sha256": "de70d63223ac5f5756671d9e0501dce6acae3aa97bc70b44bc26bf32715843cb",
         "bytes": 27908961
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/friend-hit-query.png",
+        "path": "build/oblivion-compat/m15/S4/native-friend-hit-query-migration-01/first/friend-hit-query.png",
         "sha256": "1420e37c3f4c0bcaa91f8e18be5725a650a6a9647d0f9a7de59a246645b4a876",
         "bytes": 1136405
       }

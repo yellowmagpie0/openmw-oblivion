@@ -84,8 +84,8 @@ The final accepted campaign was run from an empty output directory:
 python3 scripts/oblivion_compat.py m4-acceptance \
   --source "$PWD" \
   --build "$PWD/build" \
-  --oblivion-data /home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data \
-  --morrowind-data '/home/maciek/.local/share/Steam/steamapps/common/Morrowind/Data Files' \
+  --oblivion-data "$HOME/.local/share/Steam/steamapps/common/Oblivion/Data" \
+  --morrowind-data "$HOME/.local/share/Steam/steamapps/common/Morrowind/Data Files" \
   --output "$PWD/build/oblivion-compat/m4-acceptance-final-verified"
 ```
 

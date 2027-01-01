@@ -280,7 +280,7 @@
         26
       ],
       "first_failed_action": 29,
-      "manifest": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/sewers03-first-goblin.json",
+      "manifest": "build/oblivion-compat/sewer-escape/sewers03-first-goblin.json",
       "manifest_sha256": "95a76612197844e644a7c4af4d378ded371760308bf3aaea1e203167b2f72d68"
     },
     {
@@ -291,7 +291,7 @@
         24
       ],
       "first_failed_action": 27,
-      "manifest": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/sewers03-eastern-rat-early.json",
+      "manifest": "build/oblivion-compat/sewer-escape/sewers03-eastern-rat-early.json",
       "manifest_sha256": "8d73c18627a454c531611a92396ce32f4bedea18fcad53b11991bc20d0c91d9d"
     },
     {
@@ -302,7 +302,7 @@
         15
       ],
       "first_failed_action": 18,
-      "manifest": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/sewers03-eastern-rat-doorway.json",
+      "manifest": "build/oblivion-compat/sewer-escape/sewers03-eastern-rat-doorway.json",
       "manifest_sha256": "396c07cc4756aa61f346183e548f28bdd19472d3b9aa6308b74e825628bf3aa2"
     }
   ],

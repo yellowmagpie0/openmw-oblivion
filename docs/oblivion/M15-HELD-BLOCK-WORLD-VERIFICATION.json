@@ -220,13 +220,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/first/config",
+              "build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/first/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "1dbcb668f87dbc23740ca1c61f6272fa7976daf13d2083447931c907789ba538"
           },
@@ -264,7 +264,7 @@
             {
               "sequence": "3",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/first/snapshots/save-3.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/first/snapshots/save-3.omwsave",
                 "sha256": "89aa2b8782877f5bb3e0fddc9fe9d4723f5d17180039191558eee5157bb53ec9"
               },
               "live": {
@@ -275,7 +275,7 @@
             {
               "sequence": "4",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/first/snapshots/save-4.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/first/snapshots/save-4.omwsave",
                 "sha256": "e978f348ac03fdba5b4a4d83d28d81e55f4de0a23859203e1960c1f9ba7e8bb4"
               },
               "live": {
@@ -293,13 +293,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/second/config",
+              "build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/second/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "1dbcb668f87dbc23740ca1c61f6272fa7976daf13d2083447931c907789ba538"
           },
@@ -337,7 +337,7 @@
             {
               "sequence": "3",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/second/snapshots/save-3.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/second/snapshots/save-3.omwsave",
                 "sha256": "895a16e10c741ad8865d756fa2a5a7343cbd15eb258c37c2d024cdccff553213"
               },
               "live": {
@@ -348,7 +348,7 @@
             {
               "sequence": "4",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/second/snapshots/save-4.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-runtime-normal-04/second/snapshots/save-4.omwsave",
                 "sha256": "a99bf834359b16a5993c699eeb64ee37c1e31a335ac8f331163d0bdd4faf43fa"
               },
               "live": {
@@ -458,13 +458,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/first/config",
+              "build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/first/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "b476d3d94638cf39a72b9f43bdaa4cd290998f1163a3dd86435f0708cb0cf3c9"
           },
@@ -502,7 +502,7 @@
             {
               "sequence": "3",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/first/snapshots/save-3.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/first/snapshots/save-3.omwsave",
                 "sha256": "6a726dae9b706188ad154dce4734440f1893fcd313e540c2450749cbcc4ca48b"
               },
               "live": {
@@ -513,7 +513,7 @@
             {
               "sequence": "4",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/first/snapshots/save-4.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/first/snapshots/save-4.omwsave",
                 "sha256": "51a24dd222c768a2723da25d0ec4e07620b1729e79e7f880bb9ad827255cfeae"
               },
               "live": {
@@ -531,13 +531,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/second/config",
+              "build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/second/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "b476d3d94638cf39a72b9f43bdaa4cd290998f1163a3dd86435f0708cb0cf3c9"
           },
@@ -575,7 +575,7 @@
             {
               "sequence": "3",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/second/snapshots/save-3.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/second/snapshots/save-3.omwsave",
                 "sha256": "5513e035e77ef18c0be129ec363e13c451b875ff1ffc47efe8431d4bdd7a7b6c"
               },
               "live": {
@@ -586,7 +586,7 @@
             {
               "sequence": "4",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/second/snapshots/save-4.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-runtime-sanitized-03/second/snapshots/save-4.omwsave",
                 "sha256": "130cb250248d1fe42888d89897dbb0a8dfcfaf0138de0637550d55241f941551"
               },
               "live": {
@@ -700,13 +700,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/first/config",
+              "build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/first/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "1dbcb668f87dbc23740ca1c61f6272fa7976daf13d2083447931c907789ba538"
           },
@@ -744,7 +744,7 @@
             {
               "sequence": "3",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/first/snapshots/save-3.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/first/snapshots/save-3.omwsave",
                 "sha256": "5eab757453d0a27fa5bd6a1f42d404451a00716d41dccebff57a14d380938bfe"
               },
               "live": {
@@ -755,7 +755,7 @@
             {
               "sequence": "4",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/first/snapshots/save-4.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/first/snapshots/save-4.omwsave",
                 "sha256": "844ed3103c5ec94301880744947bbeec0499369f42a0dae76db8ff78797091cf"
               },
               "live": {
@@ -773,13 +773,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/second/config",
+              "build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/second/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "1dbcb668f87dbc23740ca1c61f6272fa7976daf13d2083447931c907789ba538"
           },
@@ -817,7 +817,7 @@
             {
               "sequence": "3",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/second/snapshots/save-3.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/second/snapshots/save-3.omwsave",
                 "sha256": "3e51ce877a0a3ae640f58c3cd366f52699a16093d1927ec4cdb1c9a5240d5e4f"
               },
               "live": {
@@ -828,7 +828,7 @@
             {
               "sequence": "4",
               "save": {
-                "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/second/snapshots/save-4.omwsave",
+                "path": "build/oblivion-compat/m15/S4/native-held-block-world-release-runtime-normal-01/second/snapshots/save-4.omwsave",
                 "sha256": "6c9a343d839612a2a9d963028af4e03d0669fa615485de139ac89c560df9a2f3"
               },
               "live": {

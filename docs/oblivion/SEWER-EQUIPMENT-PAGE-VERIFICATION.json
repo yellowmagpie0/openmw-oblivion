@@ -50,7 +50,7 @@
       {
         "course": "build/oblivion-compat/sewer-escape/equipment-active-page-magic-01",
         "scenario_passed": true,
-        "native_final_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/equipment-active-page-magic-01/retained-saves/3-0003-Quicksave.omwsave",
+        "native_final_save": "build/oblivion-compat/sewer-escape/equipment-active-page-magic-01/retained-saves/3-0003-Quicksave.omwsave",
         "save_sha256": "6f5b972e30092523bdcadc0d7cbd2df3f877d6ef97cc02d4a15cbc747484768c",
         "native_snapshot_sha256": "c06b57355f2df01d9a758a0c4de6e3892107508e6db658bcaa6caad548109010",
         "parsed_save_equals_snapshot": true,
@@ -110,7 +110,7 @@
       {
         "course": "build/oblivion-compat/sewer-escape/equipment-active-page-inventory-sanitize-03",
         "scenario_passed": true,
-        "native_final_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/equipment-active-page-inventory-sanitize-03/retained-saves/3-0003-Quicksave.omwsave",
+        "native_final_save": "build/oblivion-compat/sewer-escape/equipment-active-page-inventory-sanitize-03/retained-saves/3-0003-Quicksave.omwsave",
         "save_sha256": "e6a2b4a3b7fa144915c896fdbf42d1f04012c1c4edbdc36e9b163c102d7b9442",
         "native_snapshot_sha256": "babd4d51598feb2af55b17511e2c5a4aa9c705176860f6a6c2d369a7b31e683a",
         "parsed_save_equals_snapshot": true,

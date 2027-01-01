@@ -130,7 +130,7 @@
       "passed": true,
       "snapshots": 3,
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "path": "build/openmw",
         "sha256": "1018ec3f8187dfeffa5720d88ced249fdd180caef7c851f2d699508f5e7db3d8",
         "bytes": 1404124264,
         "mtime_ns": 1792834668811884653
@@ -142,12 +142,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/first/config",
+            "build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/first/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/first/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/first/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "1018ec3f8187dfeffa5720d88ced249fdd180caef7c851f2d699508f5e7db3d8"
         },
@@ -157,12 +157,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/second/config",
+            "build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/second/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/second/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/second/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "1018ec3f8187dfeffa5720d88ced249fdd180caef7c851f2d699508f5e7db3d8"
         },
@@ -172,12 +172,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/third/config",
+            "build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/third/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/third/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-controller-producer-runtime-03/third/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "1018ec3f8187dfeffa5720d88ced249fdd180caef7c851f2d699508f5e7db3d8"
         }
@@ -1706,7 +1706,7 @@
         }
       },
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": {
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": {
           "sha256": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54",
           "bytes": 45864960,
           "device": "00:23",
@@ -1729,7 +1729,7 @@
       "passed": true,
       "snapshots": 3,
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "path": "build/m15-sanitize/openmw",
         "sha256": "a961acfd3a29f0e431d0867c28da4afb16e825558f86b09ae0693f5c57b6ff25",
         "bytes": 2602590728,
         "mtime_ns": 1792835273245778959
@@ -1741,12 +1741,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/first/config",
+            "build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/first/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "a961acfd3a29f0e431d0867c28da4afb16e825558f86b09ae0693f5c57b6ff25"
         },
@@ -1756,12 +1756,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/second/config",
+            "build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/second/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "a961acfd3a29f0e431d0867c28da4afb16e825558f86b09ae0693f5c57b6ff25"
         },
@@ -1771,12 +1771,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/third/config",
+            "build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/third/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/third/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-controller-producer-runtime-sanitized-01/third/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "a961acfd3a29f0e431d0867c28da4afb16e825558f86b09ae0693f5c57b6ff25"
         }
@@ -2530,7 +2530,7 @@
         }
       },
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": {
+        "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": {
           "sha256": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
           "bytes": 135296120,
           "device": "00:23",

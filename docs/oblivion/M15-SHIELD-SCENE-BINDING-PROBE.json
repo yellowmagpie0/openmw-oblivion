@@ -13,7 +13,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+            "build",
             "--target",
             "openmw",
             "openmw-tests",
@@ -27,7 +27,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -36,11 +36,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shield-binding-normal-03/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-shield-binding-normal-03/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 1,
@@ -63,9 +63,9 @@
         "suite": "OblivionWorldTest",
         "name": "NativeCarriedShieldBindsExactLeftInstanceAndIndependentForearmAnchor",
         "failures": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25324\nExpected equality of these values:\n  pose->mAttachment.mScene.getWorldMatrix().getTrans()\n    Which is: 24-byte object <00-00 00-00 00-80 5B-40 00-00 00-00 00-00 34-40 00-00 00-00 00-00 3E-40>\n  osg::Vec3(111,22,33)\n    Which is: 12-byte object <00-00 DE-42 00-00 B0-41 00-00 04-42>\n",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25350\nValue of: animation.isCurrentCarriedShieldPose(*retained)\n  Actual: true\nExpected: false\n",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld/testoblivionworld.cpp:25351\nValue of: animation.captureCarriedShieldPose(*inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft))\n  Actual: true\nExpected: false\n"
+          "apps/openmw_tests/mwworld/testoblivionworld.cpp:25324\nExpected equality of these values:\n  pose->mAttachment.mScene.getWorldMatrix().getTrans()\n    Which is: 24-byte object <00-00 00-00 00-80 5B-40 00-00 00-00 00-00 34-40 00-00 00-00 00-00 3E-40>\n  osg::Vec3(111,22,33)\n    Which is: 12-byte object <00-00 DE-42 00-00 B0-41 00-00 04-42>\n",
+          "apps/openmw_tests/mwworld/testoblivionworld.cpp:25350\nValue of: animation.isCurrentCarriedShieldPose(*retained)\n  Actual: true\nExpected: false\n",
+          "apps/openmw_tests/mwworld/testoblivionworld.cpp:25351\nValue of: animation.captureCarriedShieldPose(*inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft))\n  Actual: true\nExpected: false\n"
         ]
       }
     ]
@@ -663,7 +663,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "openmw",
               "openmw-tests",
@@ -677,7 +677,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -686,11 +686,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shield-binding-normal-04/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-shield-binding-normal-04/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -741,7 +741,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "openmw",
               "openmw-tests",
@@ -755,7 +755,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -764,11 +764,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shield-binding-sanitized-04/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-shield-binding-sanitized-04/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -829,8 +829,8 @@
     "report": {
       "passed": true,
       "command": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shield-binding-oracle-01/normal",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shield-binding-oracle-01"
+        "build/oblivion-compat/m15/S4/native-shield-binding-oracle-01/normal",
+        "build/oblivion-compat/m15/S4/native-shield-binding-oracle-01"
       ],
       "returncode": 0,
       "stdout": "actual NIF root=Shield record=0 position=11,2,3 distinct_from_wrapper=1\n",

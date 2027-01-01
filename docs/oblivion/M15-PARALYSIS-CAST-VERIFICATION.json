@@ -16,7 +16,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+            "build",
             "--target",
             "components-tests",
             "-j",
@@ -28,7 +28,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+            "build/components-tests",
             "--gtest_list_tests"
           ],
           "log": "components-inventory.txt",
@@ -37,11 +37,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+            "build/components-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-effect-resistance-normal-01/components.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-effect-resistance-normal-01/components.xml"
           ],
           "log": "components.log",
           "returncode": 0,
@@ -85,7 +85,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "components-tests",
             "-j",
@@ -97,7 +97,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+            "build/m15-sanitize/components-tests",
             "--gtest_list_tests"
           ],
           "log": "sanitize-inventory.txt",
@@ -106,11 +106,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+            "build/m15-sanitize/components-tests",
             "--gtest_filter=ESM4*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-effect-resistance-sanitized-01/sanitize.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-effect-resistance-sanitized-01/sanitize.xml"
           ],
           "log": "sanitize.log",
           "returncode": 0,

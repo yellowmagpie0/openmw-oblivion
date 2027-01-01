@@ -264,7 +264,7 @@
         "joined_core": false,
         "scope": "Short actual pending Player3 windup fresh continuation, measurement controls Music0/Doppler0 only. No new gameplay outcome or full-course/default-audio claim.",
         "source_camera": "third_person",
-        "reference_source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/combined-dodge-gamepad-sanitize-01/snapshots/save-7.omwsave",
+        "reference_source": "build/oblivion-compat/m15/S4/combined-dodge-gamepad-sanitize-01/snapshots/save-7.omwsave",
         "reference_source_sha256": "bfe936f9f12e98bcf3de1c1554e7569c924be0f0babc075cc08339ab34a51662",
         "observer_additions": "",
         "reference_actions": [

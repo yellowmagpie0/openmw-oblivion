@@ -185,13 +185,13 @@
           "start_ticks": 15338903,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/normal-worn-axe-native-drop-02/config",
+            "build/oblivion-compat/weapon-drop/normal-worn-axe-native-drop-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-healthy-crab-cold-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crab-meat/normal-healthy-crab-cold-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2a5e34b16c4ea9a207a9dcb5dc10d33e2540a6ecd665d4cd7ac55249bf957f6f"
         },
@@ -230,13 +230,13 @@
           "start_ticks": 15347423,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/normal-worn-axe-native-world-02/config",
+            "build/oblivion-compat/weapon-drop/normal-worn-axe-native-world-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/normal-worn-axe-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/weapon-drop/normal-worn-axe-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2a5e34b16c4ea9a207a9dcb5dc10d33e2540a6ecd665d4cd7ac55249bf957f6f"
         },
@@ -263,13 +263,13 @@
           "start_ticks": 15356231,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/normal-worn-axe-native-pickup-02/config",
+            "build/oblivion-compat/weapon-drop/normal-worn-axe-native-pickup-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/normal-worn-axe-native-world-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/weapon-drop/normal-worn-axe-native-world-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2a5e34b16c4ea9a207a9dcb5dc10d33e2540a6ecd665d4cd7ac55249bf957f6f"
         },
@@ -300,13 +300,13 @@
           "start_ticks": 15365919,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/normal-worn-axe-native-inventory-02/config",
+            "build/oblivion-compat/weapon-drop/normal-worn-axe-native-inventory-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/normal-worn-axe-native-pickup-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/weapon-drop/normal-worn-axe-native-pickup-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2a5e34b16c4ea9a207a9dcb5dc10d33e2540a6ecd665d4cd7ac55249bf957f6f"
         },
@@ -333,13 +333,13 @@
           "start_ticks": 15345902,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-drop-02/config",
+            "build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-drop-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-healthy-crab-cold-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crab-meat/normal-healthy-crab-cold-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "c16a04cb22be500150df8adba14e0a6b918d689d9d1ef17b0f301fcab1d3cac8"
         },
@@ -378,13 +378,13 @@
           "start_ticks": 15388457,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-world-02/config",
+            "build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-world-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "c16a04cb22be500150df8adba14e0a6b918d689d9d1ef17b0f301fcab1d3cac8"
         },
@@ -411,13 +411,13 @@
           "start_ticks": 15427735,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-pickup-02/config",
+            "build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-pickup-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-world-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-world-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "c16a04cb22be500150df8adba14e0a6b918d689d9d1ef17b0f301fcab1d3cac8"
         },
@@ -448,13 +448,13 @@
           "start_ticks": 15470658,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-inventory-02/config",
+            "build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-inventory-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-pickup-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/weapon-drop/sanitized-worn-axe-native-pickup-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "c16a04cb22be500150df8adba14e0a6b918d689d9d1ef17b0f301fcab1d3cac8"
         },

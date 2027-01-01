@@ -34,7 +34,7 @@ and delivery to Umbacano remain open.
 | Fresh-process result | `d006/CollectorFirstSaleCold`, `d006/collector-state.json` | `ee0ac3e7a4c3` |
 | Same-menu offer | `d003/CollectorStockStillOffersBuyback.png` | Runtime `2ed9b81fcdf4` |
 
-Evidence root `/mnt/work/openmw/b-01b1e0a2d8`. The normal saves,
+Evidence root `build/evidence/b-01b1e0a2d8`. The normal saves,
 input scripts, event traces and the exact-state reader
 `collector-state.py` live there. The reader uses the repository TES4
 save codec.
@@ -99,6 +99,6 @@ Umbacano's later jobs and early-death branches remain open.
 At `ffd75f5f07`, all 99 focused engine cases passed, including
 the closed-menu stock retention, exact RemoveMe identity and
 script-local serialization checks. See
-`/mnt/work/openmw/b-01b1e0a2d8/collector-trade-06/verification.json`.
+`build/evidence/b-01b1e0a2d8/collector-trade-06/verification.json`.
 The later [Waterfront integration gate](WATERFRONT-HOUSE.md#regression-checks)
 covered this change.

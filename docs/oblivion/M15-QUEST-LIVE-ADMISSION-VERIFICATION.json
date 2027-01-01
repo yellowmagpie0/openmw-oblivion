@@ -381,10 +381,10 @@
             "-std=c++20",
             "-O2",
             "-I",
-            "/home/maciek/openmw-oblivion/openmw-oblivion",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-faction-membership-comparison-01/compare.cpp",
+            ".",
+            "build/oblivion-compat/m15/S4/native-faction-membership-comparison-01/compare.cpp",
             "-o",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-faction-membership-comparison-01/normal"
+            "build/oblivion-compat/m15/S4/native-faction-membership-comparison-01/normal"
           ],
           "exit_code": 0
         },
@@ -397,10 +397,10 @@
             "-fsanitize=address,undefined",
             "-fno-omit-frame-pointer",
             "-I",
-            "/home/maciek/openmw-oblivion/openmw-oblivion",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-faction-membership-comparison-01/compare.cpp",
+            ".",
+            "build/oblivion-compat/m15/S4/native-faction-membership-comparison-01/compare.cpp",
             "-o",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-faction-membership-comparison-01/sanitized"
+            "build/oblivion-compat/m15/S4/native-faction-membership-comparison-01/sanitized"
           ],
           "exit_code": 0
         }
@@ -696,11 +696,11 @@
       "scope": "Independent raw merge of the actual two-plugin runtime load order; selected voiced INFO has no365/254 terms, its quest supplies365/254 before the INFO predicates, matching actual ordered visits and true values. No native whole-selector ordering or common hit claim",
       "sources": [
         {
-          "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+          "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
           "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
         },
         {
-          "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Knights.esp",
+          "path": "build/local/steam/steamapps/common/Oblivion/Data/Knights.esp",
           "sha256": "a0b48c54ef788fd17a3c042c24795e52aefa76050d226448b91005b36f5d681b"
         }
       ],

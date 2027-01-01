@@ -16,7 +16,7 @@ GameMode initializer still assigned the furnishings stock. From the
 Waterfront marker, the normal walk and front door reached stage 20.
 The door still displayed “Shack for Sale”.
 
-Evidence in `/mnt/work/openmw/b-01b1e0a2d8`. Keep the 1,670-gold
+Evidence in `build/evidence/b-01b1e0a2d8`. Keep the 1,670-gold
 `d007/WaterfrontDeclinedAt1670` (`2a56147f939f`), exact-threshold
 `d007/WaterfrontBeforePurchaseDiagnostic` (`86ee46800350`), and
 `d007/WaterfrontPurchaseBaselineIncomplete` (`765d9c8a1a76`).

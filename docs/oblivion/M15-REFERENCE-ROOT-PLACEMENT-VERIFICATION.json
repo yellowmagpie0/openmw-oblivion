@@ -30,7 +30,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "components-tests",
               "-j",
@@ -42,7 +42,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+              "build/components-tests",
               "--gtest_list_tests"
             ],
             "log": "components-inventory.txt",
@@ -51,11 +51,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+              "build/components-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/reference-root-placement-normal-01/components.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/reference-root-placement-normal-01/components.xml"
             ],
             "log": "components.log",
             "returncode": 0,
@@ -104,7 +104,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "components-tests",
               "-j",
@@ -116,7 +116,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_list_tests"
             ],
             "log": "components-inventory.txt",
@@ -125,11 +125,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/reference-root-placement-sanitized-01/components.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/reference-root-placement-sanitized-01/components.xml"
             ],
             "log": "components.log",
             "returncode": 0,
@@ -277,7 +277,7 @@
           "components/esm4/npcplacement.cpp": "16d82f94992cc00e072f738b96724f1f750c2993a3344854dac334e138bf4fb9",
           "components/esm4/npcplacement.hpp": "86ea9a1a98ef7712a67c6fe6948d968172a6069837cad5bc2cbd0d132637b8a3",
           "components/nif/nativetransform.cpp": "a4ef7fbb8b5db89ecf8e843c0cddaa3a390df7e96d43f0fc30e27e8117e43000",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare.cpp": "2b36e7adba43b599e6ec56dc5ef9a51e277dfcd2b67341dd284e95b91b39a3a6"
+          "build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare.cpp": "2b36e7adba43b599e6ec56dc5ef9a51e277dfcd2b67341dd284e95b91b39a3a6"
         },
         "cases_sha256": "8bed7dd25a74b8f4ba9562345cbb04934f76c7217b6e67826dd67fb931ce2e26",
         "binary_sha256": "4689378ad1936d937b7857fa014d6a9f3af6ca1f3f97a7cc991ca1f77fff1a4f",
@@ -286,11 +286,11 @@
           "-std=c++20",
           "-I.",
           "-O2",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare.cpp",
+          "build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare.cpp",
           "components/esm4/npcplacement.cpp",
           "components/nif/nativetransform.cpp",
           "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare-normal"
+          "build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare-normal"
         ]
       }
     },
@@ -314,7 +314,7 @@
           "components/esm4/npcplacement.cpp": "16d82f94992cc00e072f738b96724f1f750c2993a3344854dac334e138bf4fb9",
           "components/esm4/npcplacement.hpp": "86ea9a1a98ef7712a67c6fe6948d968172a6069837cad5bc2cbd0d132637b8a3",
           "components/nif/nativetransform.cpp": "a4ef7fbb8b5db89ecf8e843c0cddaa3a390df7e96d43f0fc30e27e8117e43000",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare.cpp": "2b36e7adba43b599e6ec56dc5ef9a51e277dfcd2b67341dd284e95b91b39a3a6"
+          "build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare.cpp": "2b36e7adba43b599e6ec56dc5ef9a51e277dfcd2b67341dd284e95b91b39a3a6"
         },
         "cases_sha256": "8bed7dd25a74b8f4ba9562345cbb04934f76c7217b6e67826dd67fb931ce2e26",
         "binary_sha256": "c72d9c2328de7074e19c30da11f1a18e1e37023682c39ca796ef09fdcb731a6c",
@@ -326,11 +326,11 @@
           "-g",
           "-fsanitize=address,undefined",
           "-fno-omit-frame-pointer",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare.cpp",
+          "build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare.cpp",
           "components/esm4/npcplacement.cpp",
           "components/nif/nativetransform.cpp",
           "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare-sanitized"
+          "build/oblivion-compat/m15/S4/reference-root-placement-npc-regression-01/compare-sanitized"
         ]
       }
     }

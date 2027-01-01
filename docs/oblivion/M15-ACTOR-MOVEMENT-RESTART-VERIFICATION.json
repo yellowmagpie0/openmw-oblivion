@@ -237,7 +237,7 @@
       "logical": {
         "passed": true,
         "scope": "Full pre/middle/contact/sound and paired Player/NPC logical matched natural recovery after fresh-process load of actual consumed-contact active Recoil save; exact native caches/clocks/AV/life/body/packed velocities and full drop/reference load, no contact/RNG/drop replay",
-        "control": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-runtime-normal-02",
+        "control": "build/oblivion-compat/m15/S4/native-actor-movement-runtime-normal-02",
         "control_pid": 1430459,
         "resume_pid": 1435250,
         "wire_pairs": 4,
@@ -270,7 +270,7 @@
         "logical": {
           "passed": true,
           "scope": "Full pre/middle/contact/sound and paired Player/NPC logical matched natural recovery after fresh-process load of actual consumed-contact active Recoil save; exact native caches/clocks/AV/life/body/packed velocities and full drop/reference load, no contact/RNG/drop replay",
-          "control": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-runtime-normal-02",
+          "control": "build/oblivion-compat/m15/S4/native-actor-movement-runtime-normal-02",
           "control_pid": 1430459,
           "resume_pid": 1435250,
           "wire_pairs": 4,
@@ -375,7 +375,7 @@
       "logical": {
         "passed": true,
         "scope": "Full pre/middle/contact/sound and paired Player/NPC logical matched natural recovery after fresh-process load of actual consumed-contact active Recoil save; exact native caches/clocks/AV/life/body/packed velocities and full drop/reference load, no contact/RNG/drop replay",
-        "control": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-runtime-sanitized-02",
+        "control": "build/oblivion-compat/m15/S4/native-actor-movement-runtime-sanitized-02",
         "control_pid": 1435385,
         "resume_pid": 1439255,
         "wire_pairs": 4,
@@ -408,7 +408,7 @@
         "logical": {
           "passed": true,
           "scope": "Full pre/middle/contact/sound and paired Player/NPC logical matched natural recovery after fresh-process load of actual consumed-contact active Recoil save; exact native caches/clocks/AV/life/body/packed velocities and full drop/reference load, no contact/RNG/drop replay",
-          "control": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-runtime-sanitized-02",
+          "control": "build/oblivion-compat/m15/S4/native-actor-movement-runtime-sanitized-02",
           "control_pid": 1435385,
           "resume_pid": 1439255,
           "wire_pairs": 4,
@@ -653,42 +653,42 @@
   ],
   "retained_artifacts": [
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-resume-normal-03/second/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-actor-movement-resume-normal-03/second/snapshots/save-3.omwsave",
       "sha256": "9511d76f78b84757322b60840caf0cde8ce1d5d2d01c014631a91cd4bbba0773",
       "bytes": 11036936
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-resume-sanitized-03/second/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-actor-movement-resume-sanitized-03/second/snapshots/save-3.omwsave",
       "sha256": "23a474700548e16b7230cdf6c9ab51c595411f47dd20858853cc6c416ab2836b",
       "bytes": 10676932
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-runtime-normal-02/first/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-actor-movement-runtime-normal-02/first/snapshots/save-3.omwsave",
       "sha256": "84acfb6a996c642545eb10cb85c5f57dc6bc71e005c5fc7ad3677679e2fb59de",
       "bytes": 10862504
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-runtime-normal-02/first/snapshots/save-4.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-actor-movement-runtime-normal-02/first/snapshots/save-4.omwsave",
       "sha256": "f5a2157481b6a08ee7dffeea1217d4bdd39cbea3317f2b2ac0313142bc0c9ac9",
       "bytes": 10865629
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-runtime-normal-02/first/snapshots/save-5.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-actor-movement-runtime-normal-02/first/snapshots/save-5.omwsave",
       "sha256": "8e91e79280a94b0c59583df876aca51fd46156100480d934bb4d92087151b831",
       "bytes": 11022818
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-runtime-sanitized-02/first/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-actor-movement-runtime-sanitized-02/first/snapshots/save-3.omwsave",
       "sha256": "02cadc280b1107dc03b53a0add02e9db191975786b639a31a2e3063f0fa35143",
       "bytes": 10455346
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-runtime-sanitized-02/first/snapshots/save-4.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-actor-movement-runtime-sanitized-02/first/snapshots/save-4.omwsave",
       "sha256": "3e96347220d930af7a65157b759712355d02672af4e2d626f86826ffdcdf2bd2",
       "bytes": 10602544
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-actor-movement-runtime-sanitized-02/first/snapshots/save-5.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-actor-movement-runtime-sanitized-02/first/snapshots/save-5.omwsave",
       "sha256": "f561d1f362b7e875085f3747e11a10939957ddda49f427f5991c91f3243eb70b",
       "bytes": 10608575
     },

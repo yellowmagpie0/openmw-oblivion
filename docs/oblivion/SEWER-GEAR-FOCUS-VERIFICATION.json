@@ -37,7 +37,7 @@
     },
     "entry": {
       "passed": true,
-      "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-12/retained-saves/3-0027-Quicksave.omwsave",
+      "source_save": "build/oblivion-compat/sewer-escape/full-escape-continuous-12/retained-saves/3-0027-Quicksave.omwsave",
       "source_save_sha256": "f714da34cffa154233dab125c7ec16363439bd0f4d4d90e8219e36c41f5e28f4",
       "whole_state_restore": true,
       "schema_migration": null,
@@ -51,7 +51,7 @@
       "saves": [
         {
           "sequence": 3,
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/gear-focus-correction-02/retained-saves/3-0003-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/gear-focus-correction-02/retained-saves/3-0003-Quicksave.omwsave",
           "save_sha256": "b760a80adfba76eb4f8081212c9da050386ab7a1ef4b590a3eaf66bbc1a835cb",
           "live_sha256": "d745cd499f1461b3df9eab49c013629ebabce9f8be20b09d480fa1a8a0fe8b45",
           "parsed_native_exact": true

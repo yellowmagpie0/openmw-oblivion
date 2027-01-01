@@ -3,7 +3,7 @@
   "date": "2026-11-08",
   "scope": "Documented pre-pickup Chorrol course through original MS45 discovery/acceptance and fresh-process stage10 persistence. Full rescue/reward objective remains open.",
   "master": {
-    "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+    "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
     "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
   },
   "runtime_binary": {
@@ -251,13 +251,13 @@
         "start_ticks": 186135187,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/shop-daytime-door-01/config",
+          "build/oblivion-compat/hackdirt/shop-daytime-door-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/shop-exit-05/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/shop-exit-05/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -707,13 +707,13 @@
         "start_ticks": 186250948,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/shop-exterior-reload-01/config",
+          "build/oblivion-compat/hackdirt/shop-exterior-reload-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/shop-door-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/shop-door-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -848,13 +848,13 @@
         "start_ticks": 186311855,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/town-gate-04/config",
+          "build/oblivion-compat/hackdirt/town-gate-04/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/shop-exterior-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/shop-exterior-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -989,13 +989,13 @@
         "start_ticks": 186349597,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/missing-news-wait-01/config",
+          "build/oblivion-compat/hackdirt/missing-news-wait-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/town-gate-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/town-gate-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       },
       "semantic_news_progression_passed": false
@@ -1133,13 +1133,13 @@
         "start_ticks": 186509207,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/missing-news-wait-02/config",
+          "build/oblivion-compat/hackdirt/missing-news-wait-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/town-gate-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/town-gate-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       },
       "semantic_news_progression_passed": true,
@@ -1563,13 +1563,13 @@
         "start_ticks": 186645272,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/pickup-reload-01/config",
+          "build/oblivion-compat/hackdirt/pickup-reload-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/accept-missing-daughter-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/accept-missing-daughter-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       },
       "semantic_passed": true,

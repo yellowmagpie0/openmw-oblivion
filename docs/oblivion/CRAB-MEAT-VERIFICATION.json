@@ -202,13 +202,13 @@
         "start_ticks": 14616374,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-healthy-crab-use-02/config",
+          "build/oblivion-compat/crab-meat/normal-healthy-crab-use-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ingredient-drop/normal-rice-inventory-cold-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/ingredient-drop/normal-rice-inventory-cold-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "7a6611c451ac9ecff2738aa78fc2f1425808db5a5fff4bfd9431934ce2efcb3a"
       },
@@ -241,13 +241,13 @@
         "start_ticks": 14628642,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-healthy-crab-complete-01/config",
+          "build/oblivion-compat/crab-meat/normal-healthy-crab-complete-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-healthy-crab-use-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crab-meat/normal-healthy-crab-use-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "7a6611c451ac9ecff2738aa78fc2f1425808db5a5fff4bfd9431934ce2efcb3a"
       },
@@ -274,13 +274,13 @@
         "start_ticks": 14648155,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-healthy-crab-cold-01/config",
+          "build/oblivion-compat/crab-meat/normal-healthy-crab-cold-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-healthy-crab-complete-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crab-meat/normal-healthy-crab-complete-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "7a6611c451ac9ecff2738aa78fc2f1425808db5a5fff4bfd9431934ce2efcb3a"
       },
@@ -307,13 +307,13 @@
         "start_ticks": 14656967,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-infected-crab-use-01/config",
+          "build/oblivion-compat/crab-meat/normal-infected-crab-use-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-infected-carrier-loot-05/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crab-meat/normal-infected-carrier-loot-05/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "7a6611c451ac9ecff2738aa78fc2f1425808db5a5fff4bfd9431934ce2efcb3a"
       },
@@ -346,13 +346,13 @@
         "start_ticks": 14687464,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-infected-crab-complete-02/config",
+          "build/oblivion-compat/crab-meat/normal-infected-crab-complete-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-infected-crab-use-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crab-meat/normal-infected-crab-use-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "7a6611c451ac9ecff2738aa78fc2f1425808db5a5fff4bfd9431934ce2efcb3a"
       },
@@ -389,13 +389,13 @@
         "start_ticks": 14708302,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-infected-crab-cold-01/config",
+          "build/oblivion-compat/crab-meat/normal-infected-crab-cold-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-infected-crab-complete-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crab-meat/normal-infected-crab-complete-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "7a6611c451ac9ecff2738aa78fc2f1425808db5a5fff4bfd9431934ce2efcb3a"
       },
@@ -432,13 +432,13 @@
         "start_ticks": 14726385,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-healthy-crab-use-01/config",
+          "build/oblivion-compat/crab-meat/sanitized-healthy-crab-use-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ingredient-drop/normal-rice-inventory-cold-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/ingredient-drop/normal-rice-inventory-cold-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "decb4ce7e8c61c9c1512ece9e054b05b78ea0a2feab70550c9a5d3f84e7e4ac7"
       },
@@ -473,13 +473,13 @@
         "start_ticks": 14766992,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-healthy-crab-complete-01/config",
+          "build/oblivion-compat/crab-meat/sanitized-healthy-crab-complete-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-healthy-crab-use-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crab-meat/sanitized-healthy-crab-use-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "decb4ce7e8c61c9c1512ece9e054b05b78ea0a2feab70550c9a5d3f84e7e4ac7"
       },
@@ -508,13 +508,13 @@
         "start_ticks": 14807728,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-healthy-crab-cold-01/config",
+          "build/oblivion-compat/crab-meat/sanitized-healthy-crab-cold-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-healthy-crab-complete-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crab-meat/sanitized-healthy-crab-complete-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "decb4ce7e8c61c9c1512ece9e054b05b78ea0a2feab70550c9a5d3f84e7e4ac7"
       },
@@ -543,13 +543,13 @@
         "start_ticks": 14846083,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-infected-crab-use-01/config",
+          "build/oblivion-compat/crab-meat/sanitized-infected-crab-use-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-infected-carrier-loot-05/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crab-meat/normal-infected-carrier-loot-05/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "decb4ce7e8c61c9c1512ece9e054b05b78ea0a2feab70550c9a5d3f84e7e4ac7"
       },
@@ -584,13 +584,13 @@
         "start_ticks": 14886206,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-infected-crab-complete-03/config",
+          "build/oblivion-compat/crab-meat/sanitized-infected-crab-complete-03/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-infected-crab-use-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crab-meat/sanitized-infected-crab-use-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "decb4ce7e8c61c9c1512ece9e054b05b78ea0a2feab70550c9a5d3f84e7e4ac7"
       },
@@ -619,13 +619,13 @@
         "start_ticks": 14911641,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-infected-crab-cold-01/config",
+          "build/oblivion-compat/crab-meat/sanitized-infected-crab-cold-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-infected-crab-complete-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/crab-meat/sanitized-infected-crab-complete-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "decb4ce7e8c61c9c1512ece9e054b05b78ea0a2feab70550c9a5d3f84e7e4ac7"
       },
@@ -655,13 +655,13 @@
       "start_ticks": 14648155,
       "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
       "argv": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "build/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-healthy-crab-cold-01/config",
+        "build/oblivion-compat/crab-meat/normal-healthy-crab-cold-01/config",
         "--no-sound=1",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-healthy-crab-complete-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/crab-meat/normal-healthy-crab-complete-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
       ],
       "exe_sha256": "7a6611c451ac9ecff2738aa78fc2f1425808db5a5fff4bfd9431934ce2efcb3a"
     },
@@ -688,13 +688,13 @@
       "start_ticks": 14708302,
       "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
       "argv": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "build/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-infected-crab-cold-01/config",
+        "build/oblivion-compat/crab-meat/normal-infected-crab-cold-01/config",
         "--no-sound=1",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/normal-infected-crab-complete-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/crab-meat/normal-infected-crab-complete-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
       ],
       "exe_sha256": "7a6611c451ac9ecff2738aa78fc2f1425808db5a5fff4bfd9431934ce2efcb3a"
     },
@@ -731,13 +731,13 @@
       "start_ticks": 14807728,
       "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
       "argv": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "build/m15-sanitize/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-healthy-crab-cold-01/config",
+        "build/oblivion-compat/crab-meat/sanitized-healthy-crab-cold-01/config",
         "--no-sound=1",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-healthy-crab-complete-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/crab-meat/sanitized-healthy-crab-complete-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
       ],
       "exe_sha256": "decb4ce7e8c61c9c1512ece9e054b05b78ea0a2feab70550c9a5d3f84e7e4ac7"
     },
@@ -766,13 +766,13 @@
       "start_ticks": 14911641,
       "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
       "argv": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "build/m15-sanitize/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-infected-crab-cold-01/config",
+        "build/oblivion-compat/crab-meat/sanitized-infected-crab-cold-01/config",
         "--no-sound=1",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crab-meat/sanitized-infected-crab-complete-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/crab-meat/sanitized-infected-crab-complete-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
       ],
       "exe_sha256": "decb4ce7e8c61c9c1512ece9e054b05b78ea0a2feab70550c9a5d3f84e7e4ac7"
     },

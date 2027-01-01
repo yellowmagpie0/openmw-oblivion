@@ -288,16 +288,16 @@
         "commands": [
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_list_tests"
             ],
             "returncode": 0
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_filter=ESM4RuntimeState.GetUpGraph72*:ESM4PhysicalCombat.GetUpSpecialIdleGroup*",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-graph-leaks-components-01/components.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-graph-leaks-components-01/components.xml"
             ],
             "returncode": 0
           }
@@ -326,16 +326,16 @@
         "commands": [
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-graph-process-work-sanitized-02/probe",
+              "build/oblivion-compat/m15/S4/native-getup-graph-process-work-sanitized-02/probe",
               "--gtest_list_tests"
             ],
             "returncode": 0
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-graph-process-work-sanitized-02/probe",
+              "build/oblivion-compat/m15/S4/native-getup-graph-process-work-sanitized-02/probe",
               "--gtest_filter=NativeGetUpRequestTest.SharedPlaybackGraph*:NativeGetUpRequestTest.ReadyGraph*",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-graph-leaks-engine-01/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-graph-leaks-engine-01/engine.xml"
             ],
             "returncode": 0
           }

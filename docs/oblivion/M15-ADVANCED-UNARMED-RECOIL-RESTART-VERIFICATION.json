@@ -84,7 +84,7 @@
       "summary": {
         "passed": true,
         "scope": "Full pre/middle/contact/sound and paired Player/NPC logical matched natural recovery after fresh-process load of actual consumed-contact active Recoil save; exact native caches/clocks/AV/life/body/packed velocities and full drop/reference load, no contact/RNG/drop replay",
-        "control": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-normal-02",
+        "control": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-normal-02",
         "control_pid": 1403795,
         "resume_pid": 1404327,
         "wire_pairs": 4,
@@ -106,7 +106,7 @@
       "checkpoint_summary": {
         "passed": true,
         "middle_sequence": "4",
-        "snapshot": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-normal-02/first/snapshots/save-4.omwsave",
+        "snapshot": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-normal-02/first/snapshots/save-4.omwsave",
         "sha256": "0720787f42ac2d8fa5c784118e36baf23cada406dd441ae208bb7d6ce3b930af",
         "NPC_action": 7,
         "reaction": {
@@ -149,7 +149,7 @@
       "summary": {
         "passed": true,
         "scope": "Instrumented active Recoil time0/easingtrue boundary, full contact/sound and paired Player/NPC logical matched natural recovery after fresh-process load of actual consumed-contact active Recoil save; exact native caches/clocks/AV/life/body/packed velocities and full drop/reference load, no contact/RNG/drop replay",
-        "control": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-02",
+        "control": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-02",
         "control_pid": 1404868,
         "resume_pid": 1405184,
         "wire_pairs": 4,
@@ -171,7 +171,7 @@
       "checkpoint_summary": {
         "passed": true,
         "middle_sequence": "4",
-        "snapshot": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-02/first/snapshots/save-4.omwsave",
+        "snapshot": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-02/first/snapshots/save-4.omwsave",
         "sha256": "857cef556973e8af844193d0f4bd5d094ff794c1c4714cf90c487d65c0ec2fa9",
         "reaction": {
           "contact_id": 2,
@@ -207,7 +207,7 @@
       "summary": {
         "passed": true,
         "scope": "Full pre/middle/contact/sound and paired Player/NPC logical matched natural recovery after fresh-process load of actual consumed-contact active Recoil save; exact native caches/clocks/AV/life/body/packed velocities and full drop/reference load, no contact/RNG/drop replay",
-        "control": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-03",
+        "control": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-03",
         "control_pid": 1405348,
         "resume_pid": 1405596,
         "wire_pairs": 4,
@@ -229,7 +229,7 @@
       "checkpoint_summary": {
         "passed": true,
         "middle_sequence": "4",
-        "snapshot": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-03/first/snapshots/save-4.omwsave",
+        "snapshot": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-03/first/snapshots/save-4.omwsave",
         "sha256": "ecf92a404582996e908a489c8788de2ccc3f24d2fe71b442d38f61b90bee93a8",
         "reaction": {
           "contact_id": 2,
@@ -437,7 +437,7 @@
       "bytes": 32494148
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-normal-02/first/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-normal-02/first/snapshots/save-3.omwsave",
       "sha256": "0b44808231934eedb726f2ecbd5075f5e9e807961c5a6a0e32163ad7d203e599",
       "bytes": 10860708
     },
@@ -447,7 +447,7 @@
       "bytes": 25878639
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-normal-02/first/snapshots/save-4.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-normal-02/first/snapshots/save-4.omwsave",
       "sha256": "0720787f42ac2d8fa5c784118e36baf23cada406dd441ae208bb7d6ce3b930af",
       "bytes": 10911956
     },
@@ -457,7 +457,7 @@
       "bytes": 25989064
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-normal-02/first/snapshots/save-5.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-normal-02/first/snapshots/save-5.omwsave",
       "sha256": "2816d8a39d869802e3e14c166f03df24d24e7d072fff181db1dde8a6ff2c1ad6",
       "bytes": 11067063
     },
@@ -542,7 +542,7 @@
       "bytes": 14515268
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-resume-normal-03/second/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-resume-normal-03/second/snapshots/save-3.omwsave",
       "sha256": "200f52e1563efebf9e40225b1a04fffccfa601a5b3a543e143302858f447b9aa",
       "bytes": 11080867
     },
@@ -727,7 +727,7 @@
       "bytes": 123878468
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-02/first/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-02/first/snapshots/save-3.omwsave",
       "sha256": "2c586024e3fbaaaaa8517a78706b688b9532549d927ed52786b3738fa867079a",
       "bytes": 10455126
     },
@@ -737,7 +737,7 @@
       "bytes": 24888777
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-02/first/snapshots/save-4.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-02/first/snapshots/save-4.omwsave",
       "sha256": "857cef556973e8af844193d0f4bd5d094ff794c1c4714cf90c487d65c0ec2fa9",
       "bytes": 10604603
     },
@@ -747,7 +747,7 @@
       "bytes": 25267451
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-02/first/snapshots/save-5.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-02/first/snapshots/save-5.omwsave",
       "sha256": "94b11ac494bfdf4d69e2aebd800788c7cbea5606b5f5f8a9716feb2d349675e2",
       "bytes": 10668289
     },
@@ -832,7 +832,7 @@
       "bytes": 92521028
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-start-resume-sanitized-01/second/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-start-resume-sanitized-01/second/snapshots/save-3.omwsave",
       "sha256": "f45e5c188596f57b65b77737cee2b51a3a85c5cd907b8d061cb084b0ed314dc7",
       "bytes": 10674746
     },
@@ -1017,7 +1017,7 @@
       "bytes": 122304068
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-03/first/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-03/first/snapshots/save-3.omwsave",
       "sha256": "59ab0ab5928ea9f5b71f43e1427720a26224c539eb0f5f701642e45d5257290e",
       "bytes": 10454394
     },
@@ -1027,7 +1027,7 @@
       "bytes": 24888777
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-03/first/snapshots/save-4.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-03/first/snapshots/save-4.omwsave",
       "sha256": "ecf92a404582996e908a489c8788de2ccc3f24d2fe71b442d38f61b90bee93a8",
       "bytes": 10602796
     },
@@ -1037,7 +1037,7 @@
       "bytes": 25243033
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-03/first/snapshots/save-5.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-fork-sanitized-03/first/snapshots/save-5.omwsave",
       "sha256": "541cfdcf622c1774f0c5521e2887d154659b01876d3035af1ebac9864d7afed1",
       "bytes": 10667211
     },
@@ -1122,7 +1122,7 @@
       "bytes": 89940548
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-resume-sanitized-03/second/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-advanced-unarmed-recoil-resume-sanitized-03/second/snapshots/save-3.omwsave",
       "sha256": "b890e8bf923a70d8994608ec79b1dc297778868f68b19a81e5ef6e741690a9be",
       "bytes": 10675631
     },

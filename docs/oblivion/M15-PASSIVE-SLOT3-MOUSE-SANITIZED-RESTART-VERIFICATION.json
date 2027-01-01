@@ -15,17 +15,17 @@
       "saves": [
         {
           "phase": "first",
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/first/snapshots/save-3.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/first/snapshots/save-3.omwsave",
           "sha256": "44f402829a9b2d82870ca69e883e5985a332d05a94d9ab57ee438e8374828cbe"
         },
         {
           "phase": "first",
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/first/snapshots/save-4.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/first/snapshots/save-4.omwsave",
           "sha256": "371f1207b34b5ff9d33ad5f4f32cef4821df607eebf7d96f0d1770b144ec375b"
         },
         {
           "phase": "second",
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/second/snapshots/save-3.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/second/snapshots/save-3.omwsave",
           "sha256": "8eac4fa261ace625dfe80151ada4380e192c7b75c153704e37982605d2b2093f"
         }
       ],
@@ -49,17 +49,17 @@
         "passed": true,
         "rows": [
           {
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/first/snapshots/save-3.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/first/snapshots/save-3.omwsave",
             "camera": "first",
             "shared_draw": 1
           },
           {
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/first/snapshots/save-4.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/first/snapshots/save-4.omwsave",
             "camera": "first",
             "shared_draw": 1
           },
           {
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/second/snapshots/save-3.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/second/snapshots/save-3.omwsave",
             "camera": "first",
             "shared_draw": 1
           }
@@ -71,7 +71,7 @@
             "environment": {
               "OSG_THREADING": "DrawThreadPerContext",
               "OSG_NOTIFY_LEVEL": "INFO",
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/first/sdl-input.so",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/first/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -83,7 +83,7 @@
             "environment": {
               "OSG_THREADING": "DrawThreadPerContext",
               "OSG_NOTIFY_LEVEL": "INFO",
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/second/sdl-input.so",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-sanitized-first-02/second/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -122,7 +122,7 @@
       "sha256": "537190c8187b5d9431e5778cf6a2da2b53f29a3d6777ea2f392ef869f8249bbd"
     },
     "binary": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+      "path": "build/m15-sanitize/openmw",
       "sha256": "a940f1f6a66bc53c0ca2ad7de14f30202b54f2ede0a299d21434a59b22673b18"
     }
   },

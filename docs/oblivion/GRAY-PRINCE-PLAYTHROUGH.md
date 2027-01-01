@@ -6,7 +6,7 @@ At `970f03c872`, made a separate branch from
 [the Arena](ARENA-PLAYTHROUGH.md#re-equipping) before booking the
 triple fight. Preserved b137/Blades (`42522f0d88fc`) as the unstarted
 alternative. Same official Oblivion.esm, profile, ordinary controls,
-normal difficulty and evidence root `/mnt/work/openmw/b-01b1e0a2d8`.
+normal difficulty and evidence root `build/evidence/b-01b1e0a2d8`.
 No commands to change game state. Level 4 Imperial Warrior, Gladiator,
 16 paid-branch kills, fame 33. Named saves checked with
 `oblivion_campaign_runtime.verified_states`.

@@ -29,13 +29,13 @@
       "version": "6fba0bdcf7c9a4b15ac8f2e7f0a508f2ad35a2216ffab086bda41e9a5c8215dc"
     },
     "linked_resources": {
-      "shaders": "/home/maciek/openmw-oblivion/openmw-oblivion/build/resources/shaders",
-      "vfs": "/home/maciek/openmw-oblivion/openmw-oblivion/build/resources/vfs",
-      "vfs-mw": "/home/maciek/openmw-oblivion/openmw-oblivion/build/resources/vfs-mw",
-      "lua_api": "/home/maciek/openmw-oblivion/openmw-oblivion/build/resources/lua_api",
-      "openmw.png": "/home/maciek/openmw-oblivion/openmw-oblivion/build/resources/openmw.png",
-      "defaultfilters": "/home/maciek/openmw-oblivion/openmw-oblivion/build/resources/defaultfilters",
-      "lua_libs": "/home/maciek/openmw-oblivion/openmw-oblivion/build/resources/lua_libs"
+      "shaders": "build/resources/shaders",
+      "vfs": "build/resources/vfs",
+      "vfs-mw": "build/resources/vfs-mw",
+      "lua_api": "build/resources/lua_api",
+      "openmw.png": "build/resources/openmw.png",
+      "defaultfilters": "build/resources/defaultfilters",
+      "lua_libs": "build/resources/lua_libs"
     },
     "configuration_sha256": {
       "defaults.bin": "435f20b9b069b0b5f5ee686272b9d1df9022f2e1e3ce6bab274faa5123ba8b77",
@@ -44,7 +44,7 @@
   },
   "normal_courses": [
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-decline-dev-02",
+      "course": "build/oblivion-compat/crafted-poison/normal-crafted-decline-dev-02",
       "audit": {
         "passed": true,
         "phase": "decline",
@@ -59,13 +59,13 @@
           "start_ticks": 27851641,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-decline-dev-02/config",
+            "build/oblivion-compat/crafted-poison/normal-crafted-decline-dev-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/normal-final-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/tutorial-alchemy/normal-final-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2f6bdba46b3fe999b1e266c26dcdbfc75d445b5213308981162ae549eaaa3861"
         },
@@ -81,7 +81,7 @@
       "public_manifest": "original-crafted-poison-decline.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-apply-dev-01",
+      "course": "build/oblivion-compat/crafted-poison/normal-crafted-apply-dev-01",
       "audit": {
         "passed": true,
         "phase": "apply",
@@ -96,13 +96,13 @@
           "start_ticks": 27756744,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-apply-dev-01/config",
+            "build/oblivion-compat/crafted-poison/normal-crafted-apply-dev-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/normal-final-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/tutorial-alchemy/normal-final-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2f6bdba46b3fe999b1e266c26dcdbfc75d445b5213308981162ae549eaaa3861"
         },
@@ -118,7 +118,7 @@
       "public_manifest": "original-crafted-poison-apply.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-miss-dev-01",
+      "course": "build/oblivion-compat/crafted-poison/normal-crafted-miss-dev-01",
       "audit": {
         "passed": true,
         "phase": "miss",
@@ -133,13 +133,13 @@
           "start_ticks": 27766693,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-miss-dev-01/config",
+            "build/oblivion-compat/crafted-poison/normal-crafted-miss-dev-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-apply-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/normal-crafted-apply-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2f6bdba46b3fe999b1e266c26dcdbfc75d445b5213308981162ae549eaaa3861"
         },
@@ -155,7 +155,7 @@
       "public_manifest": "original-crafted-poison-miss.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-approach-dev-01",
+      "course": "build/oblivion-compat/crafted-poison/normal-crafted-approach-dev-01",
       "audit": {
         "passed": true,
         "phase": "approach",
@@ -170,13 +170,13 @@
           "start_ticks": 27780038,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-approach-dev-01/config",
+            "build/oblivion-compat/crafted-poison/normal-crafted-approach-dev-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-miss-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/normal-crafted-miss-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2f6bdba46b3fe999b1e266c26dcdbfc75d445b5213308981162ae549eaaa3861"
         },
@@ -192,7 +192,7 @@
       "public_manifest": "original-tutorial-poison-approach.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-contact-dev-01",
+      "course": "build/oblivion-compat/crafted-poison/normal-crafted-contact-dev-01",
       "audit": {
         "passed": true,
         "phase": "contact",
@@ -207,13 +207,13 @@
           "start_ticks": 27789045,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-contact-dev-01/config",
+            "build/oblivion-compat/crafted-poison/normal-crafted-contact-dev-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-approach-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/normal-crafted-approach-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2f6bdba46b3fe999b1e266c26dcdbfc75d445b5213308981162ae549eaaa3861"
         },
@@ -241,7 +241,7 @@
       "public_manifest": "original-crafted-poison-contact.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-active-cold-dev-01",
+      "course": "build/oblivion-compat/crafted-poison/normal-crafted-active-cold-dev-01",
       "audit": {
         "passed": true,
         "phase": "paused",
@@ -256,13 +256,13 @@
           "start_ticks": 27802901,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-active-cold-dev-01/config",
+            "build/oblivion-compat/crafted-poison/normal-crafted-active-cold-dev-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-contact-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/normal-crafted-contact-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2f6bdba46b3fe999b1e266c26dcdbfc75d445b5213308981162ae549eaaa3861"
         },
@@ -298,7 +298,7 @@
       "public_manifest": "original-crafted-poison-active-reload.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-expiry-cold-dev-01",
+      "course": "build/oblivion-compat/crafted-poison/normal-crafted-expiry-cold-dev-01",
       "audit": {
         "passed": true,
         "phase": "expiry",
@@ -313,13 +313,13 @@
           "start_ticks": 27813401,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-expiry-cold-dev-01/config",
+            "build/oblivion-compat/crafted-poison/normal-crafted-expiry-cold-dev-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-active-cold-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/normal-crafted-active-cold-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2f6bdba46b3fe999b1e266c26dcdbfc75d445b5213308981162ae549eaaa3861"
         },
@@ -347,7 +347,7 @@
       "public_manifest": "original-crafted-poison-expiry.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-spent-cold-dev-01",
+      "course": "build/oblivion-compat/crafted-poison/normal-crafted-spent-cold-dev-01",
       "audit": {
         "passed": true,
         "phase": "spent",
@@ -362,13 +362,13 @@
           "start_ticks": 27822778,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/normal-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-spent-cold-dev-01/config",
+            "build/oblivion-compat/crafted-poison/normal-crafted-spent-cold-dev-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-expiry-cold-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/normal-crafted-expiry-cold-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2f6bdba46b3fe999b1e266c26dcdbfc75d445b5213308981162ae549eaaa3861"
         },
@@ -416,7 +416,7 @@
     "verifier": ".codex/skills/openmw-build-test/scripts/verify_gtest.py"
   },
   "normal_engine_full": {
-    "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-engine-full-existing-01",
+    "course": "build/oblivion-compat/crafted-poison/normal-engine-full-existing-01",
     "exit_code": 0,
     "seconds": 46.037126368959434,
     "binary_sha256": "e314ce7ef817ed528d80dd9e0d507fa0a80d366633b229960046d308e3c8cbcc",
@@ -441,7 +441,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "components-tests",
             "-j",
@@ -453,7 +453,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+            "build/m15-sanitize/components-tests",
             "--gtest_list_tests"
           ],
           "log": "components-inventory.txt",
@@ -462,11 +462,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+            "build/m15-sanitize/components-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-components-01/components.xml"
+            "--gtest_output=xml:build/oblivion-compat/crafted-poison/sanitized-crafted-components-01/components.xml"
           ],
           "log": "components.log",
           "returncode": 0,
@@ -548,7 +548,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "openmw-tests",
             "openmw",
@@ -562,7 +562,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -571,11 +571,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_filter=OblivionCombatMagicStore.*:OblivionProfileServicesTest.*:OblivionWeaponPoisonTest.*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-focused-01/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/crafted-poison/sanitized-crafted-focused-01/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -644,13 +644,13 @@
       "version": "6fba0bdcf7c9a4b15ac8f2e7f0a508f2ad35a2216ffab086bda41e9a5c8215dc"
     },
     "linked_resources": {
-      "shaders": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/resources/shaders",
-      "vfs": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/resources/vfs",
-      "vfs-mw": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/resources/vfs-mw",
-      "lua_api": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/resources/lua_api",
-      "openmw.png": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/resources/openmw.png",
-      "defaultfilters": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/resources/defaultfilters",
-      "lua_libs": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/resources/lua_libs"
+      "shaders": "build/m15-sanitize/resources/shaders",
+      "vfs": "build/m15-sanitize/resources/vfs",
+      "vfs-mw": "build/m15-sanitize/resources/vfs-mw",
+      "lua_api": "build/m15-sanitize/resources/lua_api",
+      "openmw.png": "build/m15-sanitize/resources/openmw.png",
+      "defaultfilters": "build/m15-sanitize/resources/defaultfilters",
+      "lua_libs": "build/m15-sanitize/resources/lua_libs"
     },
     "configuration_sha256": {
       "defaults.bin": "435f20b9b069b0b5f5ee686272b9d1df9022f2e1e3ce6bab274faa5123ba8b77",
@@ -659,7 +659,7 @@
   },
   "sanitized_courses": [
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-decline-01",
+      "course": "build/oblivion-compat/crafted-poison/sanitized-crafted-decline-01",
       "audit": {
         "passed": true,
         "phase": "decline",
@@ -674,13 +674,13 @@
           "start_ticks": 28111082,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-decline-01/config",
+            "build/oblivion-compat/crafted-poison/sanitized-crafted-decline-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/sanitized-final-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/tutorial-alchemy/sanitized-final-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "4c496ce1ea7483ceb02430f613e0798904db93115e6a65bcd422b134ca72a8cf"
         },
@@ -696,7 +696,7 @@
       "public_manifest": "original-crafted-poison-decline.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-apply-01",
+      "course": "build/oblivion-compat/crafted-poison/sanitized-crafted-apply-01",
       "audit": {
         "passed": true,
         "phase": "apply",
@@ -711,13 +711,13 @@
           "start_ticks": 28132838,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-apply-01/config",
+            "build/oblivion-compat/crafted-poison/sanitized-crafted-apply-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/sanitized-final-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/tutorial-alchemy/sanitized-final-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "4c496ce1ea7483ceb02430f613e0798904db93115e6a65bcd422b134ca72a8cf"
         },
@@ -733,7 +733,7 @@
       "public_manifest": "original-crafted-poison-apply.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-miss-01",
+      "course": "build/oblivion-compat/crafted-poison/sanitized-crafted-miss-01",
       "audit": {
         "passed": true,
         "phase": "miss",
@@ -748,13 +748,13 @@
           "start_ticks": 28155065,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-miss-01/config",
+            "build/oblivion-compat/crafted-poison/sanitized-crafted-miss-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-apply-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/sanitized-crafted-apply-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "4c496ce1ea7483ceb02430f613e0798904db93115e6a65bcd422b134ca72a8cf"
         },
@@ -770,7 +770,7 @@
       "public_manifest": "original-crafted-poison-miss.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-approach-02",
+      "course": "build/oblivion-compat/crafted-poison/sanitized-crafted-approach-02",
       "audit": {
         "passed": true,
         "phase": "approach",
@@ -785,13 +785,13 @@
           "start_ticks": 28220708,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-approach-02/config",
+            "build/oblivion-compat/crafted-poison/sanitized-crafted-approach-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-miss-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/sanitized-crafted-miss-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "4c496ce1ea7483ceb02430f613e0798904db93115e6a65bcd422b134ca72a8cf"
         },
@@ -807,7 +807,7 @@
       "public_manifest": "original-crafted-poison-approach-sanitized.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-contact-02",
+      "course": "build/oblivion-compat/crafted-poison/sanitized-crafted-contact-02",
       "audit": {
         "passed": true,
         "phase": "contact",
@@ -822,13 +822,13 @@
           "start_ticks": 28338859,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-contact-02/config",
+            "build/oblivion-compat/crafted-poison/sanitized-crafted-contact-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/sanitized-crafted-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "4c496ce1ea7483ceb02430f613e0798904db93115e6a65bcd422b134ca72a8cf"
         },
@@ -856,7 +856,7 @@
       "public_manifest": "original-crafted-poison-contact-sanitized.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-paused-01",
+      "course": "build/oblivion-compat/crafted-poison/sanitized-crafted-paused-01",
       "audit": {
         "passed": true,
         "phase": "paused",
@@ -871,13 +871,13 @@
           "start_ticks": 28379224,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-paused-01/config",
+            "build/oblivion-compat/crafted-poison/sanitized-crafted-paused-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-contact-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/sanitized-crafted-contact-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "4c496ce1ea7483ceb02430f613e0798904db93115e6a65bcd422b134ca72a8cf"
         },
@@ -913,7 +913,7 @@
       "public_manifest": "original-crafted-poison-active-reload-sanitized.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-expiry-01",
+      "course": "build/oblivion-compat/crafted-poison/sanitized-crafted-expiry-01",
       "audit": {
         "passed": true,
         "phase": "expiry",
@@ -928,13 +928,13 @@
           "start_ticks": 28397552,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-expiry-01/config",
+            "build/oblivion-compat/crafted-poison/sanitized-crafted-expiry-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-paused-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/sanitized-crafted-paused-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "4c496ce1ea7483ceb02430f613e0798904db93115e6a65bcd422b134ca72a8cf"
         },
@@ -962,7 +962,7 @@
       "public_manifest": "original-crafted-poison-expiry.json"
     },
     {
-      "course": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-spent-01",
+      "course": "build/oblivion-compat/crafted-poison/sanitized-crafted-spent-01",
       "audit": {
         "passed": true,
         "phase": "spent",
@@ -977,13 +977,13 @@
           "start_ticks": 28416828,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
+            "build/oblivion-compat/crafted-poison/candidate-assets/sanitized-dev-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-spent-01/config",
+            "build/oblivion-compat/crafted-poison/sanitized-crafted-spent-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-expiry-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/crafted-poison/sanitized-crafted-expiry-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "4c496ce1ea7483ceb02430f613e0798904db93115e6a65bcd422b134ca72a8cf"
         },
@@ -1026,7 +1026,7 @@
     "command": [
       "cmake",
       "--build",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+      "build/m15-sanitize",
       "--target",
       "openmw",
       "esmtool",
@@ -1042,11 +1042,11 @@
     "scope": "Build preparation only. Required run_checks gates will independently verify final sources, binaries and test inventories."
   },
   "normal_final_save": {
-    "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/normal-crafted-spent-cold-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+    "path": "build/oblivion-compat/crafted-poison/normal-crafted-spent-cold-dev-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
     "sha256": "584bd92c28528e28803370b0709d524e06fb25f9b1f25c8030777606a1c6bfd4"
   },
   "sanitized_final_save": {
-    "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/crafted-poison/sanitized-crafted-spent-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+    "path": "build/oblivion-compat/crafted-poison/sanitized-crafted-spent-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
     "sha256": "b4bb9774c6615002dc8a92f251f638342d9a08a2b1becd125c66b5ef354ddc15"
   },
   "python_regression": {

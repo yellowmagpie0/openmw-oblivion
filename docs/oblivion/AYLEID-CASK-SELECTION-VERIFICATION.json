@@ -273,13 +273,13 @@
           "start_ticks": 208933042,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/container-window/normal-locked-window-attempt-01/config",
+            "build/oblivion-compat/container-window/normal-locked-window-attempt-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/next-content/normal-cask-short-dive-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/next-content/normal-cask-short-dive-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "003c9e3589d70cd08fdbb0629447c41208548cf5e1cc7777542ac06c0581ef9f"
         },
@@ -319,13 +319,13 @@
           "start_ticks": 208941565,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/container-window/normal-locked-window-cancel-01/config",
+            "build/oblivion-compat/container-window/normal-locked-window-cancel-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/next-content/normal-cask-short-dive-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/next-content/normal-cask-short-dive-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "003c9e3589d70cd08fdbb0629447c41208548cf5e1cc7777542ac06c0581ef9f"
         },

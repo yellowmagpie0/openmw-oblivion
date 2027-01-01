@@ -240,13 +240,13 @@
       "path": "build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
       "head": "7f0f4e239914d726b05bac7c65b7724a5e4509b7",
       "binary_sha256": "f75874a3463cf35d6232d8231bae889abf62f3e8bd8b00357d11a812ec1c10e3",
-      "build_gate": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/engine-normal-01/verification.json"
+      "build_gate": "build/oblivion-compat/windows-merge/engine-normal-01/verification.json"
     },
     "sanitized": {
       "path": "build/oblivion-compat/windows-merge/candidate-assets/sanitized-01/openmw",
       "head": "7f0f4e239914d726b05bac7c65b7724a5e4509b7",
       "binary_sha256": "d763b32da8c241dd91f0b5b6781a40e4a423689f11e3a6ab0cd1f7480fecfa96",
-      "build_gate": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/engine-sanitized-rest-01/verification.json"
+      "build_gate": "build/oblivion-compat/windows-merge/engine-sanitized-rest-01/verification.json"
     }
   },
   "runtime": {
@@ -261,13 +261,13 @@
           "start_ticks": 31450384,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/normal-merged-stool-seat-02/config",
+            "build/oblivion-compat/windows-merge/normal-merged-stool-seat-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "f75874a3463cf35d6232d8231bae889abf62f3e8bd8b00357d11a812ec1c10e3"
         },
@@ -283,13 +283,13 @@
           "start_ticks": 31458451,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/normal-merged-stool-weight-02/config",
+            "build/oblivion-compat/windows-merge/normal-merged-stool-weight-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/normal-merged-stool-seat-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/windows-merge/normal-merged-stool-seat-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "f75874a3463cf35d6232d8231bae889abf62f3e8bd8b00357d11a812ec1c10e3"
         },
@@ -305,13 +305,13 @@
           "start_ticks": 31466702,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/normal-merged-stool-exit-02/config",
+            "build/oblivion-compat/windows-merge/normal-merged-stool-exit-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/normal-merged-stool-weight-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/windows-merge/normal-merged-stool-weight-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "f75874a3463cf35d6232d8231bae889abf62f3e8bd8b00357d11a812ec1c10e3"
         },
@@ -327,13 +327,13 @@
           "start_ticks": 31474756,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/normal-merged-stool-standing-02/config",
+            "build/oblivion-compat/windows-merge/normal-merged-stool-standing-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/normal-merged-stool-exit-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/windows-merge/normal-merged-stool-exit-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "f75874a3463cf35d6232d8231bae889abf62f3e8bd8b00357d11a812ec1c10e3"
         },
@@ -351,13 +351,13 @@
           "start_ticks": 31679230,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/sanitized-01/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/sanitized-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/sanitized-merged-stool-seat-01/config",
+            "build/oblivion-compat/windows-merge/sanitized-merged-stool-seat-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d763b32da8c241dd91f0b5b6781a40e4a423689f11e3a6ab0cd1f7480fecfa96"
         },
@@ -373,13 +373,13 @@
           "start_ticks": 31710893,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/sanitized-01/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/sanitized-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/sanitized-merged-stool-weight-01/config",
+            "build/oblivion-compat/windows-merge/sanitized-merged-stool-weight-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/sanitized-merged-stool-seat-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/windows-merge/sanitized-merged-stool-seat-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d763b32da8c241dd91f0b5b6781a40e4a423689f11e3a6ab0cd1f7480fecfa96"
         },
@@ -395,13 +395,13 @@
           "start_ticks": 31742577,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/sanitized-01/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/sanitized-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/sanitized-merged-stool-exit-01/config",
+            "build/oblivion-compat/windows-merge/sanitized-merged-stool-exit-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/sanitized-merged-stool-weight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/windows-merge/sanitized-merged-stool-weight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d763b32da8c241dd91f0b5b6781a40e4a423689f11e3a6ab0cd1f7480fecfa96"
         },
@@ -417,13 +417,13 @@
           "start_ticks": 31773323,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/sanitized-01/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/sanitized-01/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/sanitized-merged-stool-standing-01/config",
+            "build/oblivion-compat/windows-merge/sanitized-merged-stool-standing-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/sanitized-merged-stool-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/windows-merge/sanitized-merged-stool-exit-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d763b32da8c241dd91f0b5b6781a40e4a423689f11e3a6ab0cd1f7480fecfa96"
         },
@@ -444,13 +444,13 @@
             "start_ticks": 31524680,
             "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
+              "build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/normal-merged-renault-loot-04/config",
+              "build/oblivion-compat/windows-merge/normal-merged-renault-loot-04/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "f75874a3463cf35d6232d8231bae889abf62f3e8bd8b00357d11a812ec1c10e3"
           },
@@ -484,13 +484,13 @@
             "start_ticks": 31531833,
             "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
+              "build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/normal-merged-renault-cold-04/config",
+              "build/oblivion-compat/windows-merge/normal-merged-renault-cold-04/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/normal-merged-renault-loot-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/windows-merge/normal-merged-renault-loot-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "f75874a3463cf35d6232d8231bae889abf62f3e8bd8b00357d11a812ec1c10e3"
           },
@@ -626,13 +626,13 @@
           "start_ticks": 31805835,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/premerge-normal/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/premerge-normal/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/linux-perf-01-premerge/config",
+            "build/oblivion-compat/windows-merge/linux-perf-01-premerge/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "fb572d23c73075677ae1761d3a9f07a3fcf4e4b73fd08a042a129536e64fdabc"
         },
@@ -672,13 +672,13 @@
           "start_ticks": 31815040,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/linux-perf-02-merged/config",
+            "build/oblivion-compat/windows-merge/linux-perf-02-merged/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "f75874a3463cf35d6232d8231bae889abf62f3e8bd8b00357d11a812ec1c10e3"
         },
@@ -718,13 +718,13 @@
           "start_ticks": 31824132,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/normal-02/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/linux-perf-03-merged/config",
+            "build/oblivion-compat/windows-merge/linux-perf-03-merged/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "f75874a3463cf35d6232d8231bae889abf62f3e8bd8b00357d11a812ec1c10e3"
         },
@@ -764,13 +764,13 @@
           "start_ticks": 31833282,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/candidate-assets/premerge-normal/openmw",
+            "build/oblivion-compat/windows-merge/candidate-assets/premerge-normal/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/windows-merge/linux-perf-04-premerge/config",
+            "build/oblivion-compat/windows-merge/linux-perf-04-premerge/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "fb572d23c73075677ae1761d3a9f07a3fcf4e4b73fd08a042a129536e64fdabc"
         },

@@ -284,13 +284,13 @@
           "start_ticks": 16361212,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/normal-pants-native-drop-01/config",
+            "build/oblivion-compat/articulated-clothing/normal-pants-native-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bone-drop/normal-bone-cave-inventory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/bone-drop/normal-bone-cave-inventory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "55f9c0b9776cd4a2ba14ce0908a88571c91db907a436bed3e62c4d2f6bfbc8ae"
         },
@@ -333,13 +333,13 @@
           "start_ticks": 16374709,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/normal-pants-native-world-01/config",
+            "build/oblivion-compat/articulated-clothing/normal-pants-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/normal-pants-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/articulated-clothing/normal-pants-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "55f9c0b9776cd4a2ba14ce0908a88571c91db907a436bed3e62c4d2f6bfbc8ae"
         },
@@ -370,13 +370,13 @@
           "start_ticks": 16386743,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/normal-pants-native-pickup-01/config",
+            "build/oblivion-compat/articulated-clothing/normal-pants-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/normal-pants-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/articulated-clothing/normal-pants-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "55f9c0b9776cd4a2ba14ce0908a88571c91db907a436bed3e62c4d2f6bfbc8ae"
         },
@@ -411,13 +411,13 @@
           "start_ticks": 16397512,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/normal-pants-native-inventory-01/config",
+            "build/oblivion-compat/articulated-clothing/normal-pants-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/normal-pants-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/articulated-clothing/normal-pants-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "55f9c0b9776cd4a2ba14ce0908a88571c91db907a436bed3e62c4d2f6bfbc8ae"
         },
@@ -448,13 +448,13 @@
           "start_ticks": 16457891,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/sanitized-pants-native-drop-01/config",
+            "build/oblivion-compat/articulated-clothing/sanitized-pants-native-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bone-drop/normal-bone-cave-inventory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/bone-drop/normal-bone-cave-inventory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "1926ed6df6c89bf09050c432d4fa12732b756e65f0efa55645f64efc9ec5de23"
         },
@@ -497,13 +497,13 @@
           "start_ticks": 16490277,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/sanitized-pants-native-world-01/config",
+            "build/oblivion-compat/articulated-clothing/sanitized-pants-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/sanitized-pants-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/articulated-clothing/sanitized-pants-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "1926ed6df6c89bf09050c432d4fa12732b756e65f0efa55645f64efc9ec5de23"
         },
@@ -534,13 +534,13 @@
           "start_ticks": 16521679,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/sanitized-pants-native-pickup-01/config",
+            "build/oblivion-compat/articulated-clothing/sanitized-pants-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/sanitized-pants-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/articulated-clothing/sanitized-pants-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "1926ed6df6c89bf09050c432d4fa12732b756e65f0efa55645f64efc9ec5de23"
         },
@@ -575,13 +575,13 @@
           "start_ticks": 16555895,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/sanitized-pants-native-inventory-01/config",
+            "build/oblivion-compat/articulated-clothing/sanitized-pants-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/sanitized-pants-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/articulated-clothing/sanitized-pants-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "1926ed6df6c89bf09050c432d4fa12732b756e65f0efa55645f64efc9ec5de23"
         },

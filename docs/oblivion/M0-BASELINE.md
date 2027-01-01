@@ -27,8 +27,8 @@ python3 -m unittest scripts.tests.test_oblivion_compat -v
 
 python3 scripts/oblivion_compat.py baseline \
   --build build \
-  --oblivion-data "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data" \
-  --morrowind-data "/home/maciek/.local/share/Steam/steamapps/common/Morrowind/Data Files" \
+  --oblivion-data "$HOME/.local/share/Steam/steamapps/common/Oblivion/Data" \
+  --morrowind-data "$HOME/.local/share/Steam/steamapps/common/Morrowind/Data Files" \
   --run-standalone \
   --output build/oblivion-compat/m0
 ```

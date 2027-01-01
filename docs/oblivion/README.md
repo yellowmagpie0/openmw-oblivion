@@ -2,8 +2,23 @@
 
 This directory contains durable milestone reports for
 [`OBLIVION-COMPATIBILITY-ROADMAP.md`](../OBLIVION-COMPATIBILITY-ROADMAP.md).
-Generated JSON, HTML, logs, screenshots, videos, original game assets, and
-original-game captures stay below the build directory and are not committed.
+Keep raw generated JSON, HTML, logs, screenshots, videos, original game assets,
+and original-game captures below the ignored build directory.
+
+## Paths in published evidence
+
+Read paths in reports and embedded command records relative to the checkout
+root. The ignored prefix `build/evidence/` represents the separately retained
+evidence directory. Likewise, `build/local/steam/` and `build/local/state/`
+represent the original Steam library root and local state directory. For
+reproduction, supply the equivalent paths on your machine or make the inputs
+available under those prefixes. Shell examples can resolve external inputs
+with environment variables.
+
+Path redaction changes the public representation of an evidence record. Any
+recorded hashes still identify the original inputs and artifacts.
+
+## Reproducing checks
 
 Run the M0 baseline audit with:
 

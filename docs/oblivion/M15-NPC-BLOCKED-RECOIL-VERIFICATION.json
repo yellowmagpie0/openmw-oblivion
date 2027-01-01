@@ -445,12 +445,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-02/first/config",
+              "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-02/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           },
@@ -460,12 +460,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-05/second/config",
+              "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-05/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-05/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-05/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           }
@@ -585,7 +585,7 @@
             "pid": 904731,
             "start_ticks": 27090184,
             "environment": {
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-02/first/sdl-input.so"
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-02/first/sdl-input.so"
             },
             "leak_coverage": false
           }
@@ -600,14 +600,14 @@
             "pid": 906885,
             "start_ticks": 27284969,
             "environment": {
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-05/second/sdl-input.so"
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-first-05/second/sdl-input.so"
             },
             "leak_coverage": false
           }
         }
       ],
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "path": "build/openmw",
         "sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
       },
       "first_phase_reuse": {
@@ -716,12 +716,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-02/first/config",
+              "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-02/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           },
@@ -731,12 +731,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-05/second/config",
+              "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-05/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-05/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-05/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           }
@@ -856,7 +856,7 @@
             "pid": 904727,
             "start_ticks": 27090172,
             "environment": {
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-02/first/sdl-input.so"
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-02/first/sdl-input.so"
             },
             "leak_coverage": false
           }
@@ -871,14 +871,14 @@
             "pid": 906884,
             "start_ticks": 27284962,
             "environment": {
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-05/second/sdl-input.so"
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-normal-third-05/second/sdl-input.so"
             },
             "leak_coverage": false
           }
         }
       ],
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "path": "build/openmw",
         "sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
       },
       "first_phase_reuse": {
@@ -987,12 +987,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/first/config",
+              "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           },
@@ -1002,12 +1002,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/second/config",
+              "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           }
@@ -1121,7 +1121,7 @@
             "pid": 907096,
             "start_ticks": 27301634,
             "environment": {
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/first/sdl-input.so",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/first/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -1138,7 +1138,7 @@
             "pid": 907667,
             "start_ticks": 27339447,
             "environment": {
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/second/sdl-input.so",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-first-05/second/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -1147,7 +1147,7 @@
         }
       ],
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "path": "build/m15-sanitize/openmw",
         "sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
       }
     },
@@ -1248,12 +1248,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/first/config",
+              "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           },
@@ -1263,12 +1263,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/second/config",
+              "build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           }
@@ -1375,7 +1375,7 @@
             "pid": 907097,
             "start_ticks": 27301640,
             "environment": {
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/first/sdl-input.so",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/first/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -1392,7 +1392,7 @@
             "pid": 907668,
             "start_ticks": 27339448,
             "environment": {
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/second/sdl-input.so",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-npc-blocked-recoil-runtime-sanitized-third-05/second/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -1401,7 +1401,7 @@
         }
       ],
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "path": "build/m15-sanitize/openmw",
         "sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
       }
     }

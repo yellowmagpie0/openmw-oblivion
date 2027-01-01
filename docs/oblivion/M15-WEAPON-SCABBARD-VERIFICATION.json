@@ -205,7 +205,7 @@
         "assets": 8,
         "results": [
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/battleaxe.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/battleaxe.nif",
             "passed": true,
             "records": 20,
             "root": 0,
@@ -216,7 +216,7 @@
             "bodyT": 0
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/claymore.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/claymore.nif",
             "passed": true,
             "records": 15,
             "root": 0,
@@ -227,7 +227,7 @@
             "bodyT": 0
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/warhammer.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/warhammer.nif",
             "passed": true,
             "records": 19,
             "root": 0,
@@ -238,7 +238,7 @@
             "bodyT": 0
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/longsword.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/longsword.nif",
             "passed": true,
             "records": 20,
             "root": 20,
@@ -249,7 +249,7 @@
             "bodyT": 1
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/mace.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/mace.nif",
             "passed": true,
             "records": 17,
             "root": 0,
@@ -260,7 +260,7 @@
             "bodyT": 0
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/shortsword.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/shortsword.nif",
             "passed": true,
             "records": 20,
             "root": 20,
@@ -271,7 +271,7 @@
             "bodyT": 1
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/dagger.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/dagger.nif",
             "passed": true,
             "records": 20,
             "root": 20,
@@ -282,7 +282,7 @@
             "bodyT": 1
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/waraxe.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/waraxe.nif",
             "passed": true,
             "records": 20,
             "root": 0,
@@ -319,7 +319,7 @@
         "assets": 8,
         "results": [
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/battleaxe.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/battleaxe.nif",
             "passed": true,
             "records": 20,
             "root": 0,
@@ -330,7 +330,7 @@
             "bodyT": 0
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/claymore.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/claymore.nif",
             "passed": true,
             "records": 15,
             "root": 0,
@@ -341,7 +341,7 @@
             "bodyT": 0
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/warhammer.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/warhammer.nif",
             "passed": true,
             "records": 19,
             "root": 0,
@@ -352,7 +352,7 @@
             "bodyT": 0
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/longsword.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/longsword.nif",
             "passed": true,
             "records": 20,
             "root": 20,
@@ -363,7 +363,7 @@
             "bodyT": 1
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/mace.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/mace.nif",
             "passed": true,
             "records": 17,
             "root": 0,
@@ -374,7 +374,7 @@
             "bodyT": 0
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/shortsword.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/shortsword.nif",
             "passed": true,
             "records": 20,
             "root": 20,
@@ -385,7 +385,7 @@
             "bodyT": 1
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/dagger.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/dagger.nif",
             "passed": true,
             "records": 20,
             "root": 20,
@@ -396,7 +396,7 @@
             "bodyT": 1
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/waraxe.nif",
+            "path": "build/oblivion-compat/m15/S4/stock-melee-drop-body-01/assets/meshes/weapons/iron/waraxe.nif",
             "passed": true,
             "records": 20,
             "root": 0,

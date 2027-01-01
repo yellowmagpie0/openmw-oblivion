@@ -910,7 +910,7 @@
       "source_mode": {
         "base": "held-fatigue-ko-work-01/fixture/input.omwsave",
         "mutations": "Only fFatigueReturnBase .05->.25 and corresponding plugin fingerprint; no state/ownership/outcome changes.",
-        "source_preflight": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/windup-fatigue-ko-work-01/source-preflight.json"
+        "source_preflight": "build/oblivion-compat/m15/S4/windup-fatigue-ko-work-01/source-preflight.json"
       },
       "forbidden_log": [
         "Error in frame:",

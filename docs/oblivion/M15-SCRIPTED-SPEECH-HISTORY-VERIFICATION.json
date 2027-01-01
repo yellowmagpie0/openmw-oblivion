@@ -176,12 +176,12 @@
       "global_RunImmediately_gate_mismatches": 2048
     },
     "pins": {
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-history-state-oracle-01/corpus02.json": "edac8f40dc1f48d53d93a019f43a06e42865e3225c698678c5c93a429fa8d3b9",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-result-history-oracle-01/corpus02.bin": "22bc61dba5bd4dd8e110f332883c8d21c86b6f56a9143a09bfcabf2940db8068",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-response-comparison-01/compare.cpp": "c5eed9b5d3df6c49e2b3b7d3ec2ead09315a983edd4dc305f95daa1bb8ebbac9",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-response-comparison-01/compare": "bcf77e85612ecb67c8268c04a3e34d858b2a9091062698af75b8834007aafdef",
+      "build/oblivion-compat/m15/S4/native-dialogue-history-state-oracle-01/corpus02.json": "edac8f40dc1f48d53d93a019f43a06e42865e3225c698678c5c93a429fa8d3b9",
+      "build/oblivion-compat/m15/S4/native-dialogue-result-history-oracle-01/corpus02.bin": "22bc61dba5bd4dd8e110f332883c8d21c86b6f56a9143a09bfcabf2940db8068",
+      "build/oblivion-compat/m15/S4/native-dialogue-response-comparison-01/compare.cpp": "c5eed9b5d3df6c49e2b3b7d3ec2ead09315a983edd4dc305f95daa1bb8ebbac9",
+      "build/oblivion-compat/m15/S4/native-dialogue-response-comparison-01/compare": "bcf77e85612ecb67c8268c04a3e34d858b2a9091062698af75b8834007aafdef",
       "components/esm4/dialoguevoices.hpp": "7872c5c81d0ae4e63a34a592529ff2ae4bcb9f466822425a91e9e266333d65a4",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-response-comparison-01/observed.txt": "72f577d83a8a0fb013419d9ec3e6f8bd0bbec749e7b5cc009230727a0bb9e0d1"
+      "build/oblivion-compat/m15/S4/native-dialogue-response-comparison-01/observed.txt": "72f577d83a8a0fb013419d9ec3e6f8bd0bbec749e7b5cc009230727a0bb9e0d1"
     },
     "scope": "Production immutable admission/result helpers compared to independently executed original instruction observations; no runtime/audio acceptance"
   },
@@ -247,12 +247,12 @@
     },
     "original_and_pristine_save_sha256": "a6fc7701f50213967cdb1f266da7a12dae5ee7112a04f819109a370ec7dacf91",
     "loaded_archives": {
-      "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Meshes.bsa": "d05bb62f933856105536beb06c26bcdf5fa37f685152a39ece587e7f26b4e99b",
-      "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Textures - Compressed.bsa": "d6e6a2155bea688052862df471c631e93572d525fb81b4358da328bd34760bd2",
-      "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Misc.bsa": "a84290011a4ed5a1ca8d8cff3822eda67bbacd47c750744b7d786cc0a5527ca5",
-      "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa": "f11e92315666b7e6ee5f6936fa68300fb5234215c59d5e3836375f262fba05ec",
-      "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Voices1.bsa": "c460dcfc57e060c4772af7a378fef81c22ed103a3f0fcbf0e13412a109b4134d",
-      "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Voices2.bsa": "2614300372de611b6d5644e73e6f7fcd0638d0621583da855e4f337dd450eba4"
+      "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Meshes.bsa": "d05bb62f933856105536beb06c26bcdf5fa37f685152a39ece587e7f26b4e99b",
+      "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Textures - Compressed.bsa": "d6e6a2155bea688052862df471c631e93572d525fb81b4358da328bd34760bd2",
+      "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Misc.bsa": "a84290011a4ed5a1ca8d8cff3822eda67bbacd47c750744b7d786cc0a5527ca5",
+      "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa": "f11e92315666b7e6ee5f6936fa68300fb5234215c59d5e3836375f262fba05ec",
+      "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Voices1.bsa": "c460dcfc57e060c4772af7a378fef81c22ed103a3f0fcbf0e13412a109b4134d",
+      "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Voices2.bsa": "2614300372de611b6d5644e73e6f7fcd0638d0621583da855e4f337dd450eba4"
     },
     "full_M15S4_acceptance": false
   },
@@ -280,47 +280,47 @@
   ],
   "evidence": [
     {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Knights.esp",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Knights.esp",
       "sha256": "a0b48c54ef788fd17a3c042c24795e52aefa76050d226448b91005b36f5d681b",
       "bytes": 2211935
     },
     {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Meshes.bsa",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Meshes.bsa",
       "sha256": "d05bb62f933856105536beb06c26bcdf5fa37f685152a39ece587e7f26b4e99b",
       "bytes": 671405897
     },
     {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Misc.bsa",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Misc.bsa",
       "sha256": "a84290011a4ed5a1ca8d8cff3822eda67bbacd47c750744b7d786cc0a5527ca5",
       "bytes": 7229551
     },
     {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa",
       "sha256": "f11e92315666b7e6ee5f6936fa68300fb5234215c59d5e3836375f262fba05ec",
       "bytes": 330432865
     },
     {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Textures - Compressed.bsa",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Textures - Compressed.bsa",
       "sha256": "d6e6a2155bea688052862df471c631e93572d525fb81b4358da328bd34760bd2",
       "bytes": 1217817848
     },
     {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Voices1.bsa",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Voices1.bsa",
       "sha256": "c460dcfc57e060c4772af7a378fef81c22ed103a3f0fcbf0e13412a109b4134d",
       "bytes": 787373673
     },
     {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Voices2.bsa",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Voices2.bsa",
       "sha256": "2614300372de611b6d5644e73e6f7fcd0638d0621583da855e4f337dd450eba4",
       "bytes": 1005007382
     },
     {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
       "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70",
       "bytes": 277504985
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-history-fixture-draft-02/data/M15SpeechHistory.esp",
+      "path": "build/oblivion-compat/m15/S4/native-dialogue-history-fixture-draft-02/data/M15SpeechHistory.esp",
       "sha256": "e336a5a2025818d7437da091debf6ce789d50e92863756f834ca92b99e54957e",
       "bytes": 489
     },

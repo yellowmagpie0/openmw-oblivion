@@ -543,7 +543,7 @@
     "scope": "Independent TES4 GMST scan of the actual two-plugin ordinary recovery fixture load order; absent installed values use hash-identified constructor defaults, no runtime query claim",
     "load_order": [
       {
-        "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+        "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
         "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
       },
       {

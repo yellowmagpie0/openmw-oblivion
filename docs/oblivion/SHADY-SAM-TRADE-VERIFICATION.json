@@ -703,7 +703,7 @@
   },
   "preparation_provenance": {
     "passed": true,
-    "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/weapon-drop/normal-worn-axe-native-inventory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+    "source": "build/oblivion-compat/weapon-drop/normal-worn-axe-native-inventory-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
     "source_sha256": "e38b5b86444feac911d7516fc4b00b4907f273fcf30b197ac39010a4629bb305",
     "sam_ready_sha256": "a4365d605c2864e7658f0fd5c484e2b369dcb110e6dc9ee9309d4541009c98df",
     "steps": [
@@ -923,10 +923,10 @@
   "harness_identifiers": "The inherited tutorial observer/event filenames and run-id are retained byte-for-byte in the editable manifests. Actual phases are identified by their unique course paths, inputs, process epochs and audited state.",
   "runtime_mygui_libraries": {
     "normal": {
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "8f3dd119f58d1513cbe68e15126fa89957f2cb5504647b043ceb9330de1980ca"
+      "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "8f3dd119f58d1513cbe68e15126fa89957f2cb5504647b043ceb9330de1980ca"
     },
     "sanitized": {
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "796d2e34894e7f7163f0db8d2dc5fe1e64c0ce5cf9f68bf9d06377848dda2f9b"
+      "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "796d2e34894e7f7163f0db8d2dc5fe1e64c0ce5cf9f68bf9d06377848dda2f9b"
     }
   }
 }

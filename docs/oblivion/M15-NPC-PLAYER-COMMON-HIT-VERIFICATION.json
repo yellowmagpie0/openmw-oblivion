@@ -172,12 +172,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/config",
+          "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "c4c59e8d98f6c6ec956cf3031e2a2a5027366c5726b7b7840303d9ef27a0cbcc"
       },
@@ -187,29 +187,29 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/config",
+          "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "c4c59e8d98f6c6ec956cf3031e2a2a5027366c5726b7b7840303d9ef27a0cbcc"
       }
     },
     "pins": {
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/snapshots/save-3.omwsave": "3794eaa9062ecbb13df4aaa93817e70d53cb251d8121de729a799ef223efbc9e",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/live-1-3.json": "a63e99d28f424830ebd3d1e20e668bf74a10b2a3cb7c67f9daa781fc20513260",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/snapshots/save-5.omwsave": "3bed486d9ceadb68f568711b1df6418781b9361bdcc105d81d921aa819fb1ff4",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/live-1-5.json": "a98677d7c85b7afaa3737984d7caa7a901b237f5d8361855b21621f25122fd2f",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/snapshots/save-6.omwsave": "bb8c83cb6942b707d21f2eef72df0f624b81a49d361374662dc5cc9303432b39",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/live-1-6.json": "7c5f564c5b9d408d1f7922a50187cb09ac7ac0faaa2adde82a68a436e3813302",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/scenario.json": "ecc9e94086c71c3adb73566d0fec7d74efad6e267a19f586a6f7ca445308b0fe",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/events.jsonl": "2db5cc013dbd1593185770481a9d07626e5137c4ec96c38eed5383857d9f0db1",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/snapshots/save-3.omwsave": "793fff0a08246663e56391ab72e0a4b89263c35dd44b4089cf8977afb6bd75c4",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/live-2-3.json": "6941f83f16197e6cc202a0d5f915d572bf7f21da5078232ae7ef8b2f829ff1a3",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/scenario.json": "adb6eb36405f719b01752cd51032c27bc3d31cb28fa70f1347445953fb611119",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/events.jsonl": "c9fc1f2abfd2e7d30725c3497ede57c2e06fe44412740cc493e8ff9a1bbdb570"
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/snapshots/save-3.omwsave": "3794eaa9062ecbb13df4aaa93817e70d53cb251d8121de729a799ef223efbc9e",
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/live-1-3.json": "a63e99d28f424830ebd3d1e20e668bf74a10b2a3cb7c67f9daa781fc20513260",
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/snapshots/save-5.omwsave": "3bed486d9ceadb68f568711b1df6418781b9361bdcc105d81d921aa819fb1ff4",
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/live-1-5.json": "a98677d7c85b7afaa3737984d7caa7a901b237f5d8361855b21621f25122fd2f",
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/snapshots/save-6.omwsave": "bb8c83cb6942b707d21f2eef72df0f624b81a49d361374662dc5cc9303432b39",
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/live-1-6.json": "7c5f564c5b9d408d1f7922a50187cb09ac7ac0faaa2adde82a68a436e3813302",
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/scenario.json": "ecc9e94086c71c3adb73566d0fec7d74efad6e267a19f586a6f7ca445308b0fe",
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/events.jsonl": "2db5cc013dbd1593185770481a9d07626e5137c4ec96c38eed5383857d9f0db1",
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/snapshots/save-3.omwsave": "793fff0a08246663e56391ab72e0a4b89263c35dd44b4089cf8977afb6bd75c4",
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/live-2-3.json": "6941f83f16197e6cc202a0d5f915d572bf7f21da5078232ae7ef8b2f829ff1a3",
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/scenario.json": "adb6eb36405f719b01752cd51032c27bc3d31cb28fa70f1347445953fb611119",
+      "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/second/events.jsonl": "c9fc1f2abfd2e7d30725c3497ede57c2e06fe44412740cc493e8ff9a1bbdb570"
     },
     "full_M15S4_acceptance": false
   },
@@ -217,7 +217,7 @@
     "passed": true,
     "threshold_declared_in_script": 0.65,
     "method": "Normalized sliding cross correlation at8kHz mono against independently extracted and decoded installed voice asset",
-    "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-review-01/voice2/generic_hit_00028aaf_1.mp3",
+    "source": "build/oblivion-compat/m15/S4/native-player-common-hit-review-01/voice2/generic_hit_00028aaf_1.mp3",
     "source_sha256": "68a45850ad392d2e5025a795c17cb7ed489f9dec2e83f79ebaac0179849a9e54",
     "source_archive": "Oblivion - Voices2.bsa",
     "mixed_output": "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/first/mixed-output.wav",

@@ -95,24 +95,24 @@
       "sha256": "840c2995e42130ac70847ac65955306fd33871c4f5b51e959481a001372b8289"
     },
     "after_executable": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+      "path": "build/openmw",
       "sha256": "7af07ebcf41d6f6e21d9c9772c8cca56dd7fc670c90766c602e2193d3974df70"
     },
     "launcher_executable": {
-      "path": "/home/maciek/.local/state/openmw-oblivion/tryouts/hackdirt.puyG4v4E/runtime/openmw",
+      "path": "build/local/state/openmw-oblivion/tryouts/hackdirt.puyG4v4E/runtime/openmw",
       "sha256": "7af07ebcf41d6f6e21d9c9772c8cca56dd7fc670c90766c602e2193d3974df70"
     },
     "content": {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
       "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
     },
     "mygui": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3",
+      "path": "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3",
       "sha256": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
     }
   },
   "launcher_storage": {
-    "run": "/home/maciek/.local/state/openmw-oblivion/tryouts/hackdirt.puyG4v4E",
+    "run": "build/local/state/openmw-oblivion/tryouts/hackdirt.puyG4v4E",
     "mode": "0o700",
     "filesystem": "btrfs /home",
     "passed": true

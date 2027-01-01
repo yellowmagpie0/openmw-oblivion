@@ -1560,14 +1560,14 @@
       }
     ],
     "protected_input": {
-      "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-base-identity-first-normal-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "source_save": "build/oblivion-compat/m15/S4/native-base-identity-first-normal-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "pristine_sha256": "4077b00fa7ec4bb50368e1315a0ad247f0acb655ebeb673064743c88d53db183",
-      "seed_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-base-identity-continuation-normal-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+      "seed_save": "build/oblivion-compat/m15/S4/native-base-identity-continuation-normal-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
     },
     "scope": "Original-content Player/NPC/ACRE base-vs-reference script query acceptance, old-executable negative control and protected-input fresh-process reload/resave. GetIsID expected base matches read from original evaluator corpus plus independent raw content identities. No native compiler, automatic common-hit, speech/audio or normal-input melee acceptance."
   },
   "negative_control_binary": {
-    "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-ignore-friendly-hit-runtime-binaries-01/openmw-normal",
+    "path": "build/oblivion-compat/m15/S4/native-ignore-friendly-hit-runtime-binaries-01/openmw-normal",
     "sha256": "c49eeb75253ce4e27f04da94ea7561d61ec9cfbf7a9e4eaee2911a109c58100b",
     "bytes": 1399781088
   },

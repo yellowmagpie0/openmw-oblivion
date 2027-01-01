@@ -34,7 +34,7 @@
     "openmw_sha256": "4be4ec657da6735518198b97a0888a91fceecef8bf1b046f30ba6903e91d6558",
     "resources_version": "0.52.0\n8e2e8a80a3d17555e8464ca79ad857a863d2fce5\n\n",
     "implementation": "SetOwnership and SetCrimeGold; same production source as focused02 runtime build, focused03 fixture correction only",
-    "libraries": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib"
+    "libraries": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib"
   },
   "runs": {
     "story-crimegold-exit-02": {
@@ -58,13 +58,13 @@
       "no_observer_findings": true,
       "saves": [
         {
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-crimegold-exit-02/retained-saves/3-0003-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/story-crimegold-exit-02/retained-saves/3-0003-Quicksave.omwsave",
           "sequence": 3,
           "sha256": "ebfca6988ff2204538bf6094efdf3e43867bfe41f98453689a59ea9bedf4ddc2",
           "native_save_exact": true
         },
         {
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-crimegold-exit-02/retained-saves/3-0004-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/story-crimegold-exit-02/retained-saves/3-0004-Quicksave.omwsave",
           "sequence": 4,
           "sha256": "a468527df559c5d7d490c07a0146df7d6909232e3bc6bd9e7974642f88e10ff8",
           "native_save_exact": true
@@ -103,7 +103,7 @@
       "original_exit_door_teleports": 1,
       "entry_restore": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/final-three-02/retained-saves/3-0005-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/final-three-02/retained-saves/3-0005-Quicksave.omwsave",
         "source_save_sha256": "a9adaa613e2b222e54037e3ee487a66f06ad73ba4b2d783d1cbf74c66ef3baf7",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -131,7 +131,7 @@
       "no_observer_findings": true,
       "saves": [
         {
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-crimegold-outdoor-reload-01/retained-saves/3-0003-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/story-crimegold-outdoor-reload-01/retained-saves/3-0003-Quicksave.omwsave",
           "sequence": 3,
           "sha256": "4a75635612fb23fd23d8503a5ee3d12cada74ab734bd2612a7cd8e5937c829b2",
           "native_save_exact": true
@@ -172,7 +172,7 @@
       "original_exit_door_teleports": 0,
       "entry_restore": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-crimegold-exit-02/retained-saves/3-0004-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/story-crimegold-exit-02/retained-saves/3-0004-Quicksave.omwsave",
         "source_save_sha256": "a468527df559c5d7d490c07a0146df7d6909232e3bc6bd9e7974642f88e10ff8",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",

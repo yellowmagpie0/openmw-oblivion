@@ -152,15 +152,15 @@
         },
         "snapshots": [
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-expert-counter-pilot-normal-first-02/first/snapshots/save-3.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-expert-counter-pilot-normal-first-02/first/snapshots/save-3.omwsave",
             "sha256": "3a22f49144452f9de64ef1c4a70396f8010a5f2c88ad6561bbd52f0ab3df2ba5"
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-expert-counter-pilot-normal-first-02/first/snapshots/save-4.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-expert-counter-pilot-normal-first-02/first/snapshots/save-4.omwsave",
             "sha256": "785c37c26eb24bfdb9bf3cc4224f5f9ddca345264549ebfe053ecb421621fa9e"
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-expert-counter-pilot-normal-first-02/first/snapshots/save-5.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-expert-counter-pilot-normal-first-02/first/snapshots/save-5.omwsave",
             "sha256": "ad778dec3adabb41b69c89f1c623c4385ec6192f2ca37c743f5321fed8ba249c"
           }
         ],
@@ -214,11 +214,11 @@
         },
         "snapshots": [
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-expert-counter-pilot-normal-first-02/second/snapshots/save-3.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-expert-counter-pilot-normal-first-02/second/snapshots/save-3.omwsave",
             "sha256": "1382adec92a963af43cd65f82ccd43e58488467c9fad6781b916601510634f13"
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-expert-counter-pilot-normal-first-02/second/snapshots/save-4.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-expert-counter-pilot-normal-first-02/second/snapshots/save-4.omwsave",
             "sha256": "de58fb8a994c1d73dabda4b5982dd9f78929064e84143bc4a46a1956102387f1"
           }
         ],

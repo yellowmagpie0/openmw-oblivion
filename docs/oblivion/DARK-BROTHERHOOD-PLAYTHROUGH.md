@@ -14,7 +14,7 @@ forfeited. Gromm survived. The player received the kill, walked out of
 the house through door 03040e and fast travelled to Cheydinhal East
 Gate. Keep `d013/BaenlinDirectStage30` (`9474271b3ef5`) and
 `d013/BaenlinDirectEscaped` (`fe39d7e3097e`) under
-`/mnt/work/openmw/b-01b1e0a2d8`. The original notice is visible in
+`build/evidence/b-01b1e0a2d8`. The original notice is visible in
 `d013/BaenlinDirectKilled.png`.
 
 Vicente used greeting 023F7B in the Sanctuary, completed the contract

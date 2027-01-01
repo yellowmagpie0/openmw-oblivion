@@ -121,7 +121,7 @@
       },
       "entry_restore": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-15/retained-saves/3-0022-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/full-escape-continuous-15/retained-saves/3-0022-Quicksave.omwsave",
         "source_save_sha256": "300f5417b23d57b75deb32bb03f76c149cc30b2e7e72fb1b508f0f4a5eb0729c",
         "whole_state_restore": true,
         "schema_migration": null,
@@ -196,7 +196,7 @@
         "saves": [
           {
             "sequence": 3,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/threshold-recovery-wall-01/retained-saves/3-0003-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/threshold-recovery-wall-01/retained-saves/3-0003-Quicksave.omwsave",
             "save_sha256": "a34bbba540235818a93538777ef30b28df3b698e2b34341471370d801f0a7cee",
             "live_sha256": "c8667a330e950add28b4833674eece211f8ec59370553d3260cb3bdb6b6cc3ef",
             "parsed_native_exact": true
@@ -228,7 +228,7 @@
       },
       "entry_restore": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-13/retained-saves/3-0029-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/full-escape-continuous-13/retained-saves/3-0029-Quicksave.omwsave",
         "source_save_sha256": "422ff54a9332e3fef9b1d6e39cba15b2412f47b26fd5216e6cd073cc72466606",
         "whole_state_restore": true,
         "schema_migration": null,
@@ -242,7 +242,7 @@
         "saves": [
           {
             "sequence": 3,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/threshold-recovery-armored-01/retained-saves/3-0003-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/threshold-recovery-armored-01/retained-saves/3-0003-Quicksave.omwsave",
             "save_sha256": "7ec7d9ff0edb7ed5d6af036b888e8387b858c5fa7b6efac0e4e033e1225ab4bc",
             "live_sha256": "1d9fff39b2de6a741f3cee35a8151fb5a53633a3b807af1c1f71222ba24b3e2b",
             "parsed_native_exact": true
@@ -341,14 +341,14 @@
         "saves": [
           {
             "sequence": 3,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/threshold-recovery-mana-01/retained-saves/3-0003-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/threshold-recovery-mana-01/retained-saves/3-0003-Quicksave.omwsave",
             "save_sha256": "2dd133a0dcbe4794b9b6c1973544f26de5d7305cc81e8005a3405787501e2519",
             "live_sha256": "a10396feb4a81e53fd8282379da56b3183ff8a53e421c8ab34778a94d81ddaae",
             "parsed_native_exact": true
           },
           {
             "sequence": 4,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/threshold-recovery-mana-01/retained-saves/3-0004-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/threshold-recovery-mana-01/retained-saves/3-0004-Quicksave.omwsave",
             "save_sha256": "503e6e276e7b444e95efc841b12bc6fe37fce325e4b2f3da6202ae3b19f855a0",
             "live_sha256": "5dbfd1c16c37c3d1189974486ebc120a9d427ad01d871b8ab809d26c5ee599a8",
             "parsed_native_exact": true

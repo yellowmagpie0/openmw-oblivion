@@ -5,7 +5,7 @@ Runtime e8475bf7a81d (merchant changes 981bed2fdf).
 Isolated Oblivion.esm, DLCFrostcrag.esp ade513328290,
 then the usual observers. Stock archives plus DLCFrostcrag.bsa.
 The verified Brotherhood stipend under
-`/mnt/work/openmw/campaigns/ctest/campaign-tests/brotherhood-iazmkpvp/stipend`
+`build/evidence/campaigns/ctest/campaign-tests/brotherhood-iazmkpvp/stipend`
 supplied Repeat 7e0cf651b400, with 4,019 earned gold.
 The original checks used difficulty −100. Rechecked that
 save against verified.json and the Listener verifier

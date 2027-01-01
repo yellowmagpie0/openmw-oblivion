@@ -3,7 +3,7 @@
   "kind": "editable_original_game_manual_ui_protocol",
   "executable_sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6",
   "source": {
-    "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m5-original-test/prefix/pfx/drive_c/users/steamuser/Documents/My Games/Oblivion/Saves/Save 1 - Gaius - Weynon House, Level 1, Playing Time 00.49.51.ess",
+    "path": "build/oblivion-compat/m5-original-test/prefix/pfx/drive_c/users/steamuser/Documents/My Games/Oblivion/Saves/Save 1 - Gaius - Weynon House, Level 1, Playing Time 00.49.51.ess",
     "sha256": "dce1ea5d52b6f41e2ac6d341177ab15448b844d292588dd128d581c4dd62f75b",
     "reason": "Use genuine completed chargen original save rather than force unfinished prison quest service availability. Other DLC states are outside this bounded merchant probe.",
     "plugins": [

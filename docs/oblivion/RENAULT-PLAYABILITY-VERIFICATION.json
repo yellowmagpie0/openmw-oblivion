@@ -324,13 +324,13 @@
             "start_ticks": 32804105,
             "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/candidate-assets/normal-dev-01/openmw",
+              "build/oblivion-compat/nonplayable-armor/candidate-assets/normal-dev-01/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/normal-nonplayable-loot-04/config",
+              "build/oblivion-compat/nonplayable-armor/normal-nonplayable-loot-04/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "a2ab71cfe465723ed072d4491f60582347043d83c2ce1112f4ab997d47ff976c"
           },
@@ -367,13 +367,13 @@
             "start_ticks": 32816451,
             "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/candidate-assets/normal-dev-01/openmw",
+              "build/oblivion-compat/nonplayable-armor/candidate-assets/normal-dev-01/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/normal-nonplayable-cold-04/config",
+              "build/oblivion-compat/nonplayable-armor/normal-nonplayable-cold-04/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/normal-nonplayable-loot-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/nonplayable-armor/normal-nonplayable-loot-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "a2ab71cfe465723ed072d4491f60582347043d83c2ce1112f4ab997d47ff976c"
           },
@@ -412,13 +412,13 @@
             "start_ticks": 32895775,
             "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/candidate-assets/sanitized-dev-01/openmw",
+              "build/oblivion-compat/nonplayable-armor/candidate-assets/sanitized-dev-01/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/sanitized-nonplayable-loot-05/config",
+              "build/oblivion-compat/nonplayable-armor/sanitized-nonplayable-loot-05/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/normal-preloot-checkpoint-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/nonplayable-armor/normal-preloot-checkpoint-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "3af6c9444d7ced10a979b05670e4028b8a1c90c70eaf19b5ccd3509ec1ca2da4"
           },
@@ -451,13 +451,13 @@
             "start_ticks": 32924356,
             "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/candidate-assets/sanitized-dev-01/openmw",
+              "build/oblivion-compat/nonplayable-armor/candidate-assets/sanitized-dev-01/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/sanitized-nonplayable-cold-05/config",
+              "build/oblivion-compat/nonplayable-armor/sanitized-nonplayable-cold-05/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/sanitized-nonplayable-loot-05/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/nonplayable-armor/sanitized-nonplayable-loot-05/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "3af6c9444d7ced10a979b05670e4028b8a1c90c70eaf19b5ccd3509ec1ca2da4"
           },
@@ -688,7 +688,7 @@
     "composite_sanitized_approach": {
       "passed": true,
       "case": "build/oblivion-compat/nonplayable-armor/normal-preloot-checkpoint-01",
-      "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "source": "build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "source_sha256": "e4f009a4536399cf294c953922e509577e9fe2fb69d8c709072a8d20d53832f9",
       "save": "build/oblivion-compat/nonplayable-armor/normal-preloot-checkpoint-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "save_sha256": "66136593533e0d69781ef3e06ca1646367ca67232cfe7772d2f908c76ea37bcc",
@@ -706,13 +706,13 @@
         "start_ticks": 32868909,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/candidate-assets/normal-dev-01/openmw",
+          "build/oblivion-compat/nonplayable-armor/candidate-assets/normal-dev-01/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nonplayable-armor/normal-preloot-checkpoint-01/config",
+          "build/oblivion-compat/nonplayable-armor/normal-preloot-checkpoint-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "a2ab71cfe465723ed072d4491f60582347043d83c2ce1112f4ab997d47ff976c"
       },

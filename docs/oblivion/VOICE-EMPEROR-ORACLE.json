@@ -1,7 +1,7 @@
 {
   "status": "Independent original-content contract and reused native rule provenance; no instruction-complete Charm lifecycle parity claim",
   "master": {
-    "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+    "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
     "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70",
     "audit": "build/oblivion-compat/next-content/voice-winning-records-audit.json",
     "audit_sha256": "9a957960d043c2d54661d271302a564a6e1d69c7924868e7015fdb8be493fb71",

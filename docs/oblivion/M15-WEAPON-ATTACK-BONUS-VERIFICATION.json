@@ -36,7 +36,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "components-tests",
               "-j",
@@ -48,7 +48,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+              "build/components-tests",
               "--gtest_list_tests"
             ],
             "log": "components-inventory.txt",
@@ -57,11 +57,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+              "build/components-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/weapon-entry-bonus-final-checks-01/components.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/weapon-entry-bonus-final-checks-01/components.xml"
             ],
             "log": "components.log",
             "returncode": 0,
@@ -71,7 +71,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "components-tests",
               "-j",
@@ -83,7 +83,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_list_tests"
             ],
             "log": "sanitize-inventory.txt",
@@ -92,11 +92,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_filter=ESM4*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/weapon-entry-bonus-final-checks-01/sanitize.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/weapon-entry-bonus-final-checks-01/sanitize.xml"
             ],
             "log": "sanitize.log",
             "returncode": 0,
@@ -106,7 +106,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "openmw",
               "openmw-tests",
@@ -120,7 +120,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -129,11 +129,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/weapon-entry-bonus-final-checks-01/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/weapon-entry-bonus-final-checks-01/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -235,7 +235,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "openmw",
               "openmw-tests",
@@ -249,7 +249,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -258,11 +258,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/weapon-entry-bonus-final-engine-sanitized-01/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/weapon-entry-bonus-final-engine-sanitized-01/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -353,16 +353,16 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/weapon-entry-bonus-runtime-normal-01/third/config",
+          "build/oblivion-compat/m15/S4/weapon-entry-bonus-runtime-normal-01/third/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/weapon-entry-bonus-runtime-normal-01/third/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/weapon-entry-bonus-runtime-normal-01/third/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "efe4dd2c4205c09705d4b86a9f8f7a8c4e821c4045c59398f52031ac7e4a4c60",
         "loaded_libraries": {
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+          "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
         }
       },
       "current_save_sha256": "3452c146e035f0c52c3eb99e88b26a9015bfb40697b907afa9932d9ce5933913",
@@ -391,16 +391,16 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/weapon-entry-bonus-runtime-sanitized-01/third/config",
+          "build/oblivion-compat/m15/S4/weapon-entry-bonus-runtime-sanitized-01/third/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/weapon-entry-bonus-runtime-sanitized-01/third/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/weapon-entry-bonus-runtime-sanitized-01/third/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "76d6599d0c41bfce4ba4ed81dd68b6e126c3fc6265457e83ed8278f16658e166",
         "loaded_libraries": {
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
+          "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
           "/usr/lib64/libasan.so.8.0.0": "e4a7dbd1207e0140f2ddedecdf6ffaba87e542693247d9f51b5ec1e9b320da9f",
           "/usr/lib64/libubsan.so.1.0.0": "7a86e4af33a636ea89cc64295e04bb02fc067d8f2f929d87475d971f852b4f17"
         }

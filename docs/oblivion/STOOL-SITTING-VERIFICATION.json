@@ -299,13 +299,13 @@
           "start_ticks": 30907490,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/candidate-assets/normal-fp-final-dev-04/openmw",
+            "build/oblivion-compat/stool/candidate-assets/normal-fp-final-dev-04/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/normal-stool-fp-seat-final-02/config",
+            "build/oblivion-compat/stool/normal-stool-fp-seat-final-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "fb572d23c73075677ae1761d3a9f07a3fcf4e4b73fd08a042a129536e64fdabc"
         }
@@ -321,13 +321,13 @@
           "start_ticks": 30971248,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/candidate-assets/normal-fp-final-dev-04/openmw",
+            "build/oblivion-compat/stool/candidate-assets/normal-fp-final-dev-04/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/normal-stool-fp-weight-final-03/config",
+            "build/oblivion-compat/stool/normal-stool-fp-weight-final-03/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/normal-stool-fp-seat-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/stool/normal-stool-fp-seat-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "fb572d23c73075677ae1761d3a9f07a3fcf4e4b73fd08a042a129536e64fdabc"
         }
@@ -343,13 +343,13 @@
           "start_ticks": 31058614,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/candidate-assets/normal-fp-final-dev-04/openmw",
+            "build/oblivion-compat/stool/candidate-assets/normal-fp-final-dev-04/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/normal-stool-fp-getup-final-03/config",
+            "build/oblivion-compat/stool/normal-stool-fp-getup-final-03/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/normal-stool-fp-weight-final-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/stool/normal-stool-fp-weight-final-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "fb572d23c73075677ae1761d3a9f07a3fcf4e4b73fd08a042a129536e64fdabc"
         }
@@ -365,13 +365,13 @@
           "start_ticks": 31081122,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/candidate-assets/normal-fp-final-dev-04/openmw",
+            "build/oblivion-compat/stool/candidate-assets/normal-fp-final-dev-04/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/normal-stool-fp-standing-final-02/config",
+            "build/oblivion-compat/stool/normal-stool-fp-standing-final-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/normal-stool-fp-getup-final-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/stool/normal-stool-fp-getup-final-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "fb572d23c73075677ae1761d3a9f07a3fcf4e4b73fd08a042a129536e64fdabc"
         }
@@ -389,13 +389,13 @@
           "start_ticks": 31081814,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/candidate-assets/sanitized-fp-final-dev-02/openmw",
+            "build/oblivion-compat/stool/candidate-assets/sanitized-fp-final-dev-02/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/sanitized-stool-fp-seat-final-02/config",
+            "build/oblivion-compat/stool/sanitized-stool-fp-seat-final-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "eac9ddaa81c77d1968b5aa9c5fdf38855f75dd8f80d1b3f6b609b7e94c5b4528"
         }
@@ -411,13 +411,13 @@
           "start_ticks": 31119803,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/candidate-assets/sanitized-fp-final-dev-02/openmw",
+            "build/oblivion-compat/stool/candidate-assets/sanitized-fp-final-dev-02/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/sanitized-stool-fp-weight-final-02/config",
+            "build/oblivion-compat/stool/sanitized-stool-fp-weight-final-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/sanitized-stool-fp-seat-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/stool/sanitized-stool-fp-seat-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "eac9ddaa81c77d1968b5aa9c5fdf38855f75dd8f80d1b3f6b609b7e94c5b4528"
         }
@@ -433,13 +433,13 @@
           "start_ticks": 31170205,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/candidate-assets/sanitized-fp-final-dev-02/openmw",
+            "build/oblivion-compat/stool/candidate-assets/sanitized-fp-final-dev-02/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/sanitized-stool-fp-getup-final-02/config",
+            "build/oblivion-compat/stool/sanitized-stool-fp-getup-final-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/sanitized-stool-fp-weight-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/stool/sanitized-stool-fp-weight-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "eac9ddaa81c77d1968b5aa9c5fdf38855f75dd8f80d1b3f6b609b7e94c5b4528"
         }
@@ -455,13 +455,13 @@
           "start_ticks": 31205507,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/candidate-assets/sanitized-fp-final-dev-02/openmw",
+            "build/oblivion-compat/stool/candidate-assets/sanitized-fp-final-dev-02/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/sanitized-stool-fp-standing-final-02/config",
+            "build/oblivion-compat/stool/sanitized-stool-fp-standing-final-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/stool/sanitized-stool-fp-getup-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/stool/sanitized-stool-fp-getup-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "eac9ddaa81c77d1968b5aa9c5fdf38855f75dd8f80d1b3f6b609b7e94c5b4528"
         }

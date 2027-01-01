@@ -349,7 +349,7 @@
         "sha256": "74e29aba76f4901ada4cdd2e2957eea6c2e44b23f71be53eb1400df16088aae7"
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-profile-work-01/compare-compiled-profile.py",
+        "path": "build/oblivion-compat/m15/S4/native-melee-paralysis-profile-work-01/compare-compiled-profile.py",
         "sha256": "761f9cf810c53a64c8c204e2fadda98efe2a5ea6ff61c1b33fa929b51bdc1942"
       }
     ]

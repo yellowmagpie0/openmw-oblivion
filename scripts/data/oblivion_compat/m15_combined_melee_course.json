@@ -154,7 +154,7 @@
         9,
         5
       ],
-      "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/combined-stable-normal-02/snapshots/save-6.omwsave",
+      "source": "build/oblivion-compat/m15/S4/combined-stable-normal-02/snapshots/save-6.omwsave",
       "source_sha256": "fdf3abe2a20a6fcde2e56e4747673072855943c67e29e05dfd233d2530c054a9",
       "shared_reference_inventories_equal": 45966,
       "additional_endpoint_residency": {
@@ -180,7 +180,7 @@
         9,
         5
       ],
-      "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/combined-stable-sanitize-02/snapshots/save-6.omwsave",
+      "source": "build/oblivion-compat/m15/S4/combined-stable-sanitize-02/snapshots/save-6.omwsave",
       "source_sha256": "1da1da1a99254ec31d98bd3bdc98ee07872db74600cfcc11343692298b848eaa",
       "shared_reference_inventories_equal": 46444,
       "additional_endpoint_residency": {

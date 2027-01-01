@@ -218,13 +218,13 @@
           "start_ticks": 19310888,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/native-container-discovery/normal-discovery-01/config",
+            "build/oblivion-compat/native-container-discovery/normal-discovery-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal-drop/normal-bonemeal-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/bonemeal-drop/normal-bonemeal-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "a1cef56f4f09242277cbf1e989352ff84bbceb380ebe49ecdd5bbbb8ffccbddb"
         },
@@ -239,13 +239,13 @@
           "start_ticks": 19319397,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/native-container-discovery/normal-discovery-cold-01/config",
+            "build/oblivion-compat/native-container-discovery/normal-discovery-cold-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/native-container-discovery/normal-discovery-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/native-container-discovery/normal-discovery-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "a1cef56f4f09242277cbf1e989352ff84bbceb380ebe49ecdd5bbbb8ffccbddb"
         },
@@ -260,13 +260,13 @@
           "start_ticks": 19365522,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/native-container-discovery/sanitized-discovery-03/config",
+            "build/oblivion-compat/native-container-discovery/sanitized-discovery-03/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/bonemeal-drop/normal-bonemeal-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/bonemeal-drop/normal-bonemeal-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "5e5ea99670b6e09aa4f87a7b2c02a0703792d04a9f7ffbc8b67936a830be9270"
         },
@@ -281,13 +281,13 @@
           "start_ticks": 19402580,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/native-container-discovery/sanitized-discovery-cold-01/config",
+            "build/oblivion-compat/native-container-discovery/sanitized-discovery-cold-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/native-container-discovery/sanitized-discovery-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/native-container-discovery/sanitized-discovery-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "5e5ea99670b6e09aa4f87a7b2c02a0703792d04a9f7ffbc8b67936a830be9270"
         },

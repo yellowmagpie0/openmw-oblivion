@@ -7,16 +7,16 @@ without progress files have no retry history.
 
 | Course | Chapters | Saves | Runs | Failed attempts | Journal |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Brotherhood through weekly reset | 139 | 182 | 1 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-20/index.html` |
-| Main quest through wearing Imperial Dragon Armor | 160 | 223 | 22 | 39 | `/mnt/work/openmw/campaigns/main-journal-69/index.html` |
-| Fighters Guild through The Unfortunate Shopkeeper | 17 | 21 | 1 | 1 | `/mnt/work/openmw/campaigns/fighters-journal-9/index.html` |
+| Brotherhood through weekly reset | 139 | 182 | 1 | 5 | `build/evidence/campaigns/brotherhood-journal-20/index.html` |
+| Main quest through wearing Imperial Dragon Armor | 160 | 223 | 22 | 39 | `build/evidence/campaigns/main-journal-69/index.html` |
+| Fighters Guild through The Unfortunate Shopkeeper | 17 | 21 | 1 | 1 | `build/evidence/campaigns/fighters-journal-9/index.html` |
 
 The Brotherhood passed in one unattended CTest invocation. The main
 quest reached its ending in linked runs and still needs a single
 passing invocation. Fighters Guild passed
 the first two Anvil contracts. See [CTest integration](#ctest-integration)
 for the unattended commands. The Python gate passed 995 tests at
-3024fd842d in `/mnt/work/openmw/campaigns/dark-auto-python63`.
+3024fd842d in `build/evidence/campaigns/dark-auto-python63`.
 
 The earlier 64-run main journal rebuilt byte for byte in `main-journal-68`
 after changing the writer to embed one image at a time. Peak RSS fell
@@ -285,17 +285,17 @@ on attempt one from NorthRoad after prioritizing threats near the patrol.
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
 Last Brethren and Turret. The original report in
-`/mnt/work/openmw/campaigns/ctest/campaign-tests/main-2mj5e676` and the
+`build/evidence/campaigns/ctest/campaign-tests/main-2mj5e676` and the
 rebuilt journal (`main-journal-55`) agree on all 93 chapters. The main runner was unchanged
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
-`/mnt/work/openmw/campaigns/dark-auto-python45`.
+`build/evidence/campaigns/dark-auto-python45`.
 
 Chapters 94–160 continued from SancreEntry with matching hashes across
 every save transition. Chapters 94–106 freed all four Blades, recovered
 the armor and opened Miscarcand. Chapters 107–117 crossed the West Weald,
 opened the ruin, claimed the stone, defeated the King and escaped via the
 secret walls. Chapters 109–116 used difficulty −100. The delivery used 0.
-The journal combines CTest 47 and these jobs under /mnt/work/openmw/campaigns.
+The journal combines CTest 47 and these jobs under build/evidence/campaigns.
 
 ```sh
 main-auto{366,367,368,370,373,375,376,378,379,380,382,384,387}
@@ -488,7 +488,7 @@ This course starts from the Warrior’s Shore save at difficulty −100.
 Run `fighters-auto1` passed enrollment in Anvil on attempt one, and
 `fighters-journal-1` matched the original HTML. Fighters CTest 1
 passed the same chapter in 114.45 seconds using the existing game build
-and a separate CTest configuration in `/mnt/work/openmw/campaigns/ctest-guilds`.
+and a separate CTest configuration in `build/evidence/campaigns/ctest-guilds`.
 Run `fighters-auto2` accepted the contract and reached ArvenasRats on
 attempt three. Two waypoints led around the stairs. Both public cell
 flags and the complete stage 10 and 20 journal survived the handoff.
@@ -1003,10 +1003,10 @@ Crossing from wall to wall on the landing led past him without striking
 back and verified Cells and Dreth. Run 409 repeated the passage from the
 same Dungeon save without a retry.
 CTest 36 stalled three times against the east wall. From its Dungeon save,
-`/mnt/work/openmw/campaigns/dark-auto497` encountered the guard, backed
+`build/evidence/campaigns/dark-auto497` encountered the guard, backed
 up and passed on the west. Cells and Dreth verified without a restart.
 CTest 37 stalled three times heading directly to the Black Door from
-(2131, 2120). `/mnt/work/openmw/campaigns/dark-auto498` used the training
+(2131, 2120). `build/evidence/campaigns/dark-auto498` used the training
 landing route from that Baenlin save and verified Cellar on the first try.
 CTest 38 stalled three times at the earlier prison bend. From its Dungeon
 save, `dark-auto500` drew the guard back, crossed behind him and verified

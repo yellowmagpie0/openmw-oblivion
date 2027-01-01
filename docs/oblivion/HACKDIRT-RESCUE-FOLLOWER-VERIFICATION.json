@@ -38,7 +38,7 @@
       },
       "loaded_libraries": [
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3",
+          "path": "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3",
           "sha256": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
         }
       ]
@@ -61,7 +61,7 @@
       },
       "loaded_libraries": [
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3",
+          "path": "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3",
           "sha256": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
         }
       ]
@@ -84,7 +84,7 @@
       },
       "loaded_libraries": [
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3",
+          "path": "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3",
           "sha256": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
         }
       ]
@@ -106,7 +106,7 @@
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5"
       },
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
       }
     },
     {
@@ -126,7 +126,7 @@
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5"
       },
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
       }
     },
     {
@@ -146,7 +146,7 @@
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5"
       },
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
       }
     },
     {
@@ -166,7 +166,7 @@
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5"
       },
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
       }
     },
     {
@@ -186,7 +186,7 @@
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5"
       },
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
       }
     },
     {
@@ -206,7 +206,7 @@
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5"
       },
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
       }
     },
     {
@@ -226,7 +226,7 @@
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5"
       },
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
       }
     }
   ],

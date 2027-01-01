@@ -41,7 +41,7 @@
         "live": "live-3-3.json",
         "live_sha256": "847924380d9f2261bdcebecf42d5462f5d161d18e0874ea8d514ed57f506ae68",
         "result": "committed",
-        "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/wall-rat-camera-aware-first-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "save": "build/oblivion-compat/sewer-escape/wall-rat-camera-aware-first-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "save_sha256": "7071573b992f36d685ab93630947fffc273322028ccb9f1b05bd65ee6ff20e15",
         "target": "dynamic:player:0000000000000001"
       },
@@ -141,7 +141,7 @@
         "live": "live-3-3.json",
         "live_sha256": "148c5d7324b67d5523c792f3bc29562bad740994696e5d7efc2ccccd22a2b5d9",
         "result": "committed",
-        "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/wall-rat-camera-aware-finish-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "save": "build/oblivion-compat/sewer-escape/wall-rat-camera-aware-finish-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "save_sha256": "6c786247a014170a3628174fc2678e333ba1fa30e88a748dbdc8ff090fc83c13",
         "target": "dynamic:player:0000000000000001"
       },

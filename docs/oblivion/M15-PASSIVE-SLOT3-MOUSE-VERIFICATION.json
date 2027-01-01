@@ -21,7 +21,7 @@
     "result": {
       "passed": true,
       "scope": "Normal SDL left mouse button through the gameplay controller, starting from the pinned injected/recovered passive source. Save one new paired ordinary Left windup; no contact-tail acceptance claimed.",
-      "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-readmission-normal-first-03/first/snapshots/save-3.omwsave",
+      "save": "build/oblivion-compat/m15/S4/native-passive-slot3-mouse-readmission-normal-first-03/first/snapshots/save-3.omwsave",
       "save_sha256": "5277e7ef7f736cb3d052056fbeaf4c6e5d6b50b896318d371edb24df4032339f",
       "whole_save_live_exact": true,
       "load_owned_states_and_clocks_exact": true,
@@ -56,7 +56,7 @@
       "sha256": "e2a2674611a0a4e099414d6902e1e5b70f02127473443a0c0895c8262e05a0f0"
     },
     "binary": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+      "path": "build/openmw",
       "sha256": "0da134f56f2a6e6c2750b51a7bbd146851193850a103a4e524d279f5f9639592"
     }
   },

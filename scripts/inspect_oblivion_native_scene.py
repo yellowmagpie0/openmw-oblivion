@@ -17,7 +17,8 @@ def h(a):return struct.unpack('<H',read(a,2))[0]
 def floats(a,n):
  v=struct.unpack('<'+'f'*n,read(a,4*n));assert all(math.isfinite(x) for x in v);return v
 def text(a):return read(a,160).split(b'\0')[0].decode('cp1252',errors='replace') if a else ''
-exe=pathlib.Path('/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Oblivion.exe');data=exe.read_bytes();assert hashlib.sha256(data).hexdigest()=='a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6';meta=json.loads(pathlib.Path('build/oblivion-compat/m15/S2/sources-01/original-exe.json').read_text());a=0x46b250
+exe = pathlib.Path(os.environ.get("OBLIVION_EXE", pathlib.Path.home() / ".local/share/Steam/steamapps/common/Oblivion/Oblivion.exe")).expanduser()
+data=exe.read_bytes();assert hashlib.sha256(data).hexdigest()=='a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6';meta=json.loads(pathlib.Path('build/oblivion-compat/m15/S2/sources-01/original-exe.json').read_text());a=0x46b250
 for _,va,off,size in meta['sections']:
  if va<=a<va+size:assert read(a,32)==data[off+a-va:off+a-va+32]
 base=0xb0613c;vtable,n,buckets,count=struct.unpack('<4I',read(base,16));assert 1<=n<=262144 and count>1000;array=struct.unpack('<'+'I'*n,read(buckets,4*n))

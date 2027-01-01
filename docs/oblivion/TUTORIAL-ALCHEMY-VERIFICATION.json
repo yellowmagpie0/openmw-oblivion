@@ -91,13 +91,13 @@
           "start_ticks": 23484459,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/normal-final-acquire-01/config",
+            "build/oblivion-compat/tutorial-alchemy/normal-final-acquire-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/joined-first-cavern-goblin-close-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/sewer-escape/joined-first-cavern-goblin-close-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "52a8d4735e1e88b62b5bd0ea70b781b6d51946025616e2d16e1266acf54d6082"
         },
@@ -185,13 +185,13 @@
           "start_ticks": 23492631,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/normal-final-brew-01/config",
+            "build/oblivion-compat/tutorial-alchemy/normal-final-brew-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/normal-final-acquire-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/tutorial-alchemy/normal-final-acquire-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "52a8d4735e1e88b62b5bd0ea70b781b6d51946025616e2d16e1266acf54d6082"
         },
@@ -279,13 +279,13 @@
           "start_ticks": 23498538,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/normal-final-reload-01/config",
+            "build/oblivion-compat/tutorial-alchemy/normal-final-reload-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/normal-final-brew-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/tutorial-alchemy/normal-final-brew-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "52a8d4735e1e88b62b5bd0ea70b781b6d51946025616e2d16e1266acf54d6082"
         },
@@ -357,13 +357,13 @@
           "start_ticks": 23588193,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/sanitized-final-acquire-01/config",
+            "build/oblivion-compat/tutorial-alchemy/sanitized-final-acquire-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/joined-first-cavern-goblin-close-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/sewer-escape/joined-first-cavern-goblin-close-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "ad6d99742e5855c61da62da202bcbb239f3b012d9d73490f1cdfa9b1c7465622"
         },
@@ -451,13 +451,13 @@
           "start_ticks": 23623889,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/sanitized-final-brew-01/config",
+            "build/oblivion-compat/tutorial-alchemy/sanitized-final-brew-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/sanitized-final-acquire-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/tutorial-alchemy/sanitized-final-acquire-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "ad6d99742e5855c61da62da202bcbb239f3b012d9d73490f1cdfa9b1c7465622"
         },
@@ -545,13 +545,13 @@
           "start_ticks": 23644767,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/sanitized-final-reload-01/config",
+            "build/oblivion-compat/tutorial-alchemy/sanitized-final-reload-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-alchemy/sanitized-final-brew-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/tutorial-alchemy/sanitized-final-brew-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "ad6d99742e5855c61da62da202bcbb239f3b012d9d73490f1cdfa9b1c7465622"
         },

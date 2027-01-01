@@ -1,7 +1,7 @@
 # Local evidence map
 
-Repository: `/home/maciek/openmw-oblivion/openmw-oblivion`.
-Original game: `/home/maciek/.local/share/Steam/steamapps/common/Oblivion`.
+Repository: `.`.
+Original game: `$HOME/.local/share/Steam/steamapps/common/Oblivion`.
 Original executable SHA-256:
 `a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`.
 Oblivion.esm SHA-256:

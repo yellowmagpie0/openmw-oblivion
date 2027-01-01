@@ -11,7 +11,7 @@
       "source_fingerprint": "3872c595cc07350ac3d9c94bc235f619d8e7307d1a26968a4dfd8e35deae389f"
     },
     "resources_version": "0.52.0\n18c0cb4628d43e9fc3e7b39ac0e7f9e21bc25c8b\n\n",
-    "immutable_libraries": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib",
+    "immutable_libraries": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib",
     "schema": 90,
     "scope": "Current native story commands including shared-base faction membership and primary-query projection; actual original stage80 runtime/reload and broader gates pending"
   },
@@ -273,37 +273,37 @@
         {
           "sequence": 3,
           "sha256": "1c5a92cee7c63f1d97c40e6a26f8afadbfde38d222cfb626529eed8cb7d6e049",
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0003-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0003-Quicksave.omwsave",
           "native_save_exact": true
         },
         {
           "sequence": 4,
           "sha256": "849f02ae8fdb6298b4a5edd9cd27bf223740829ee71d55308d2dc9929f48acfa",
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0004-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0004-Quicksave.omwsave",
           "native_save_exact": true
         },
         {
           "sequence": 5,
           "sha256": "79a54971a2acecf6ba25fd100798deb6c6538de8252ba7c8237060085d299114",
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0005-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0005-Quicksave.omwsave",
           "native_save_exact": true
         },
         {
           "sequence": 6,
           "sha256": "f4e02b20b546e2f1a31ed0241a5e7d3a94f35aad3fdf7537072b6538e8fbf91c",
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0006-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0006-Quicksave.omwsave",
           "native_save_exact": true
         },
         {
           "sequence": 12,
           "sha256": "3d7b975f90f5b63dc8bd6fd69b1c44262bde1359acd9690af41d55896eff471b",
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0012-Autosave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0012-Autosave.omwsave",
           "native_save_exact": true
         },
         {
           "sequence": 13,
           "sha256": "499b2dc575eb09fd1d170591fefec1cbd53e91bf9c5eb2c71bcd8c49e446e3c4",
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0013-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0013-Quicksave.omwsave",
           "native_save_exact": true
         }
       ],
@@ -347,7 +347,7 @@
       "read_only_reload_rank1_count": 0,
       "entry_restore": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-ownership-runtime-01/retained-saves/3-0004-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/story-ownership-runtime-01/retained-saves/3-0004-Quicksave.omwsave",
         "source_save_sha256": "51950003614f967c1aac1025dd0ae19540f0649e101269870caa95a967d4a8e0",
         "whole_state_restore": true,
         "schema_migration": {
@@ -383,7 +383,7 @@
         {
           "sequence": 3,
           "sha256": "c9014e7bc0eb4e9213f595b949c575f3a6b22feef600067ff69b766863ec4597",
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-faction-reload-01/retained-saves/3-0003-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/story-faction-reload-01/retained-saves/3-0003-Quicksave.omwsave",
           "native_save_exact": true
         }
       ],
@@ -427,7 +427,7 @@
       "read_only_reload_rank1_count": 1,
       "entry_restore": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0013-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/story-faction-runtime-01/retained-saves/3-0013-Quicksave.omwsave",
         "source_save_sha256": "499b2dc575eb09fd1d170591fefec1cbd53e91bf9c5eb2c71bcd8c49e446e3c4",
         "whole_state_restore": true,
         "schema_migration": null,

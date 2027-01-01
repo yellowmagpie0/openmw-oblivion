@@ -295,7 +295,7 @@
       "exit_code": 0,
       "config": {
         "mode": "factory",
-        "binary": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+        "binary": "build/openmw-tests",
         "binary_sha256": "91bae2142db7306ad77f4c455511cdff5e4ca2c0ae2f21a032214d85647bc0a6",
         "symbols": {
           "main": {
@@ -330,7 +330,7 @@
       "path": "reference-collision-retarget-allocation-01/guard-verification.json",
       "report_sha256": "88e63aa102d8c45490adce671b2a71e54f7ce08af298a1395ff7eaadde93eb37",
       "config": {
-        "binary": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+        "binary": "build/openmw-tests",
         "binary_sha256": "91bae2142db7306ad77f4c455511cdff5e4ca2c0ae2f21a032214d85647bc0a6",
         "main": 7934816,
         "guard": 40537616,

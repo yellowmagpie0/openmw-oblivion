@@ -56,7 +56,7 @@
         "saves": [
           {
             "sequence": 3,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/escort-recovery-partial-06/retained-saves/3-0003-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/escort-recovery-partial-06/retained-saves/3-0003-Quicksave.omwsave",
             "save_sha256": "0b991670d8e807b5d1a21c6f832c6a831c495b1055d5c0f8464f86c9bbaa8269",
             "live_sha256": "a53af32234747eb2467ed391e49210c6ed28ed115032c06b930c30c06aa78bc8",
             "parsed_native_exact": true
@@ -128,7 +128,7 @@
         "saves": [
           {
             "sequence": 3,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/escort-recovery-departure-06/retained-saves/3-0003-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/escort-recovery-departure-06/retained-saves/3-0003-Quicksave.omwsave",
             "save_sha256": "2318de36727ab49e09fa523b56f7bece9a536befc33640c5e27537aca1d64fa1",
             "live_sha256": "1bb7778f646cefc68764d52c02c63fefe26b8ac60e0e939a43aa2551ce9ad0f2",
             "parsed_native_exact": true
@@ -235,7 +235,7 @@
       "live": "live-3-20.json",
       "live_sha256": "79d4faa518d6d0e83e1cede87125bdf5dc8ecfd42f6e3288e79c34b4840556d7",
       "result": "committed",
-      "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-19/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "save": "build/oblivion-compat/sewer-escape/full-escape-continuous-19/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "save_sha256": "3d4ecff88e1d6abdb168b7be416389c84d8879b767526c6e95946bffb17e9cdc",
       "target": "dynamic:player:0000000000000001"
     },

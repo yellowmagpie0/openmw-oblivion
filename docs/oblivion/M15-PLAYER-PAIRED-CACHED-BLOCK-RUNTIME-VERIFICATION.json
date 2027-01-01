@@ -49,13 +49,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-first-02/first/config",
+              "build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-first-02/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "5f48f911eff51d02f50ab597efddd01f7df1ffc37bdbc8640ff61d829e6f8c17"
           },
@@ -80,13 +80,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-first-02/second/config",
+              "build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-first-02/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-first-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-first-02/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "5f48f911eff51d02f50ab597efddd01f7df1ffc37bdbc8640ff61d829e6f8c17"
           },
@@ -163,13 +163,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-third-02/first/config",
+              "build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-third-02/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "5f48f911eff51d02f50ab597efddd01f7df1ffc37bdbc8640ff61d829e6f8c17"
           },
@@ -194,13 +194,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-third-02/second/config",
+              "build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-third-02/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-third-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-normal-third-02/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "5f48f911eff51d02f50ab597efddd01f7df1ffc37bdbc8640ff61d829e6f8c17"
           },
@@ -277,13 +277,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-first-02/first/config",
+              "build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-first-02/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "da28f10b8b4dcd96fb37beeb6ccee26db95b0212c3e667fbe1bb3523dd12689c"
           },
@@ -308,13 +308,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-first-02/second/config",
+              "build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-first-02/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-first-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-first-02/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "da28f10b8b4dcd96fb37beeb6ccee26db95b0212c3e667fbe1bb3523dd12689c"
           },
@@ -391,13 +391,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-third-02/first/config",
+              "build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-third-02/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "da28f10b8b4dcd96fb37beeb6ccee26db95b0212c3e667fbe1bb3523dd12689c"
           },
@@ -422,13 +422,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-third-02/second/config",
+              "build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-third-02/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-third-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-render-shutdown-cached-block-sanitized-third-02/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "da28f10b8b4dcd96fb37beeb6ccee26db95b0212c3e667fbe1bb3523dd12689c"
           },

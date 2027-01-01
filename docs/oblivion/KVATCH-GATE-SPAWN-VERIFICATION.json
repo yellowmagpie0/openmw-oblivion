@@ -524,7 +524,7 @@
       "inventory_sha256": "ad4a91792b0d2e2a10c6289e40d0fd2c51b7116b2bafdf95f41a245b6c8e2e05",
       "partitions": [
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/sanitized-engine-rest-02",
+          "path": "build/oblivion-compat/kvatch-gate-spawn/sanitized-engine-rest-02",
           "count": 2058,
           "source": {
             "head": "f558bb120cac2d58dfd0efe62b4a5bf901b80cf9",
@@ -532,7 +532,7 @@
           }
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/sanitized-engine-workers-0-02",
+          "path": "build/oblivion-compat/kvatch-gate-spawn/sanitized-engine-workers-0-02",
           "count": 84,
           "source": {
             "head": "f558bb120cac2d58dfd0efe62b4a5bf901b80cf9",
@@ -540,7 +540,7 @@
           }
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/sanitized-engine-workers-1-02",
+          "path": "build/oblivion-compat/kvatch-gate-spawn/sanitized-engine-workers-1-02",
           "count": 84,
           "source": {
             "head": "f558bb120cac2d58dfd0efe62b4a5bf901b80cf9",
@@ -548,7 +548,7 @@
           }
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/sanitized-engine-workers-2-02",
+          "path": "build/oblivion-compat/kvatch-gate-spawn/sanitized-engine-workers-2-02",
           "count": 84,
           "source": {
             "head": "f558bb120cac2d58dfd0efe62b4a5bf901b80cf9",
@@ -563,7 +563,7 @@
     {
       "mode": "normal",
       "codec": "Independent 512MiB zstd patch-from chunks, long29, level10; baseline streamed to bound temporary disk use",
-      "base_archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-back-seat/candidate-assets/normal-dev-01/openmw.zst",
+      "base_archive": "build/oblivion-compat/chorrol-back-seat/candidate-assets/normal-dev-01/openmw.zst",
       "base_archive_sha256": "d3c0546605d48ce8cf89f1e71c3fd1961c2bf88828af5d5611a17a63ee11dfe3",
       "base_decoded_sha256": "75dae7a2b3a4f75b1378a56f2cf3f78462c148e69cc0b7181c004d8d3e1895ff",
       "decoded_sha256": "05641115ba76a9cbc0842ecba66b2c3ae03bb434079434cc22f85640bccdc837",
@@ -577,7 +577,7 @@
           "base_size": 536870912,
           "base_sha256": "0a2e5609efc141325007a9220fa6833654eeeb618126803dc946fb2f4272fa5b",
           "decoded_sha256": "294bb60e39d5f40962a37c5132dd8f4cacb2c0dea42ee91ddc23d44e88b90259",
-          "delta": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/candidate-assets/normal-dev-02/00.delta.zst",
+          "delta": "build/oblivion-compat/kvatch-gate-spawn/candidate-assets/normal-dev-02/00.delta.zst",
           "delta_sha256": "66a664f8d8b3cd54a3956021895bfd332e3708283cd50bfd54c6b5f0639c85b7",
           "delta_size": 120198046
         },
@@ -588,7 +588,7 @@
           "base_size": 536870912,
           "base_sha256": "9653cf03dd61da75f853ff4598d747907251e6dedbf4382e14eabb4028277052",
           "decoded_sha256": "7740d9806fef116fbb985b529a0a390ff7905f6750d14f9af2d4d04feea8d2b4",
-          "delta": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/candidate-assets/normal-dev-02/01.delta.zst",
+          "delta": "build/oblivion-compat/kvatch-gate-spawn/candidate-assets/normal-dev-02/01.delta.zst",
           "delta_sha256": "cb8281127687cb7fb72aafa8aaba9cb5bc628f002dc3e7be3df8008b78695b6f",
           "delta_size": 84433433
         },
@@ -599,7 +599,7 @@
           "base_size": 428764176,
           "base_sha256": "83f1ede7d460ca7a2aeacd2225ef5617924246d9414ca96e0976888db7ee4d69",
           "decoded_sha256": "a98dcc959117fee8b4c8d5564f5517aea1beb2051b6cf3731e6cd7ece717000c",
-          "delta": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/candidate-assets/normal-dev-02/02.delta.zst",
+          "delta": "build/oblivion-compat/kvatch-gate-spawn/candidate-assets/normal-dev-02/02.delta.zst",
           "delta_sha256": "3f9d9144e2e1a42ba99659eac9939194c812f5038038e516ffe79fb8e355184e",
           "delta_size": 39205164
         }
@@ -609,7 +609,7 @@
     {
       "mode": "sanitized",
       "codec": "Independent 512MiB zstd patch-from chunks, long29, level10; baseline streamed to bound temporary disk use",
-      "base_archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-back-seat/candidate-assets/sanitized-dev-01/openmw.zst",
+      "base_archive": "build/oblivion-compat/chorrol-back-seat/candidate-assets/sanitized-dev-01/openmw.zst",
       "base_archive_sha256": "8b632ac4b883abd6b1269b56b06c1fb0779452188beb099f584263f2bf5b9318",
       "base_decoded_sha256": "26b6c408d5fab67186eeedec3352470d116a9ffac962a3d72800d96f5787fd58",
       "decoded_sha256": "a2099aa3cbea49bcdb1e3c47ec12e6fcdf8b42e5692f0ce5b43d95c8e0a091a9",
@@ -623,7 +623,7 @@
           "base_size": 536870912,
           "base_sha256": "3dc35aa8ca0e65d741fa2d1d6f2ee9d216d107c2288e5ab8634c908167f314d2",
           "decoded_sha256": "e2aa8de0e1fecb11729fd15da58947cdee49c5f93c1d624b0174f4ec976e043b",
-          "delta": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/00.delta.zst",
+          "delta": "build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/00.delta.zst",
           "delta_sha256": "ce90ea281f2bc14fc5fc56e5f64920ce9f4eda9ebada13b7cc53cbd47efaa277",
           "delta_size": 64084574
         },
@@ -634,7 +634,7 @@
           "base_size": 536870912,
           "base_sha256": "8edd88bd71bb533095d80b7ed0a3d30053bcfbfc0f548637348686c31e949e18",
           "decoded_sha256": "873951167eb639987be347cc412e5e7ca9e7cd91ea67cfa98336ccb46d0ce59e",
-          "delta": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/01.delta.zst",
+          "delta": "build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/01.delta.zst",
           "delta_sha256": "eb472485b7579b0889db0ee72c96801f0ab71d943d7a5854d1de0b7c4bb5518e",
           "delta_size": 34102972
         },
@@ -645,7 +645,7 @@
           "base_size": 536870912,
           "base_sha256": "365226e3f357e95aa7914917b4745885fc9bd30deed92302cf25a0abb73fab1b",
           "decoded_sha256": "89b714fff62996f2602ac879e9799fc80cb93b970fac3499d1e5713dea3f5065",
-          "delta": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/02.delta.zst",
+          "delta": "build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/02.delta.zst",
           "delta_sha256": "957b0da7cd7c8131c37199f72e80d4409b2f2b10cc5a21e06d81d73deae4ed84",
           "delta_size": 129623697
         },
@@ -656,7 +656,7 @@
           "base_size": 536870912,
           "base_sha256": "944130f08cda5107f6a2c1aecacea6bbe99b06742c7b67191b463209ee70dc9f",
           "decoded_sha256": "2d258604a88adf894def4c7eaaf6f98ca2f88e1c5e3500946e19ccb91d06c3dc",
-          "delta": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/03.delta.zst",
+          "delta": "build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/03.delta.zst",
           "delta_sha256": "84fa634661707e8cb01ca847b56809cfed609ba52022ebd476880a41f9853fef",
           "delta_size": 113077451
         },
@@ -667,7 +667,7 @@
           "base_size": 536870912,
           "base_sha256": "09b77c438e589ded1d95818cf0a901a01592492aaf0c6ae835465e9f99421066",
           "decoded_sha256": "be43e17711f294662d4390fa83db70c51397bf599ddffa619ce9bfc119e1477f",
-          "delta": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/04.delta.zst",
+          "delta": "build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/04.delta.zst",
           "delta_sha256": "53ebd41cce0e595c57da4e9aa23d9a565a001e4ce93afc23e3161756f0cee6a0",
           "delta_size": 18439350
         },
@@ -678,7 +678,7 @@
           "base_size": 102584960,
           "base_sha256": "742477258a924e77d6be9e300294b0b68276c260d33564513cc4c76d886d007a",
           "decoded_sha256": "087f35389fe40b52f6b6214d25f31fc8e5feecd7c75a18b56f0bf50bd16d639d",
-          "delta": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/05.delta.zst",
+          "delta": "build/oblivion-compat/kvatch-gate-spawn/candidate-assets/sanitized-dev-02/05.delta.zst",
           "delta_sha256": "078e25d31c2b6f60ebdded8bc83ee35aafbcbe1d86ee1a64a7567786e746ecf5",
           "delta_size": 13743916
         }

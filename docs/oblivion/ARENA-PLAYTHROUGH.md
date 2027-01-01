@@ -10,7 +10,7 @@ mouse and keys for menus, travel and attacks. No console state changes.
 Interactive runs, with manual steering. The older map and equipment driver
 needed different clicks and two corner approaches needed shorter steps.
 
-Local evidence root `/mnt/work/openmw/b-01b1e0a2d8`. Each run has
+Local evidence root `build/evidence/b-01b1e0a2d8`. Each run has
 `process.log`, `events.jsonl`, observer snapshots, input files and
 `userdata/saves/Bendu_Olo`. Hash prefixes below refer to saves unless
 marked otherwise. Use `oblivion_campaign_runtime.verified_states` for

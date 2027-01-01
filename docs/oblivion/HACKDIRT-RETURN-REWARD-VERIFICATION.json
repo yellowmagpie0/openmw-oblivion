@@ -141,13 +141,13 @@
       "start_ticks": 192574007,
       "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
       "argv": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "build/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-reward-03/config",
+        "build/oblivion-compat/hackdirt/return-reward-03/config",
         "--no-sound=1",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-turnin-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/hackdirt/return-turnin-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
       ],
       "exe_sha256": "9219567f2e96077faac069b14f54f5d5cb44dac51bbbc00a9044b34cc0f4c8f3"
     },
@@ -277,13 +277,13 @@
         "start_ticks": 192574007,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-reward-03/config",
+          "build/oblivion-compat/hackdirt/return-reward-03/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-turnin-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/return-turnin-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "9219567f2e96077faac069b14f54f5d5cb44dac51bbbc00a9044b34cc0f4c8f3"
       },
@@ -292,13 +292,13 @@
         "start_ticks": 192603767,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-completed-reload-02/config",
+          "build/oblivion-compat/hackdirt/return-completed-reload-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-reward-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/return-reward-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "9219567f2e96077faac069b14f54f5d5cb44dac51bbbc00a9044b34cc0f4c8f3"
       },
@@ -307,13 +307,13 @@
         "start_ticks": 192592110,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-arrival-matched-01/config",
+          "build/oblivion-compat/hackdirt/return-arrival-matched-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-shop-diagnostic-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/return-shop-diagnostic-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "9219567f2e96077faac069b14f54f5d5cb44dac51bbbc00a9044b34cc0f4c8f3"
       }
@@ -336,13 +336,13 @@
       "start_ticks": 192603767,
       "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
       "argv": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "build/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-completed-reload-02/config",
+        "build/oblivion-compat/hackdirt/return-completed-reload-02/config",
         "--no-sound=1",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-reward-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/hackdirt/return-reward-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
       ],
       "exe_sha256": "9219567f2e96077faac069b14f54f5d5cb44dac51bbbc00a9044b34cc0f4c8f3"
     },
@@ -366,13 +366,13 @@
       "start_ticks": 192794640,
       "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
       "argv": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "build/m15-sanitize/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-reward-sanitized-01/config",
+        "build/oblivion-compat/hackdirt/return-reward-sanitized-01/config",
         "--no-sound=1",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/return-turnin-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/hackdirt/return-turnin-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
       ],
       "exe_sha256": "0cf3cda80ed1ff53e0d493fa1d33c6802a3426d1c4d83715f97454b49efb8cec"
     },

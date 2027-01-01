@@ -486,7 +486,7 @@
             "components/esm4/npcplacement.cpp": "d754bbea75efeb9952c51a1c18b97719ba8529c0a663a54c84030651643212ec",
             "components/esm4/npcplacement.hpp": "df66692dcc8c1241b885a99c807a438b8db6659d83c608e23b0951c749be8aa3",
             "components/nif/nativetransform.cpp": "a4ef7fbb8b5db89ecf8e843c0cddaa3a390df7e96d43f0fc30e27e8117e43000",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare.cpp": "27a5b0658f0c15d1ca35bf7bbef8f89c9ce57b9534194d260a39886c4775ef8c"
+            "build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare.cpp": "27a5b0658f0c15d1ca35bf7bbef8f89c9ce57b9534194d260a39886c4775ef8c"
           },
           "cases_sha256": "049139b4d1644f228a15581ac8dd389d29fb164856d98a9c16789acce12ab946",
           "binary_sha256": "e491d6e85f6e35ee3283216311fbf35c67def8f0ca945050edcd90d820b70ddc",
@@ -495,11 +495,11 @@
             "-std=c++20",
             "-I.",
             "-O2",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare.cpp",
+            "build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare.cpp",
             "components/esm4/npcplacement.cpp",
             "components/nif/nativetransform.cpp",
             "-o",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare-normal"
+            "build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare-normal"
           ]
         }
       },
@@ -524,7 +524,7 @@
             "components/esm4/npcplacement.cpp": "d754bbea75efeb9952c51a1c18b97719ba8529c0a663a54c84030651643212ec",
             "components/esm4/npcplacement.hpp": "df66692dcc8c1241b885a99c807a438b8db6659d83c608e23b0951c749be8aa3",
             "components/nif/nativetransform.cpp": "a4ef7fbb8b5db89ecf8e843c0cddaa3a390df7e96d43f0fc30e27e8117e43000",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare.cpp": "27a5b0658f0c15d1ca35bf7bbef8f89c9ce57b9534194d260a39886c4775ef8c"
+            "build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare.cpp": "27a5b0658f0c15d1ca35bf7bbef8f89c9ce57b9534194d260a39886c4775ef8c"
           },
           "cases_sha256": "049139b4d1644f228a15581ac8dd389d29fb164856d98a9c16789acce12ab946",
           "binary_sha256": "990864f32e8bd4248775a64d0dd85518e54514d4930ef05fa691718067e50c9d",
@@ -536,11 +536,11 @@
             "-g",
             "-fsanitize=address,undefined",
             "-fno-omit-frame-pointer",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare.cpp",
+            "build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare.cpp",
             "components/esm4/npcplacement.cpp",
             "components/nif/nativetransform.cpp",
             "-o",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare-sanitized"
+            "build/oblivion-compat/m15/S4/creature-query-placement-comparison-01/compare-sanitized"
           ]
         }
       }
@@ -575,16 +575,16 @@
                 "clock_ticks_per_second": 100,
                 "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
                 "command": [
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                  "build/openmw",
                   "--replace=config",
                   "--config",
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/isleftup-query-runtime-normal-03/first/config",
+                  "build/oblivion-compat/m15/S4/isleftup-query-runtime-normal-03/first/config",
                   "--no-grab",
-                  "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/isleftup-query-runtime-normal-03/first/userdata/saves/M15Review/Quicksave.omwsave"
+                  "--load-savegame=build/oblivion-compat/m15/S4/isleftup-query-runtime-normal-03/first/userdata/saves/M15Review/Quicksave.omwsave"
                 ],
                 "executable_sha256": "997e87edc25423c0b6501628214eb8f124db09952012c4c96b4168dcd93a3f0b",
                 "loaded_libraries": {
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+                  "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
                 }
               },
               "damage": {
@@ -684,16 +684,16 @@
                 "clock_ticks_per_second": 100,
                 "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
                 "command": [
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                  "build/openmw",
                   "--replace=config",
                   "--config",
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/isleftup-query-runtime-normal-03/second/config",
+                  "build/oblivion-compat/m15/S4/isleftup-query-runtime-normal-03/second/config",
                   "--no-grab",
-                  "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/isleftup-query-runtime-normal-03/second/userdata/saves/M15Review/Quicksave.omwsave"
+                  "--load-savegame=build/oblivion-compat/m15/S4/isleftup-query-runtime-normal-03/second/userdata/saves/M15Review/Quicksave.omwsave"
                 ],
                 "executable_sha256": "997e87edc25423c0b6501628214eb8f124db09952012c4c96b4168dcd93a3f0b",
                 "loaded_libraries": {
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+                  "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
                 }
               },
               "damage": {
@@ -823,16 +823,16 @@
                 "clock_ticks_per_second": 100,
                 "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
                 "command": [
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                  "build/m15-sanitize/openmw",
                   "--replace=config",
                   "--config",
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/isleftup-query-runtime-sanitized-03/first/config",
+                  "build/oblivion-compat/m15/S4/isleftup-query-runtime-sanitized-03/first/config",
                   "--no-grab",
-                  "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/isleftup-query-runtime-sanitized-03/first/userdata/saves/M15Review/Quicksave.omwsave"
+                  "--load-savegame=build/oblivion-compat/m15/S4/isleftup-query-runtime-sanitized-03/first/userdata/saves/M15Review/Quicksave.omwsave"
                 ],
                 "executable_sha256": "9cc16d5603d2ef4a3f1d16780fd382716ea04a87883478d72730c921854444c2",
                 "loaded_libraries": {
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
+                  "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
                   "/usr/lib64/libasan.so.8.0.0": "e4a7dbd1207e0140f2ddedecdf6ffaba87e542693247d9f51b5ec1e9b320da9f",
                   "/usr/lib64/libubsan.so.1.0.0": "7a86e4af33a636ea89cc64295e04bb02fc067d8f2f929d87475d971f852b4f17"
                 }
@@ -934,16 +934,16 @@
                 "clock_ticks_per_second": 100,
                 "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
                 "command": [
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                  "build/m15-sanitize/openmw",
                   "--replace=config",
                   "--config",
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/isleftup-query-runtime-sanitized-03/second/config",
+                  "build/oblivion-compat/m15/S4/isleftup-query-runtime-sanitized-03/second/config",
                   "--no-grab",
-                  "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/isleftup-query-runtime-sanitized-03/second/userdata/saves/M15Review/Quicksave.omwsave"
+                  "--load-savegame=build/oblivion-compat/m15/S4/isleftup-query-runtime-sanitized-03/second/userdata/saves/M15Review/Quicksave.omwsave"
                 ],
                 "executable_sha256": "9cc16d5603d2ef4a3f1d16780fd382716ea04a87883478d72730c921854444c2",
                 "loaded_libraries": {
-                  "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
+                  "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
                   "/usr/lib64/libasan.so.8.0.0": "e4a7dbd1207e0140f2ddedecdf6ffaba87e542693247d9f51b5ec1e9b320da9f",
                   "/usr/lib64/libubsan.so.1.0.0": "7a86e4af33a636ea89cc64295e04bb02fc067d8f2f929d87475d971f852b4f17"
                 }
@@ -1605,7 +1605,7 @@
       "master_sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70",
       "pristine_save_sha256": "67d927cad4a370131882da58b04a25a330c5defe288b9b6ca21f7768815c4d66",
       "raw_sample": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/physical-recovery-original-live-03/observed-03-sample.json",
+        "path": "build/oblivion-compat/m15/S4/physical-recovery-original-live-03/observed-03-sample.json",
         "sha256": "c6ff71ea491614618a553ce408f0ca62d891ee3bebb736d5c0a94eab7e305a06"
       },
       "frames": 94,
@@ -3701,12 +3701,12 @@
               "-Wall",
               "-Wextra",
               "-I",
-              "/home/maciek/openmw-oblivion/openmw-oblivion",
+              ".",
               "-O2",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-registration-rules-compare-01/compare.cpp",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/components/esm4/physicalregistration.cpp",
+              "build/oblivion-compat/m15/S4/native-registration-rules-compare-01/compare.cpp",
+              "components/esm4/physicalregistration.cpp",
               "-o",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-registration-rules-compare-01/compare-normal"
+              "build/oblivion-compat/m15/S4/native-registration-rules-compare-01/compare-normal"
             ],
             "stdout_sha256": "b650ddd7d9fc1209d61080366eb26b36c11b6135968e93211ac432a313dfb23b"
           },
@@ -3720,15 +3720,15 @@
               "-Wall",
               "-Wextra",
               "-I",
-              "/home/maciek/openmw-oblivion/openmw-oblivion",
+              ".",
               "-O1",
               "-g",
               "-fsanitize=address,undefined",
               "-fno-omit-frame-pointer",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-registration-rules-compare-01/compare.cpp",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/components/esm4/physicalregistration.cpp",
+              "build/oblivion-compat/m15/S4/native-registration-rules-compare-01/compare.cpp",
+              "components/esm4/physicalregistration.cpp",
               "-o",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-registration-rules-compare-01/compare-sanitized"
+              "build/oblivion-compat/m15/S4/native-registration-rules-compare-01/compare-sanitized"
             ],
             "stdout_sha256": "b650ddd7d9fc1209d61080366eb26b36c11b6135968e93211ac432a313dfb23b"
           }
@@ -3953,12 +3953,12 @@
               "-Wall",
               "-Wextra",
               "-I",
-              "/home/maciek/openmw-oblivion/openmw-oblivion",
+              ".",
               "-O2",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-associated-plan-compare-01/compare.cpp",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/components/esm4/physicalregistration.cpp",
+              "build/oblivion-compat/m15/S4/native-associated-plan-compare-01/compare.cpp",
+              "components/esm4/physicalregistration.cpp",
               "-o",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-associated-plan-compare-01/compare-normal"
+              "build/oblivion-compat/m15/S4/native-associated-plan-compare-01/compare-normal"
             ]
           },
           "sanitized": {
@@ -3972,15 +3972,15 @@
               "-Wall",
               "-Wextra",
               "-I",
-              "/home/maciek/openmw-oblivion/openmw-oblivion",
+              ".",
               "-O1",
               "-g",
               "-fsanitize=address,undefined",
               "-fno-omit-frame-pointer",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-associated-plan-compare-01/compare.cpp",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/components/esm4/physicalregistration.cpp",
+              "build/oblivion-compat/m15/S4/native-associated-plan-compare-01/compare.cpp",
+              "components/esm4/physicalregistration.cpp",
               "-o",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-associated-plan-compare-01/compare-sanitized"
+              "build/oblivion-compat/m15/S4/native-associated-plan-compare-01/compare-sanitized"
             ]
           }
         },
@@ -4039,17 +4039,17 @@
               "-std=c++20",
               "-DBT_USE_DOUBLE_PRECISION",
               "-I",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/bullet/src",
+              "build/extern/fetched/bullet/src",
               "-O2",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/prepared-proxy-readmission-prototype-01/probe.cpp",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletDynamics/libBulletDynamics.so.3.17",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletCollision/libBulletCollision.so.3.17",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/LinearMath/libLinearMath.so.3.17",
-              "-Wl,-rpath,/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletDynamics",
-              "-Wl,-rpath,/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletCollision",
-              "-Wl,-rpath,/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/LinearMath",
+              "build/oblivion-compat/m15/S4/prepared-proxy-readmission-prototype-01/probe.cpp",
+              "build/_deps/bullet-build/src/BulletDynamics/libBulletDynamics.so.3.17",
+              "build/_deps/bullet-build/src/BulletCollision/libBulletCollision.so.3.17",
+              "build/_deps/bullet-build/src/LinearMath/libLinearMath.so.3.17",
+              "-Wl,-rpath,build/_deps/bullet-build/src/BulletDynamics",
+              "-Wl,-rpath,build/_deps/bullet-build/src/BulletCollision",
+              "-Wl,-rpath,build/_deps/bullet-build/src/LinearMath",
               "-o",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/prepared-proxy-readmission-prototype-01/normal"
+              "build/oblivion-compat/m15/S4/prepared-proxy-readmission-prototype-01/normal"
             ],
             "stdout": "passed: 100 rollback/contact-preservation cycles and one reserved-proxy readmission\n",
             "binary_sha256": "2b9603fdfcbcc462963679f90d370eae554114bfb9d8dbf36a06d5dab6238288"
@@ -4061,20 +4061,20 @@
               "-std=c++20",
               "-DBT_USE_DOUBLE_PRECISION",
               "-I",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/bullet/src",
+              "build/extern/fetched/bullet/src",
               "-O1",
               "-g",
               "-fsanitize=address,undefined",
               "-fno-omit-frame-pointer",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/prepared-proxy-readmission-prototype-01/probe.cpp",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletDynamics/libBulletDynamics.so.3.17",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletCollision/libBulletCollision.so.3.17",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/LinearMath/libLinearMath.so.3.17",
-              "-Wl,-rpath,/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletDynamics",
-              "-Wl,-rpath,/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletCollision",
-              "-Wl,-rpath,/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/LinearMath",
+              "build/oblivion-compat/m15/S4/prepared-proxy-readmission-prototype-01/probe.cpp",
+              "build/_deps/bullet-build/src/BulletDynamics/libBulletDynamics.so.3.17",
+              "build/_deps/bullet-build/src/BulletCollision/libBulletCollision.so.3.17",
+              "build/_deps/bullet-build/src/LinearMath/libLinearMath.so.3.17",
+              "-Wl,-rpath,build/_deps/bullet-build/src/BulletDynamics",
+              "-Wl,-rpath,build/_deps/bullet-build/src/BulletCollision",
+              "-Wl,-rpath,build/_deps/bullet-build/src/LinearMath",
               "-o",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/prepared-proxy-readmission-prototype-01/sanitized"
+              "build/oblivion-compat/m15/S4/prepared-proxy-readmission-prototype-01/sanitized"
             ],
             "stdout": "passed: 100 rollback/contact-preservation cycles and one reserved-proxy readmission\n",
             "binary_sha256": "07beaf9dca0a13670025d334fd1b8a169a037e4e185759ce49af6815fe8cb51e"
@@ -5105,8 +5105,8 @@
           "swapped_argument_control_mismatches": 726,
           "binary_sha256": "32efdf97a376872f88b8ba0f8c68de93d4dfb3313d2e03fbfb72b89191c129cc",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/external-owner-filter-corpus-01/compare-normal",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-body-pair-dispatch-static-01/corpus.tsv"
+            "build/oblivion-compat/m15/S4/external-owner-filter-corpus-01/compare-normal",
+            "build/oblivion-compat/m15/S4/native-body-pair-dispatch-static-01/corpus.tsv"
           ]
         },
         "sanitized": {
@@ -5117,8 +5117,8 @@
           "swapped_argument_control_mismatches": 726,
           "binary_sha256": "1055fdc80abf3919639c253fdee587a21084ee4af4a420c2be0c055e36559b28",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/external-owner-filter-corpus-01/compare-sanitized",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-body-pair-dispatch-static-01/corpus.tsv"
+            "build/oblivion-compat/m15/S4/external-owner-filter-corpus-01/compare-sanitized",
+            "build/oblivion-compat/m15/S4/native-body-pair-dispatch-static-01/corpus.tsv"
           ]
         }
       },
@@ -6226,7 +6226,7 @@
           "basis_tolerance": 1e-06,
           "maximum_position_error": 0,
           "maximum_basis_error": 3.422854177870249e-08,
-          "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-first-sync-oracle-03/cases.json",
+          "source": "build/oblivion-compat/m15/S4/blend-first-sync-oracle-03/cases.json",
           "source_sha256": "05c25a27b28d12f1235cd1505b85162f4cb02eaca3c138427cbd43ff296be8bc",
           "driver_sha256": "257b9e3c81809eeac4db09381b3372fc3aca9e3ff25aeefbaea9c1345bdec05b",
           "comparator_sha256": "a529bfa6d8c34b46581bbeb3b96b2201a0be6bf8154ca15bdb4e9b8938feaac3",
@@ -6247,7 +6247,7 @@
           "basis_tolerance": 1e-06,
           "maximum_position_error": 0,
           "maximum_basis_error": 3.422854177870249e-08,
-          "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-first-sync-oracle-03/cases.json",
+          "source": "build/oblivion-compat/m15/S4/blend-first-sync-oracle-03/cases.json",
           "source_sha256": "05c25a27b28d12f1235cd1505b85162f4cb02eaca3c138427cbd43ff296be8bc",
           "driver_sha256": "257b9e3c81809eeac4db09381b3372fc3aca9e3ff25aeefbaea9c1345bdec05b",
           "comparator_sha256": "a529bfa6d8c34b46581bbeb3b96b2201a0be6bf8154ca15bdb4e9b8938feaac3",
@@ -6715,8 +6715,8 @@
           "body_position_tolerance": 0.001,
           "body_basis_tolerance": 1e-06,
           "original_sources": {
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-addrotation-postpass-oracle-01/cases.json": "d0a9af06cfa088fc79b091fc610c3219033c27a6c175efbdb0be1f3b84919d75",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-addrotation-full-oracle-04/cases.json": "f33139f4dc2f0e13e963b31482dab178a0b9670d99a3b040c1897daee296605c"
+            "build/oblivion-compat/m15/S4/blend-addrotation-postpass-oracle-01/cases.json": "d0a9af06cfa088fc79b091fc610c3219033c27a6c175efbdb0be1f3b84919d75",
+            "build/oblivion-compat/m15/S4/blend-addrotation-full-oracle-04/cases.json": "f33139f4dc2f0e13e963b31482dab178a0b9670d99a3b040c1897daee296605c"
           },
           "probe_sha256": "83a9a32c2db617a9876f1a88b2c3b8dd99d0405eead0791abc00bd173dba22eb",
           "comparator_sha256": "a0af5ec980a77ef1c2b4c7b2b929647c07c4c12ffc53f562a4b85127f9133785",
@@ -6741,8 +6741,8 @@
           "body_position_tolerance": 0.001,
           "body_basis_tolerance": 1e-06,
           "original_sources": {
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-addrotation-postpass-oracle-01/cases.json": "d0a9af06cfa088fc79b091fc610c3219033c27a6c175efbdb0be1f3b84919d75",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-addrotation-full-oracle-04/cases.json": "f33139f4dc2f0e13e963b31482dab178a0b9670d99a3b040c1897daee296605c"
+            "build/oblivion-compat/m15/S4/blend-addrotation-postpass-oracle-01/cases.json": "d0a9af06cfa088fc79b091fc610c3219033c27a6c175efbdb0be1f3b84919d75",
+            "build/oblivion-compat/m15/S4/blend-addrotation-full-oracle-04/cases.json": "f33139f4dc2f0e13e963b31482dab178a0b9670d99a3b040c1897daee296605c"
           },
           "probe_sha256": "83a9a32c2db617a9876f1a88b2c3b8dd99d0405eead0791abc00bd173dba22eb",
           "comparator_sha256": "a0af5ec980a77ef1c2b4c7b2b929647c07c4c12ffc53f562a4b85127f9133785",
@@ -6815,14 +6815,14 @@
             "rotation_mismatches": 708,
             "child_world_mismatches": 708,
             "cases_sha256": "d3117fe1234776843e2dec906c64fafc8daf0c8f64bcdf4501d7bf5045465e81",
-            "report": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-addrotation-no-postpass-control-02/verification.json",
+            "report": "build/oblivion-compat/m15/S4/blend-addrotation-no-postpass-control-02/verification.json",
             "report_sha256": "f447ed21f043983fb6f269bc3387ceb4c9d0c016d040e49aa2ee138deb6ad8b7"
           },
           "use_pre_base_author_local": {
             "rotation_mismatches": 177,
             "child_world_mismatches": 177,
             "cases_sha256": "13321bab7bc891310f751591cbc4f8f2b2eaf0ee6998e2c24389d00da920e276",
-            "report": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-addrotation-stale-local-control-02/verification.json",
+            "report": "build/oblivion-compat/m15/S4/blend-addrotation-stale-local-control-02/verification.json",
             "report_sha256": "c2dceb6613e7a7c64139d1664545eb77e1d38dc7e794b95911aac7fbaebf45f3"
           }
         },
@@ -7013,8 +7013,8 @@
           "body_position_tolerance": 0.001,
           "body_basis_tolerance": 1e-06,
           "original_sources": {
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-addrotation-postpass-oracle-01/cases.json": "d0a9af06cfa088fc79b091fc610c3219033c27a6c175efbdb0be1f3b84919d75",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-addrotation-full-oracle-04/cases.json": "f33139f4dc2f0e13e963b31482dab178a0b9670d99a3b040c1897daee296605c"
+            "build/oblivion-compat/m15/S4/blend-addrotation-postpass-oracle-01/cases.json": "d0a9af06cfa088fc79b091fc610c3219033c27a6c175efbdb0be1f3b84919d75",
+            "build/oblivion-compat/m15/S4/blend-addrotation-full-oracle-04/cases.json": "f33139f4dc2f0e13e963b31482dab178a0b9670d99a3b040c1897daee296605c"
           },
           "probe_sha256": "83a9a32c2db617a9876f1a88b2c3b8dd99d0405eead0791abc00bd173dba22eb",
           "comparator_sha256": "a0af5ec980a77ef1c2b4c7b2b929647c07c4c12ffc53f562a4b85127f9133785",
@@ -7039,8 +7039,8 @@
           "body_position_tolerance": 0.001,
           "body_basis_tolerance": 1e-06,
           "original_sources": {
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-addrotation-postpass-oracle-01/cases.json": "d0a9af06cfa088fc79b091fc610c3219033c27a6c175efbdb0be1f3b84919d75",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/blend-addrotation-full-oracle-04/cases.json": "f33139f4dc2f0e13e963b31482dab178a0b9670d99a3b040c1897daee296605c"
+            "build/oblivion-compat/m15/S4/blend-addrotation-postpass-oracle-01/cases.json": "d0a9af06cfa088fc79b091fc610c3219033c27a6c175efbdb0be1f3b84919d75",
+            "build/oblivion-compat/m15/S4/blend-addrotation-full-oracle-04/cases.json": "f33139f4dc2f0e13e963b31482dab178a0b9670d99a3b040c1897daee296605c"
           },
           "probe_sha256": "83a9a32c2db617a9876f1a88b2c3b8dd99d0405eead0791abc00bd173dba22eb",
           "comparator_sha256": "a0af5ec980a77ef1c2b4c7b2b929647c07c4c12ffc53f562a4b85127f9133785",
@@ -7154,7 +7154,7 @@
           "parameter_count": 1
         },
         "ini_text_audit": {
-          "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Oblivion_default.ini": {
+          "build/local/steam/steamapps/common/Oblivion/Oblivion_default.ini": {
             "sha256": "1111363369502f4d3546435878b61b7744512b5e817c120796d4c8c8fd4a5f1a",
             "fields": {
               "iUpdateType": {
@@ -7171,7 +7171,7 @@
               }
             }
           },
-          "/home/maciek/.local/share/Steam/steamapps/compatdata/22330/pfx/drive_c/users/steamuser/Documents/My Games/Oblivion/Oblivion.ini": {
+          "build/local/steam/steamapps/compatdata/22330/pfx/drive_c/users/steamuser/Documents/My Games/Oblivion/Oblivion.ini": {
             "sha256": "ce0af8be4dc8525a7dc5c0496a1df7011e3a30015671f9be8ba934016c990c51",
             "fields": {
               "iUpdateType": {
@@ -7595,27 +7595,27 @@
           },
           "sources": [
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-ragdoll-frame-preparation-oracle-03/cases.json",
+              "path": "build/oblivion-compat/m15/S4/native-ragdoll-frame-preparation-oracle-03/cases.json",
               "sha256": "19bbee332b361bdf771668dcf2ee80a0a710769cc65e09322926fad130e9ab35"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-frame-single-boundary-oracle-03/cases.json",
+              "path": "build/oblivion-compat/m15/S4/native-frame-single-boundary-oracle-03/cases.json",
               "sha256": "73ee7b3a63cae10f38ed36ac086f7920ab26c59976b14250b3d9dd0e37302935"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-frame-producer-audit-03/cases.json",
+              "path": "build/oblivion-compat/m15/S4/native-frame-producer-audit-03/cases.json",
               "sha256": "26f9a6453cbd57bb3c8986a5602aeace962f1968cb65b64c49324862830e1679"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-frame-original-live-01/menu-fixed-sample.json",
+              "path": "build/oblivion-compat/m15/S4/native-frame-original-live-01/menu-fixed-sample.json",
               "sha256": "d6460dd3b2fb37061671ff8ce85a1e3d4ccab1363e1df549839b51e94595d098"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-frame-original-live-01/world-fixed-sample.json",
+              "path": "build/oblivion-compat/m15/S4/native-frame-original-live-01/world-fixed-sample.json",
               "sha256": "9819b899b21e35500caca24d3ca43308394fbf7c152d99dcbd34ab901053a989"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-frame-original-live-02/world-smoothed-sample.json",
+              "path": "build/oblivion-compat/m15/S4/native-frame-original-live-02/world-smoothed-sample.json",
               "sha256": "9ca86ed2e2b6560d76db77224a30b3e916d29eedcaa5d4a972c4cd6c5a3d16c7"
             }
           ],
@@ -7653,27 +7653,27 @@
           },
           "sources": [
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-ragdoll-frame-preparation-oracle-03/cases.json",
+              "path": "build/oblivion-compat/m15/S4/native-ragdoll-frame-preparation-oracle-03/cases.json",
               "sha256": "19bbee332b361bdf771668dcf2ee80a0a710769cc65e09322926fad130e9ab35"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-frame-single-boundary-oracle-03/cases.json",
+              "path": "build/oblivion-compat/m15/S4/native-frame-single-boundary-oracle-03/cases.json",
               "sha256": "73ee7b3a63cae10f38ed36ac086f7920ab26c59976b14250b3d9dd0e37302935"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-frame-producer-audit-03/cases.json",
+              "path": "build/oblivion-compat/m15/S4/native-frame-producer-audit-03/cases.json",
               "sha256": "26f9a6453cbd57bb3c8986a5602aeace962f1968cb65b64c49324862830e1679"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-frame-original-live-01/menu-fixed-sample.json",
+              "path": "build/oblivion-compat/m15/S4/native-frame-original-live-01/menu-fixed-sample.json",
               "sha256": "d6460dd3b2fb37061671ff8ce85a1e3d4ccab1363e1df549839b51e94595d098"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-frame-original-live-01/world-fixed-sample.json",
+              "path": "build/oblivion-compat/m15/S4/native-frame-original-live-01/world-fixed-sample.json",
               "sha256": "9819b899b21e35500caca24d3ca43308394fbf7c152d99dcbd34ab901053a989"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-frame-original-live-02/world-smoothed-sample.json",
+              "path": "build/oblivion-compat/m15/S4/native-frame-original-live-02/world-smoothed-sample.json",
               "sha256": "9ca86ed2e2b6560d76db77224a30b3e916d29eedcaa5d4a972c4cd6c5a3d16c7"
             }
           ],
@@ -8008,21 +8008,21 @@
         ],
         "executable_sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6",
         "artifacts": {
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/standing-sample.json": "5a17b1df68e7aa66bee8266575854f017cc9e0fb7bfc1436ee4afa88741af47e",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/standing-gdb-command.json": "64ff6488b8a0f6b07e97f5173777d1524dcccf37878a0e3caf8cf5f343847353",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/standing-wrapper-format-failure.json": "3d0e17b560c5effb7fc117bfa7582e12b8c63a529da4353e993af85f1c1a13ae",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/sample.py": "ae038483482321af12ff7c224725be0ac1c551fb576c8730416c24ce08f7017c",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/capture.py": "c415dc12670461052734477a419279fc60de78b46ea3213ff43d21a16e2b0056",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/function-identity.json": "038a6981a73ca4beb67ed4a1d91b1cf2ecab0fed23bd881a4be5390053b031ad",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/inputs.json": "5e0a8f03078e753b554df71fb0ced218d445b7c0848198c15a76e268618460e9",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/input-log.jsonl": "1e964a10bb8600bebccccd6c3ae6f31fbefe5a58a3c651775f16cb3ff2a7b935",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/game-process-epoch.json": "55c21a80275142f9c67270bdc69f7cbf54f8c37bc8ca6aab152296d09039f5cf",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/game-exit.json": "3c428e5243c0204d43e459c60941a1f70059b39087ec6e0a385bb6780caa0c8a",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/cleanup-inputs.json": "93cfbf768299a97b36ff3ac22183c02188b9fe557d59871b6bb569e0b0d0c58f",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/owned-steam-epoch.json": "0829d63d9e75f6fc805e0da16c1388396b1096c47a87d8b494d43c0a116f10eb",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/steam-exit.json": "3c428e5243c0204d43e459c60941a1f70059b39087ec6e0a385bb6780caa0c8a",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/steam-shutdown.json": "0f6cd6f01238938238971933a48b22595c954e1e2dce8be53a34bd59934dd8ff",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-phase-order-original-live-01/current.png": "d583927552a57601e23bc8551bfd488121a10a53984433577523333384976fe9"
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/standing-sample.json": "5a17b1df68e7aa66bee8266575854f017cc9e0fb7bfc1436ee4afa88741af47e",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/standing-gdb-command.json": "64ff6488b8a0f6b07e97f5173777d1524dcccf37878a0e3caf8cf5f343847353",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/standing-wrapper-format-failure.json": "3d0e17b560c5effb7fc117bfa7582e12b8c63a529da4353e993af85f1c1a13ae",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/sample.py": "ae038483482321af12ff7c224725be0ac1c551fb576c8730416c24ce08f7017c",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/capture.py": "c415dc12670461052734477a419279fc60de78b46ea3213ff43d21a16e2b0056",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/function-identity.json": "038a6981a73ca4beb67ed4a1d91b1cf2ecab0fed23bd881a4be5390053b031ad",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/inputs.json": "5e0a8f03078e753b554df71fb0ced218d445b7c0848198c15a76e268618460e9",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/input-log.jsonl": "1e964a10bb8600bebccccd6c3ae6f31fbefe5a58a3c651775f16cb3ff2a7b935",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/game-process-epoch.json": "55c21a80275142f9c67270bdc69f7cbf54f8c37bc8ca6aab152296d09039f5cf",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/game-exit.json": "3c428e5243c0204d43e459c60941a1f70059b39087ec6e0a385bb6780caa0c8a",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/cleanup-inputs.json": "93cfbf768299a97b36ff3ac22183c02188b9fe557d59871b6bb569e0b0d0c58f",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/owned-steam-epoch.json": "0829d63d9e75f6fc805e0da16c1388396b1096c47a87d8b494d43c0a116f10eb",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/steam-exit.json": "3c428e5243c0204d43e459c60941a1f70059b39087ec6e0a385bb6780caa0c8a",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/steam-shutdown.json": "0f6cd6f01238938238971933a48b22595c954e1e2dce8be53a34bd59934dd8ff",
+          "build/oblivion-compat/m15/S4/native-phase-order-original-live-01/current.png": "d583927552a57601e23bc8551bfd488121a10a53984433577523333384976fe9"
         },
         "verifier_sha256": "9d6c87d9a758de920cfe620065bcb0e3f59c15e78cdc4dc12a46420f7f583842",
         "retained_wrapper_failure": "Original GDB exits0 and all8 complete frames were verified; copied wrapper final print then expects obsolete collisions field and exits1. Corrected only the summary formatter; observation not repeated or discarded.",
@@ -10147,12 +10147,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-armor-hit-feedback-runtime-03/first/config",
+              "build/oblivion-compat/m15/S4/native-armor-hit-feedback-runtime-03/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-armor-hit-feedback-runtime-03/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-armor-hit-feedback-runtime-03/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "72657024556ce62e7a5b916ed72adf56d7698ec573bfa797d00a893359ee2f0f"
           },
@@ -10162,12 +10162,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-armor-hit-feedback-runtime-03/second/config",
+              "build/oblivion-compat/m15/S4/native-armor-hit-feedback-runtime-03/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-armor-hit-feedback-runtime-03/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-armor-hit-feedback-runtime-03/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "72657024556ce62e7a5b916ed72adf56d7698ec573bfa797d00a893359ee2f0f"
           }
@@ -10553,12 +10553,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-retained-melee-break-runtime-01/first/config",
+              "build/oblivion-compat/m15/S4/native-retained-melee-break-runtime-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-retained-melee-break-runtime-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-retained-melee-break-runtime-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "72d29bf58ef3976ff1c185d8eb7ec32de2fe871f944a310e13232cdd5654f46b"
           },
@@ -10568,12 +10568,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-retained-melee-break-runtime-01/second/config",
+              "build/oblivion-compat/m15/S4/native-retained-melee-break-runtime-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-retained-melee-break-runtime-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-retained-melee-break-runtime-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "72d29bf58ef3976ff1c185d8eb7ec32de2fe871f944a310e13232cdd5654f46b"
           }
@@ -10824,12 +10824,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-02/first/config",
+                "build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-02/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-02/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "eaaaa4b865e74d8fb4a1c5497d00f3309512449321b39219b97dc7bac846deda"
             },
@@ -10839,12 +10839,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-02/second/config",
+                "build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-02/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-02/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "eaaaa4b865e74d8fb4a1c5497d00f3309512449321b39219b97dc7bac846deda"
             }
@@ -10926,12 +10926,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-sanitized-02/first/config",
+                "build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-sanitized-02/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-sanitized-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-sanitized-02/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "8c77a5aeee26f08052e0303156a2347d66320fffa1e58ee6404b0f38df6569e1"
             },
@@ -10941,12 +10941,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-sanitized-02/second/config",
+                "build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-sanitized-02/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-sanitized-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-npc-melee-break-runtime-sanitized-02/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "8c77a5aeee26f08052e0303156a2347d66320fffa1e58ee6404b0f38df6569e1"
             }
@@ -11081,12 +11081,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-melee-break-floor-view-01/first/config",
+            "build/oblivion-compat/m15/S4/native-npc-melee-break-floor-view-01/first/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-melee-break-floor-view-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-npc-melee-break-floor-view-01/first/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "eaaaa4b865e74d8fb4a1c5497d00f3309512449321b39219b97dc7bac846deda"
         },
@@ -11648,7 +11648,7 @@
               "argv": [
                 "cmake",
                 "--build",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                "build",
                 "--target",
                 "openmw",
                 "openmw-tests",
@@ -11662,7 +11662,7 @@
             },
             {
               "argv": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                "build/openmw-tests",
                 "--gtest_list_tests"
               ],
               "log": "engine-inventory.txt",
@@ -11671,11 +11671,11 @@
             },
             {
               "argv": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                "build/openmw-tests",
                 "--gtest_filter=*",
                 "--gtest_repeat=1",
                 "--gtest_shuffle=0",
-                "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-weapon-break-normal-05/engine.xml"
+                "--gtest_output=xml:build/oblivion-compat/m15/S4/native-defensive-weapon-break-normal-05/engine.xml"
               ],
               "log": "engine.log",
               "returncode": 0,
@@ -11733,7 +11733,7 @@
               "argv": [
                 "cmake",
                 "--build",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+                "build/m15-sanitize",
                 "--target",
                 "openmw",
                 "openmw-tests",
@@ -11747,7 +11747,7 @@
             },
             {
               "argv": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                "build/m15-sanitize/openmw-tests",
                 "--gtest_list_tests"
               ],
               "log": "engine-inventory.txt",
@@ -11756,11 +11756,11 @@
             },
             {
               "argv": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                "build/m15-sanitize/openmw-tests",
                 "--gtest_filter=*",
                 "--gtest_repeat=1",
                 "--gtest_shuffle=0",
-                "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-weapon-break-sanitized-05/engine.xml"
+                "--gtest_output=xml:build/oblivion-compat/m15/S4/native-defensive-weapon-break-sanitized-05/engine.xml"
               ],
               "log": "engine.log",
               "returncode": 0,
@@ -11834,7 +11834,7 @@
               "argv": [
                 "cmake",
                 "--build",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                "build",
                 "--target",
                 "openmw",
                 "openmw-tests",
@@ -11848,7 +11848,7 @@
             },
             {
               "argv": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                "build/openmw-tests",
                 "--gtest_list_tests"
               ],
               "log": "engine-inventory.txt",
@@ -11857,11 +11857,11 @@
             },
             {
               "argv": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                "build/openmw-tests",
                 "--gtest_filter=*",
                 "--gtest_repeat=1",
                 "--gtest_shuffle=0",
-                "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-loose-compound-sweep-normal-02/engine.xml"
+                "--gtest_output=xml:build/oblivion-compat/m15/S4/native-loose-compound-sweep-normal-02/engine.xml"
               ],
               "log": "engine.log",
               "returncode": 0,
@@ -11938,7 +11938,7 @@
               "argv": [
                 "cmake",
                 "--build",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+                "build/m15-sanitize",
                 "--target",
                 "openmw",
                 "openmw-tests",
@@ -11952,7 +11952,7 @@
             },
             {
               "argv": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                "build/m15-sanitize/openmw-tests",
                 "--gtest_list_tests"
               ],
               "log": "engine-inventory.txt",
@@ -11961,11 +11961,11 @@
             },
             {
               "argv": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                "build/m15-sanitize/openmw-tests",
                 "--gtest_filter=*",
                 "--gtest_repeat=1",
                 "--gtest_shuffle=0",
-                "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-loose-compound-sweep-sanitized-02/engine.xml"
+                "--gtest_output=xml:build/oblivion-compat/m15/S4/native-loose-compound-sweep-sanitized-02/engine.xml"
               ],
               "log": "engine.log",
               "returncode": 0,

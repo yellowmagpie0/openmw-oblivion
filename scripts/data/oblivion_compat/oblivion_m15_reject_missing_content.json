@@ -85,7 +85,7 @@
     "OPENMW_M15_EVENTS": "{output}/m15-events.jsonl",
     "OPENMW_M15_RUN_ID": "m15-content-missing-rejection",
     "OPENMW_M15_EPOCH": "2",
-    "TMPDIR": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/compiler-tmp"
+    "TMPDIR": "{source}/build/oblivion-compat/m15/compiler-tmp"
   },
   "reviewed_error_log": [
     "Failed to load saved game: TES4 runtime state requires missing content file m15-bounty.omwscripts"

@@ -295,12 +295,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/first/config",
+                "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "7ea4d4b6b01f7e2623622752336f30a545b80696cd969f6fc84e7932a2cbf89e"
             },
@@ -345,12 +345,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/second/config",
+                "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "7ea4d4b6b01f7e2623622752336f30a545b80696cd969f6fc84e7932a2cbf89e"
             },
@@ -513,7 +513,7 @@
           "bytes": 1154416
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/first/snapshots/save-3.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/first/snapshots/save-3.omwsave",
           "sha256": "9fb849f97f8f8e888fad2eae74f5b2e5daf6fcb5bf03ae2e2a5312153567a742",
           "bytes": 12238415
         },
@@ -523,7 +523,7 @@
           "bytes": 29125214
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/first/snapshots/save-4.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/first/snapshots/save-4.omwsave",
           "sha256": "45da3d7d211104e9fc8c0d35d5ab887d65f86ea18abde5008b42d5c860b7a213",
           "bytes": 12580416
         },
@@ -618,7 +618,7 @@
           "bytes": 1159462
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/second/snapshots/save-3.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/second/snapshots/save-3.omwsave",
           "sha256": "4590ed1dcfee05e9e1c9200b6daedc3725bfba1f386091ce2ed204f49e4e1a94",
           "bytes": 12325087
         },
@@ -628,7 +628,7 @@
           "bytes": 29341015
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/second/snapshots/save-4.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-02/second/snapshots/save-4.omwsave",
           "sha256": "36c67fceb37cedba23b21d2b162fe18a01cfb5038db0e3d8dbd44b864f4f3bbb",
           "bytes": 12583425
         },
@@ -683,12 +683,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/first/config",
+                "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "cc07b96509d2b459c181ebac9f9d93a85b1afb349a2c24d7fc10538aea589767"
             },
@@ -733,12 +733,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/second/config",
+                "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "cc07b96509d2b459c181ebac9f9d93a85b1afb349a2c24d7fc10538aea589767"
             },
@@ -901,7 +901,7 @@
           "bytes": 1144166
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/first/snapshots/save-3.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/first/snapshots/save-3.omwsave",
           "sha256": "2b2f201e30d42c63ee63450087c0acd19a8ca852a204f1bfd4ff2aa33edf2cd0",
           "bytes": 12165572
         },
@@ -911,7 +911,7 @@
           "bytes": 28948386
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/first/snapshots/save-4.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/first/snapshots/save-4.omwsave",
           "sha256": "d6b6630b7c5c6b0bc1de014f6f984348cd6569b7a62415514604ef45ac9b7bad",
           "bytes": 12581122
         },
@@ -1006,7 +1006,7 @@
           "bytes": 1154896
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/second/snapshots/save-3.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/second/snapshots/save-3.omwsave",
           "sha256": "c828c1ef9b52bb3c037673deb739103ce74b9867ec88a9de3be5fbee3a99c824",
           "bytes": 12253321
         },
@@ -1016,7 +1016,7 @@
           "bytes": 29163916
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/second/snapshots/save-4.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-02/second/snapshots/save-4.omwsave",
           "sha256": "8b4d6d8d3e55ddfcf563d5d8b03836cd75a8d9c28aba523deb84b0c6ca71d9e2",
           "bytes": 12579653
         },
@@ -1174,12 +1174,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-01/first/config",
+                "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-01/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "7ea4d4b6b01f7e2623622752336f30a545b80696cd969f6fc84e7932a2cbf89e"
             },
@@ -1224,12 +1224,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-01/second/config",
+                "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-01/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-shared-paralysis-movement-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "7ea4d4b6b01f7e2623622752336f30a545b80696cd969f6fc84e7932a2cbf89e"
             },
@@ -1288,12 +1288,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-01/first/config",
+                "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-01/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "cc07b96509d2b459c181ebac9f9d93a85b1afb349a2c24d7fc10538aea589767"
             },
@@ -1302,7 +1302,7 @@
           }
         ],
         "error": "ordinary movement did not resume after expiry",
-        "traceback": "Traceback (most recent call last):\n  File \"/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shared-paralysis-work-01/verify-movement-before-frame-gate.py\", line 45, in <module>\n    assert result['after_released'],'ordinary movement did not resume after expiry'\n           ~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: ordinary movement did not resume after expiry\n"
+        "traceback": "Traceback (most recent call last):\n  File \"build/oblivion-compat/m15/S4/native-shared-paralysis-work-01/verify-movement-before-frame-gate.py\", line 45, in <module>\n    assert result['after_released'],'ordinary movement did not resume after expiry'\n           ~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: ordinary movement did not resume after expiry\n"
       },
       "file": {
         "path": "build/oblivion-compat/m15/S4/native-shared-paralysis-movement-sanitized-01/movement-verification-04.json",

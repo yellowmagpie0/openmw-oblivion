@@ -134,18 +134,18 @@
         "kind": "sanitize",
         "pid": 924806,
         "start_ticks": 27762313,
-        "binary_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+        "binary_path": "build/m15-sanitize/components-tests",
         "binary_sha256": "d542dedfb765f28c2d8c56c870b395dd46e5c95729bddb8ecd527ddff97b6f34",
         "environment": {
           "ASAN_OPTIONS": "detect_leaks=0",
           "UBSAN_OPTIONS": "halt_on_error=1"
         },
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+          "build/m15-sanitize/components-tests",
           "--gtest_filter=ESM4*",
           "--gtest_repeat=1",
           "--gtest_shuffle=0",
-          "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-sanitized-01/sanitize.xml"
+          "--gtest_output=xml:build/oblivion-compat/m15/S4/native-melee-pc24-rounding-sanitized-01/sanitize.xml"
         ],
         "leak_coverage": false
       },
@@ -153,18 +153,18 @@
         "kind": "engine",
         "pid": 928923,
         "start_ticks": 27878138,
-        "binary_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+        "binary_path": "build/m15-sanitize/openmw-tests",
         "binary_sha256": "fe6d140e7fc516f282d97f1739f0d665145de98778b710baca8a90960514ed8d",
         "environment": {
           "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
           "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
         },
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+          "build/m15-sanitize/openmw-tests",
           "--gtest_filter=*",
           "--gtest_repeat=1",
           "--gtest_shuffle=0",
-          "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-sanitized-01/engine.xml"
+          "--gtest_output=xml:build/oblivion-compat/m15/S4/native-melee-pc24-rounding-sanitized-01/engine.xml"
         ],
         "leak_coverage": false
       }
@@ -255,9 +255,9 @@
           "-fdata-sections",
           "-I.",
           "-c",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/components/esm4/physicalcombat.cpp",
+          "components/esm4/physicalcombat.cpp",
           "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/physicalcombat.o"
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/physicalcombat.o"
         ],
         "returncode": 0,
         "stdout": "",
@@ -272,10 +272,10 @@
           "-fdata-sections",
           "-Wl,--gc-sections",
           "-I.",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-ordinary-pc24-frame-review-01/compare.cpp",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/physicalcombat.o",
+          "build/oblivion-compat/m15/S4/native-ordinary-pc24-frame-review-01/compare.cpp",
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/physicalcombat.o",
           "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-ordinary"
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-ordinary"
         ],
         "returncode": 0,
         "stdout": "",
@@ -283,8 +283,8 @@
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-ordinary",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-ordinary-pc24-frame-review-01/pc24-corpus.txt"
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-ordinary",
+          "build/oblivion-compat/m15/S4/native-ordinary-pc24-frame-review-01/pc24-corpus.txt"
         ],
         "returncode": 0,
         "stdout": "4860 exact ordinary frame updates\n",
@@ -299,10 +299,10 @@
           "-fdata-sections",
           "-Wl,--gc-sections",
           "-I.",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-power-pc24-frame-review-01/compare.cpp",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/physicalcombat.o",
+          "build/oblivion-compat/m15/S4/native-power-pc24-frame-review-01/compare.cpp",
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/physicalcombat.o",
           "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-power"
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-power"
         ],
         "returncode": 0,
         "stdout": "",
@@ -310,8 +310,8 @@
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-power",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-power-pc24-frame-review-01/corpus.txt"
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-power",
+          "build/oblivion-compat/m15/S4/native-power-pc24-frame-review-01/corpus.txt"
         ],
         "returncode": 0,
         "stdout": "4860 exact power frame updates\n",
@@ -326,10 +326,10 @@
           "-fdata-sections",
           "-Wl,--gc-sections",
           "-I.",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/offset-compare.cpp",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/physicalcombat.o",
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/offset-compare.cpp",
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/physicalcombat.o",
           "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-offset"
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-offset"
         ],
         "returncode": 0,
         "stdout": "",
@@ -337,8 +337,8 @@
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-offset",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/offset-corpus.txt"
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/compare-offset",
+          "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-review-01/offset-corpus.txt"
         ],
         "returncode": 0,
         "stdout": "2048 exact PC24 offset cases\n",
@@ -462,10 +462,10 @@
         "-fdata-sections",
         "-Wl,--gc-sections",
         "-I.",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-ordinary-pc24-frame-review-01/compare.cpp",
+        "build/oblivion-compat/m15/S4/native-ordinary-pc24-frame-review-01/compare.cpp",
         "components/esm4/physicalcombat.cpp",
         "-o",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-ordinary-pc24-frame-review-01/compare"
+        "build/oblivion-compat/m15/S4/native-ordinary-pc24-frame-review-01/compare"
       ],
       "oracle_sha256": "c50742107e685db25c37da75ebf144a95703679855ddd828c5d680544aea1b48",
       "corpus_sha256": "81e67ce19a6d636b7f62ec19d288904b91ab18afab178c70c12577c4faec1056",
@@ -515,7 +515,7 @@
     "command": [
       "python3",
       "scripts/tes4_m15_cached_block_fixture.py",
-      "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+      "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
       "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-assets-01/fixture/M15StationaryOpponent.esp",
       "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-assets-01/fixture/M15CachedBlockOpponent.esp",
       "--recipe",
@@ -696,12 +696,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e405342611eddfc37203c4a50eb2564de2988f49686751c975ccc2ad72f5921f"
           },
@@ -711,12 +711,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e405342611eddfc37203c4a50eb2564de2988f49686751c975ccc2ad72f5921f"
           }
@@ -753,12 +753,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e405342611eddfc37203c4a50eb2564de2988f49686751c975ccc2ad72f5921f"
           },
@@ -766,15 +766,15 @@
             "pid": 931938,
             "start_ticks": 27919933,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/config/alsoft.conf",
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/sdl-input.so"
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/config/alsoft.conf",
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/sdl-input.so"
             },
             "leak_coverage": false
           },
           "audio_configuration": {
             "pid": 931938,
             "start_ticks": 27919933,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/first/config/alsoft.conf",
             "config_sha256": "66f6cc9f4451c64376317ea2f289673ff24526a53d4aaad54f4b863fa0ae1c4a",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -845,12 +845,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e405342611eddfc37203c4a50eb2564de2988f49686751c975ccc2ad72f5921f"
           },
@@ -858,15 +858,15 @@
             "pid": 932041,
             "start_ticks": 27928127,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/config/alsoft.conf",
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/sdl-input.so"
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/config/alsoft.conf",
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/sdl-input.so"
             },
             "leak_coverage": false
           },
           "audio_configuration": {
             "pid": 932041,
             "start_ticks": 27928127,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-first-01/second/config/alsoft.conf",
             "config_sha256": "9e5377e54c0ba888b89d7334bc11dc3bfdacd0976a9cc0645aea806317d61cd9",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -897,7 +897,7 @@
         }
       ],
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "path": "build/openmw",
         "sha256": "e405342611eddfc37203c4a50eb2564de2988f49686751c975ccc2ad72f5921f"
       }
     },
@@ -998,12 +998,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e405342611eddfc37203c4a50eb2564de2988f49686751c975ccc2ad72f5921f"
           },
@@ -1013,12 +1013,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e405342611eddfc37203c4a50eb2564de2988f49686751c975ccc2ad72f5921f"
           }
@@ -1055,12 +1055,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e405342611eddfc37203c4a50eb2564de2988f49686751c975ccc2ad72f5921f"
           },
@@ -1068,15 +1068,15 @@
             "pid": 931923,
             "start_ticks": 27919850,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/config/alsoft.conf",
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/sdl-input.so"
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/config/alsoft.conf",
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/sdl-input.so"
             },
             "leak_coverage": false
           },
           "audio_configuration": {
             "pid": 931923,
             "start_ticks": 27919850,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/first/config/alsoft.conf",
             "config_sha256": "a6e8c92c4588ccd0022bf68789543c1267efdb7687f1d60340453fb082e1c718",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -1147,12 +1147,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e405342611eddfc37203c4a50eb2564de2988f49686751c975ccc2ad72f5921f"
           },
@@ -1160,15 +1160,15 @@
             "pid": 932050,
             "start_ticks": 27928173,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/config/alsoft.conf",
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/sdl-input.so"
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/config/alsoft.conf",
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/sdl-input.so"
             },
             "leak_coverage": false
           },
           "audio_configuration": {
             "pid": 932050,
             "start_ticks": 27928173,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-normal-third-01/second/config/alsoft.conf",
             "config_sha256": "1b4c54d7391f099239853c8aea79bb4eb83d3055d228fa2342b7b652f255f9d6",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -1199,7 +1199,7 @@
         }
       ],
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "path": "build/openmw",
         "sha256": "e405342611eddfc37203c4a50eb2564de2988f49686751c975ccc2ad72f5921f"
       }
     },
@@ -1300,12 +1300,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ca6b13cb94e74c6de9ba23a07176eb5e99afde637a07dd5b8f9cde75457e8a58"
           },
@@ -1315,12 +1315,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ca6b13cb94e74c6de9ba23a07176eb5e99afde637a07dd5b8f9cde75457e8a58"
           }
@@ -1357,12 +1357,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ca6b13cb94e74c6de9ba23a07176eb5e99afde637a07dd5b8f9cde75457e8a58"
           },
@@ -1370,8 +1370,8 @@
             "pid": 932248,
             "start_ticks": 27946777,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/config/alsoft.conf",
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/sdl-input.so",
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/config/alsoft.conf",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -1380,7 +1380,7 @@
           "audio_configuration": {
             "pid": 932248,
             "start_ticks": 27946777,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/first/config/alsoft.conf",
             "config_sha256": "3a785dc2ca225b970821edcc33cf2b96c050d98761c4a2010993bfdc26ef78f1",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -1451,12 +1451,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ca6b13cb94e74c6de9ba23a07176eb5e99afde637a07dd5b8f9cde75457e8a58"
           },
@@ -1464,8 +1464,8 @@
             "pid": 932463,
             "start_ticks": 27984137,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/config/alsoft.conf",
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/sdl-input.so",
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/config/alsoft.conf",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -1474,7 +1474,7 @@
           "audio_configuration": {
             "pid": 932463,
             "start_ticks": 27984137,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-first-01/second/config/alsoft.conf",
             "config_sha256": "60f170906b0826ad87a225bde0aefdb7ca03914256e3029ffa6d9a47b220d26f",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -1505,7 +1505,7 @@
         }
       ],
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "path": "build/m15-sanitize/openmw",
         "sha256": "ca6b13cb94e74c6de9ba23a07176eb5e99afde637a07dd5b8f9cde75457e8a58"
       }
     },
@@ -1606,12 +1606,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ca6b13cb94e74c6de9ba23a07176eb5e99afde637a07dd5b8f9cde75457e8a58"
           },
@@ -1621,12 +1621,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ca6b13cb94e74c6de9ba23a07176eb5e99afde637a07dd5b8f9cde75457e8a58"
           }
@@ -1663,12 +1663,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ca6b13cb94e74c6de9ba23a07176eb5e99afde637a07dd5b8f9cde75457e8a58"
           },
@@ -1676,8 +1676,8 @@
             "pid": 932239,
             "start_ticks": 27946694,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/config/alsoft.conf",
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/sdl-input.so",
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/config/alsoft.conf",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -1686,7 +1686,7 @@
           "audio_configuration": {
             "pid": 932239,
             "start_ticks": 27946694,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/first/config/alsoft.conf",
             "config_sha256": "539b3d8dbadf31274318c78b94c171b083b350a98fc919f5f6c4113e329c6464",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -1757,12 +1757,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/config",
+              "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ca6b13cb94e74c6de9ba23a07176eb5e99afde637a07dd5b8f9cde75457e8a58"
           },
@@ -1770,8 +1770,8 @@
             "pid": 932464,
             "start_ticks": 27984142,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/config/alsoft.conf",
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/sdl-input.so",
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/config/alsoft.conf",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -1780,7 +1780,7 @@
           "audio_configuration": {
             "pid": 932464,
             "start_ticks": 27984142,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/native-melee-pc24-rounding-runtime-sanitized-third-01/second/config/alsoft.conf",
             "config_sha256": "7e914afe5cca27ffbdd68cf2c357982623be8c695fa5646b9f9bfc4280ffc8b9",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -1811,7 +1811,7 @@
         }
       ],
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "path": "build/m15-sanitize/openmw",
         "sha256": "ca6b13cb94e74c6de9ba23a07176eb5e99afde637a07dd5b8f9cde75457e8a58"
       }
     }

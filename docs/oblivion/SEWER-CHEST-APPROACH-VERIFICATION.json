@@ -8,7 +8,7 @@
   "genuine_input": {
     "scope": "Actual full10 Substructure rat Player victory26; later chest approach failed, no full escape acceptance.",
     "game_pid": 254562,
-    "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-10/retained-saves/3-0026-Quicksave.omwsave",
+    "archive": "build/oblivion-compat/sewer-escape/full-escape-continuous-10/retained-saves/3-0026-Quicksave.omwsave",
     "save_sha256": "1809c18b6a3d7550f766582667f5f8cabbb30586ff3a45d427aef69a0a84a155",
     "native_snapshot_sha256": "03b1d915d8598a5f203ff7c9757f57a664f8969712bcf325c39981237f32072f",
     "parsed_save_equals_native_snapshot": true,
@@ -58,7 +58,7 @@
     "native": {
       "scope": "Focused actual full10 input26 through chest, armor, axe and one real potion; not uninterrupted escape acceptance.",
       "passed": true,
-      "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/chest-approach-extended-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "save": "build/oblivion-compat/sewer-escape/chest-approach-extended-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "save_sha256": "72ba54047d43399b9a9659f588ecd26ba90e0a2ce595aa59e78141d1dd264fa7",
       "native_snapshot_sha256": "c28b797c139e24ec09a14263bf139075da3e2c12478a028bfc8a923011162bf8",
       "parsed_save_equals_native_snapshot": true,
@@ -94,7 +94,7 @@
       "approach_seconds": 112.096285,
       "exceeded_old60sec_allowance": true,
       "within_new180sec_allowance": true,
-      "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/chest-approach-slow-frame-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "save": "build/oblivion-compat/sewer-escape/chest-approach-slow-frame-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "save_sha256": "c5b746b15e2de5dec0bf8795210e479f4ddfcf630ec79d9f9d44fe0b4e95b0b6",
       "native_snapshot_sha256": "bb3dcba51f43dae13be3d4f0e7c3801c4ec0a9b1315bcf9ba7349c6a100f8c4d",
       "parsed_save_equals_native_snapshot": true,

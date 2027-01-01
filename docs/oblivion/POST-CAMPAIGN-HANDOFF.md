@@ -7,7 +7,7 @@ evidence. Keep unrelated branches open.
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
 and 7 of 7 promotions. Fresh after `b181/Paid21` under
-`/mnt/work/openmw/b-01b1e0a2d8`. Keep `b177/Prepared` before
+`build/evidence/b-01b1e0a2d8`. Keep `b177/Prepared` before
 the booking and `b178/Entry21` for the silver-arrow regression.
 Light raiment and disqualification remain separate.
 E1 owns humanoid casting, attack timing and allied melee

@@ -55,6 +55,6 @@ Python runs used the installed official data. The relinked
 runtime SHA-256 begins `7025ec46e8c2`. The source fingerprint
 matched before and after the run. Test inventories, XML and
 logs are in
-`/mnt/work/openmw/b-01b1e0a2d8/addons-integration-final-02/verification.json`.
+`build/evidence/b-01b1e0a2d8/addons-integration-final-02/verification.json`.
 An earlier retry exposed four fixtures targeting the old trailing
 byte. The verified correction only changes the test fixtures.

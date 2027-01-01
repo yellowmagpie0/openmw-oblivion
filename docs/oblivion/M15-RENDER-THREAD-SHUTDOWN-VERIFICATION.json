@@ -74,17 +74,17 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-normal-single-01/first/config",
+          "build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-normal-single-01/first/config",
           "--no-sound=1",
           "--no-grab"
         ],
         "executable_sha256": "5f48f911eff51d02f50ab597efddd01f7df1ffc37bdbc8640ff61d829e6f8c17"
       },
       "save": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-normal-single-01/first/userdata/saves/player/Quicksave.omwsave",
+        "path": "build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-normal-single-01/first/userdata/saves/player/Quicksave.omwsave",
         "sha256": "4e965846acab03867505d7a33ca0e8ff9a78a729232d35aae999156108ce4e66",
         "bytes": 173170
       }
@@ -116,17 +116,17 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-normal-draw-01/first/config",
+          "build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-normal-draw-01/first/config",
           "--no-sound=1",
           "--no-grab"
         ],
         "executable_sha256": "5f48f911eff51d02f50ab597efddd01f7df1ffc37bdbc8640ff61d829e6f8c17"
       },
       "save": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-normal-draw-01/first/userdata/saves/player/Quicksave.omwsave",
+        "path": "build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-normal-draw-01/first/userdata/saves/player/Quicksave.omwsave",
         "sha256": "a9796ae8a46172403811872ce7abfca4ce536b8503ed01aa036e915bb4f9e5f3",
         "bytes": 180852
       }
@@ -158,17 +158,17 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-sanitized-draw-01/first/config",
+          "build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-sanitized-draw-01/first/config",
           "--no-sound=1",
           "--no-grab"
         ],
         "executable_sha256": "da28f10b8b4dcd96fb37beeb6ccee26db95b0212c3e667fbe1bb3523dd12689c"
       },
       "save": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-sanitized-draw-01/first/userdata/saves/player/Quicksave.omwsave",
+        "path": "build/oblivion-compat/m15/S4/native-render-shutdown-morrowind-sanitized-draw-01/first/userdata/saves/player/Quicksave.omwsave",
         "sha256": "935cf45879c5bc7ea3accb1f4274b99a4e772e0144ca8afbaabc95080d86e536",
         "bytes": 180424
       }

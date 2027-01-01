@@ -320,13 +320,13 @@
           "start_ticks": 16786359,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-drop-01/config",
+            "build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/normal-pants-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/articulated-clothing/normal-pants-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "c74e8201ee74780e1b93d6fd58098eafcdda1272523e5d7799d8014822049955"
         },
@@ -369,13 +369,13 @@
           "start_ticks": 16795036,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-world-01/config",
+            "build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "c74e8201ee74780e1b93d6fd58098eafcdda1272523e5d7799d8014822049955"
         },
@@ -406,13 +406,13 @@
           "start_ticks": 16848806,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-pickup-02/config",
+            "build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-pickup-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "c74e8201ee74780e1b93d6fd58098eafcdda1272523e5d7799d8014822049955"
         },
@@ -447,13 +447,13 @@
           "start_ticks": 16857237,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-inventory-01/config",
+            "build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-pickup-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-pickup-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "c74e8201ee74780e1b93d6fd58098eafcdda1272523e5d7799d8014822049955"
         },
@@ -484,13 +484,13 @@
           "start_ticks": 16884328,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-drop-01/config",
+            "build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/articulated-clothing/normal-pants-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/articulated-clothing/normal-pants-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d8308f680a90c7f5023e1a1c53c2629a9cac710a9becc9b2b563df8201c13cc8"
         },
@@ -533,13 +533,13 @@
           "start_ticks": 16919336,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-world-01/config",
+            "build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d8308f680a90c7f5023e1a1c53c2629a9cac710a9becc9b2b563df8201c13cc8"
         },
@@ -570,13 +570,13 @@
           "start_ticks": 16950425,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-pickup-01/config",
+            "build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d8308f680a90c7f5023e1a1c53c2629a9cac710a9becc9b2b563df8201c13cc8"
         },
@@ -611,13 +611,13 @@
           "start_ticks": 16983108,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-inventory-01/config",
+            "build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-arrow-drop/sanitized-iron-arrow-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d8308f680a90c7f5023e1a1c53c2629a9cac710a9becc9b2b563df8201c13cc8"
         },

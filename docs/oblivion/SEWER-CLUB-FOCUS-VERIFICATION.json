@@ -11,7 +11,7 @@
         "observed_utc": "2026-11-07T15:30:21.818959+00:00",
         "game_pid": 403866,
         "process_start_ticks": "180364876",
-        "exe": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/rat-descending-recovery-runtime-snapshot-01/openmw",
+        "exe": "build/oblivion-compat/sewer-escape/rat-descending-recovery-runtime-snapshot-01/openmw",
         "exe_sha256": "13f2f485e27a767cb5c11e07d025a7a414e206c6ee98a5cf5b40b464c14bd56f",
         "snapshot_manifest": {
           "elf_sha256": "13f2f485e27a767cb5c11e07d025a7a414e206c6ee98a5cf5b40b464c14bd56f",
@@ -24,23 +24,23 @@
         },
         "loaded_libraries": [
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/club-focus-course-01/sdl-input.so",
+            "path": "build/oblivion-compat/sewer-escape/club-focus-course-01/sdl-input.so",
             "sha256": "2c147dd01fb0ca14fc4bb8a5ac8e8d0721949546874a387628949a11c7d7a89d"
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletCollision.so.3.17",
+            "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletCollision.so.3.17",
             "sha256": "492e6641d1049800971122a26a16d772dd9cc7832728b1577d111c81ddcefae9"
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletDynamics.so.3.17",
+            "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletDynamics.so.3.17",
             "sha256": "f2067dc7f0fa02fcc306acebd08862bacb4f2c46c356735554b2ffd6e9fa7171"
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libLinearMath.so.3.17",
+            "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libLinearMath.so.3.17",
             "sha256": "9596a5c8e8320b6db5a28d859df60c012480a6136a4f948c7ea5d41b6a51ac7c"
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libMyGUIEngine.so.3.4.3",
+            "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libMyGUIEngine.so.3.4.3",
             "sha256": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
           }
         ],
@@ -48,7 +48,7 @@
       },
       "entry_restore": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-18/retained-saves/3-0025-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/full-escape-continuous-18/retained-saves/3-0025-Quicksave.omwsave",
         "source_save_sha256": "ce42c757edc0310ee92b7c4169961742e1a2d26355c98ca06ba6427c9951e432",
         "whole_state_restore": true,
         "schema_migration": null,
@@ -62,14 +62,14 @@
         "saves": [
           {
             "sequence": 3,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/club-focus-course-01/retained-saves/3-0003-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/club-focus-course-01/retained-saves/3-0003-Quicksave.omwsave",
             "save_sha256": "e2b1b89640446f7153ee773a610ed99235e248038ade62eca3fabbefd425d0fd",
             "live_sha256": "c3e863d5bdc5771a5d21c9e6f4e4a300c3b403b5a8b1b18892ff948e7386fbac",
             "parsed_native_exact": true
           },
           {
             "sequence": 4,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/club-focus-course-01/retained-saves/3-0004-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/club-focus-course-01/retained-saves/3-0004-Quicksave.omwsave",
             "save_sha256": "ee556eeab69d39eff2f31a312b1035234fc22c98c06622046fecb69c2d4eeacb",
             "live_sha256": "a677b16001579e59c440b4841a4cbc147e0ec2b2e155e205e42082289f94f7e4",
             "parsed_native_exact": true
@@ -114,7 +114,7 @@
         "observed_utc": "2026-11-07T15:43:30.632757+00:00",
         "game_pid": 404682,
         "process_start_ticks": "180445070",
-        "exe": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/rat-descending-recovery-runtime-snapshot-01/openmw",
+        "exe": "build/oblivion-compat/sewer-escape/rat-descending-recovery-runtime-snapshot-01/openmw",
         "exe_sha256": "13f2f485e27a767cb5c11e07d025a7a414e206c6ee98a5cf5b40b464c14bd56f",
         "snapshot_manifest": {
           "elf_sha256": "13f2f485e27a767cb5c11e07d025a7a414e206c6ee98a5cf5b40b464c14bd56f",
@@ -127,23 +127,23 @@
         },
         "loaded_libraries": [
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/club-focus-04/sdl-input.so",
+            "path": "build/oblivion-compat/sewer-escape/club-focus-04/sdl-input.so",
             "sha256": "2c147dd01fb0ca14fc4bb8a5ac8e8d0721949546874a387628949a11c7d7a89d"
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletCollision.so.3.17",
+            "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletCollision.so.3.17",
             "sha256": "492e6641d1049800971122a26a16d772dd9cc7832728b1577d111c81ddcefae9"
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletDynamics.so.3.17",
+            "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletDynamics.so.3.17",
             "sha256": "f2067dc7f0fa02fcc306acebd08862bacb4f2c46c356735554b2ffd6e9fa7171"
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libLinearMath.so.3.17",
+            "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libLinearMath.so.3.17",
             "sha256": "9596a5c8e8320b6db5a28d859df60c012480a6136a4f948c7ea5d41b6a51ac7c"
           },
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libMyGUIEngine.so.3.4.3",
+            "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libMyGUIEngine.so.3.4.3",
             "sha256": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
           }
         ],
@@ -151,7 +151,7 @@
       },
       "entry_restore": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/club-focus-course-01/retained-saves/3-0003-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/club-focus-course-01/retained-saves/3-0003-Quicksave.omwsave",
         "source_save_sha256": "e2b1b89640446f7153ee773a610ed99235e248038ade62eca3fabbefd425d0fd",
         "whole_state_restore": true,
         "schema_migration": null,
@@ -165,7 +165,7 @@
         "saves": [
           {
             "sequence": 3,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/club-focus-04/retained-saves/3-0003-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/club-focus-04/retained-saves/3-0003-Quicksave.omwsave",
             "save_sha256": "b0dd7167c87754cc73fa5aa26271f40b5f3ce0698f426872ae51b4941e9cfe9b",
             "live_sha256": "b9c2305ea75d26125b3f75c635ffc035a09e0f9c4e1211e6eb83630ad1e96356",
             "parsed_native_exact": true

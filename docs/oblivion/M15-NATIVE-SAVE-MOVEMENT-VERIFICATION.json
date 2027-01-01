@@ -214,7 +214,7 @@
       "summary": {
         "passed": true,
         "scope": "Full pre/middle/contact/sound and paired Player/NPC logical matched natural recovery after fresh-process load of actual consumed-contact active Recoil save; exact native caches/clocks/AV/life/body/packed velocities and full drop/reference load, no contact/RNG/drop replay",
-        "control": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-normal-02",
+        "control": "build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-normal-02",
         "control_pid": 1414184,
         "resume_pid": 1414472,
         "wire_pairs": 4,
@@ -329,7 +329,7 @@
       "summary": {
         "passed": true,
         "scope": "Full pre/middle/contact/sound and paired Player/NPC logical matched natural recovery after fresh-process load of actual consumed-contact active Recoil save; exact native caches/clocks/AV/life/body/packed velocities and full drop/reference load, no contact/RNG/drop replay",
-        "control": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-sanitized-01",
+        "control": "build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-sanitized-01",
         "control_pid": 1415290,
         "resume_pid": 1415624,
         "wire_pairs": 4,
@@ -367,42 +367,42 @@
   ],
   "retained_artifacts": [
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-save-movement-barrier-resume-normal-02/second/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-save-movement-barrier-resume-normal-02/second/snapshots/save-3.omwsave",
       "sha256": "94dad8d50f3244a793a472fea67cae64c22c2b455cc28972ff9a3fb30ed7484a",
       "bytes": 11036429
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-save-movement-barrier-resume-sanitized-01/second/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-save-movement-barrier-resume-sanitized-01/second/snapshots/save-3.omwsave",
       "sha256": "f8e6fb4b692e68c8bf1360230a27ee8bd16ca89425b5f0ecc32fd06daa5d8ea8",
       "bytes": 10675942
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-normal-02/first/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-normal-02/first/snapshots/save-3.omwsave",
       "sha256": "83f8f40fdb2a6b69e3a3abe720a97d65d2ef7b6f5e5efd72eeb9e328178791c7",
       "bytes": 10860534
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-normal-02/first/snapshots/save-4.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-normal-02/first/snapshots/save-4.omwsave",
       "sha256": "550de67353cca0e84d2803b0a7fd74d3d55f1df4f47543d5be5b8aedd710ff16",
       "bytes": 10863769
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-normal-02/first/snapshots/save-5.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-normal-02/first/snapshots/save-5.omwsave",
       "sha256": "3a66a714ad50c5df9a4cc27d7ff5d8fddc7d8ea81544eb20259928fa3edc51f8",
       "bytes": 11020814
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-sanitized-01/first/snapshots/save-3.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-sanitized-01/first/snapshots/save-3.omwsave",
       "sha256": "6e5b40648ea6ad42e33e6dbbb8dc35a26ddf3b9afaee264ad395cacef25d562c",
       "bytes": 10455670
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-sanitized-01/first/snapshots/save-4.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-sanitized-01/first/snapshots/save-4.omwsave",
       "sha256": "07e0a19d3b71c8c25d1c7aa735e252481cc5faa911b3b380aa19261da184ecd3",
       "bytes": 10601239
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-sanitized-01/first/snapshots/save-5.omwsave",
+      "path": "build/oblivion-compat/m15/S4/native-save-movement-barrier-runtime-sanitized-01/first/snapshots/save-5.omwsave",
       "sha256": "b4e374033a2c32e29af63651fdb35f269824936cb9b3f2e2bbe2e4f3514a0d10",
       "bytes": 10607019
     },

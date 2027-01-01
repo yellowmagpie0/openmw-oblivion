@@ -7,10 +7,10 @@
     "contexts": 16,
     "executable_sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6",
     "scope": "Selected existing full original NPC caller cases: active channel3 BlockHit/Recoil replaced by a distinct cached resource through native474530/6C9D30. Native resources are supplied; no real loader or private engine causal-ledger ownership claim.",
-    "source_corpus": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reaction-caller-review-01/actor-channel-corpus07.json",
+    "source_corpus": "build/oblivion-compat/m15/S4/native-reaction-caller-review-01/actor-channel-corpus07.json",
     "source_corpus_sha256": "6efb2a63cf550c8543a2c6ae75ad7f77beb363f24fdf0258a1582035c9c8c315",
     "source_probe_sha256": "be27ab816152a5a829a7ac94c58710598134e50fec1ba4e00633a70719f4a690",
-    "source_report": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reaction-caller-review-01/caller-verification.json",
+    "source_report": "build/oblivion-compat/m15/S4/native-reaction-caller-review-01/caller-verification.json",
     "source_report_sha256": "14ee67686154550fd1ec824481df34759fdec2e678aeb1b0f564952dba775ab4",
     "expected": [
       {
@@ -228,7 +228,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "openmw",
               "openmw-tests",
@@ -242,7 +242,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -251,11 +251,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-owned-reaction-crossfade-checks-03/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-owned-reaction-crossfade-checks-03/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -303,7 +303,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "openmw",
               "openmw-tests",
@@ -317,7 +317,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -326,11 +326,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-owned-reaction-crossfade-sanitized-checks-03/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-owned-reaction-crossfade-sanitized-checks-03/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,

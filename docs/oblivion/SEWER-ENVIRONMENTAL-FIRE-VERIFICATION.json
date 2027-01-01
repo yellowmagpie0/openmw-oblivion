@@ -114,7 +114,7 @@
       "game_pid": 274660,
       "libraries": [
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3",
+          "path": "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3",
           "sha256": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67"
         }
       ]
@@ -128,7 +128,7 @@
       "game_pid": 267555,
       "entry": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-continuity-04/retained-saves/3-0030-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/remaining-continuity-04/retained-saves/3-0030-Quicksave.omwsave",
         "source_save_sha256": "f83ae64e0bb299db2b9139616e289dd0204bc22c0c98af14ddf122df2beb623e",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -145,7 +145,7 @@
       "saves": [
         {
           "sequence": 3,
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/environmental-fire-contact-02/retained-saves/3-0003-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/environmental-fire-contact-02/retained-saves/3-0003-Quicksave.omwsave",
           "save_sha256": "fce42322d3d8e67ccea10db52883dff6254131bd9f880247c2efa414d4aac52c",
           "native_snapshot_sha256": "8ceef12d9e7e05603096e77009bc73986cb6626b12e72dac2602c382fe044486",
           "parsed_save_equals_native_snapshot": true,
@@ -166,7 +166,7 @@
         },
         {
           "sequence": 4,
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/environmental-fire-contact-02/retained-saves/3-0004-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/environmental-fire-contact-02/retained-saves/3-0004-Quicksave.omwsave",
           "save_sha256": "2fcdce6bd81e547cd760946d79e4ee1087de1e166831c21894354093c3577fbe",
           "native_snapshot_sha256": "5faa56aaf8ead79b207e69ed2e3f0ab45afec3d263ebad6f49a25f8d33cad546",
           "parsed_save_equals_native_snapshot": true,
@@ -200,7 +200,7 @@
       "game_pid": 267734,
       "entry": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/environmental-fire-contact-02/retained-saves/3-0003-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/environmental-fire-contact-02/retained-saves/3-0003-Quicksave.omwsave",
         "source_save_sha256": "fce42322d3d8e67ccea10db52883dff6254131bd9f880247c2efa414d4aac52c",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -217,7 +217,7 @@
       "saves": [
         {
           "sequence": 3,
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/environmental-fire-reload-01/retained-saves/3-0003-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/environmental-fire-reload-01/retained-saves/3-0003-Quicksave.omwsave",
           "save_sha256": "43771d26d3836aded34bae6d678611338cdc8349ea8e636b584e62b4eb849f12",
           "native_snapshot_sha256": "6305f728b09d4894e44b1d1b63bd4ff15565410146140adffe57553d4a0e2bb2",
           "parsed_save_equals_native_snapshot": true,
@@ -251,7 +251,7 @@
       "game_pid": 274660,
       "entry": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-continuity-04/retained-saves/3-0030-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/remaining-continuity-04/retained-saves/3-0030-Quicksave.omwsave",
         "source_save_sha256": "f83ae64e0bb299db2b9139616e289dd0204bc22c0c98af14ddf122df2beb623e",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -268,7 +268,7 @@
       "saves": [
         {
           "sequence": 3,
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/environmental-fire-contact-sanitize-01/retained-saves/3-0003-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/environmental-fire-contact-sanitize-01/retained-saves/3-0003-Quicksave.omwsave",
           "save_sha256": "635238a42bf1c65bd7865857d7cda27cefbb85895265157bbe88ea9e21d911ff",
           "native_snapshot_sha256": "73ad36dd9fba4569a4d2205dfd1822082862990e7afd169b0659dea3ee1cc44c",
           "parsed_save_equals_native_snapshot": true,
@@ -289,7 +289,7 @@
         },
         {
           "sequence": 4,
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/environmental-fire-contact-sanitize-01/retained-saves/3-0004-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/environmental-fire-contact-sanitize-01/retained-saves/3-0004-Quicksave.omwsave",
           "save_sha256": "1d8ffc5f2a52cab6e35563f531decb318e24d0071c47a908fb9cd352806bad08",
           "native_snapshot_sha256": "36e79cb462aeb91ff3df3790b529f6f430d9ca188f6e7e5f7ec62f26fdee5e95",
           "parsed_save_equals_native_snapshot": true,
@@ -323,7 +323,7 @@
       "game_pid": 279722,
       "entry": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/environmental-fire-contact-sanitize-01/retained-saves/3-0003-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/environmental-fire-contact-sanitize-01/retained-saves/3-0003-Quicksave.omwsave",
         "source_save_sha256": "635238a42bf1c65bd7865857d7cda27cefbb85895265157bbe88ea9e21d911ff",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -340,7 +340,7 @@
       "saves": [
         {
           "sequence": 3,
-          "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/environmental-fire-reload-sanitize-01/retained-saves/3-0003-Quicksave.omwsave",
+          "archive": "build/oblivion-compat/sewer-escape/environmental-fire-reload-sanitize-01/retained-saves/3-0003-Quicksave.omwsave",
           "save_sha256": "e7e484d8755be5adf527745f43c72da68daeeef48408412838533d78d49afaab",
           "native_snapshot_sha256": "52ab58de501dc33bd61da39cd54d57390ca011531fbf95f116c93fa04b6b2f67",
           "parsed_save_equals_native_snapshot": true,

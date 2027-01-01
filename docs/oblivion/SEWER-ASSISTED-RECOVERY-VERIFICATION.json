@@ -465,7 +465,7 @@
         "live": "live-3-21.json",
         "live_sha256": "8dcfe6bbbd27ac702c67bf9f843067b30ad00a5a973c4fcfd26be086643ebc09",
         "result": "committed",
-        "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-18/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "save": "build/oblivion-compat/sewer-escape/full-escape-continuous-18/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "save_sha256": "255539c20b15f82d9ba123c4877b15e0fd9513267f6d9f056ef648923c8ad755",
         "target": "dynamic:player:0000000000000001"
       },

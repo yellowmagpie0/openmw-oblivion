@@ -179,35 +179,35 @@
       ],
       "evidence": [
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/original-exe.json",
+          "path": "build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/original-exe.json",
           "sha256": "996d3655be0d155d2e84fddb8cd9a9770f0adfc90bc4cad1ede4b1416d33285c"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/probe-01.py",
+          "path": "build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/probe-01.py",
           "sha256": "0dac8bb1769b29bc41da5e1fc0692cea5e0bd4fe22a6101cf3fe18c1b5bded76"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/probe-02.py",
+          "path": "build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/probe-02.py",
           "sha256": "1409ea3700f22d636ac4690f08d95733dd57fb8b7592c8e0fa0d2433b634ae41"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/run-matrix.py",
+          "path": "build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/run-matrix.py",
           "sha256": "0bb712e944b36e445b1e36e6c6bb7806386e3a2f835abb1b68d657227ea492f6"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/run-inactive03.py",
+          "path": "build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/run-inactive03.py",
           "sha256": "48bca6a7529629dd719fe7ca97816e725adb40dd6dc0a588da2ee416a78b9b6c"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/probe-03.py",
+          "path": "build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/probe-03.py",
           "sha256": "e950072e293ecc068408f48a5eb58da9dadf1e25204bb2a4b231053651e733c1"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/matrix-index03.json",
+          "path": "build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/matrix-index03.json",
           "sha256": "e34569e10cd13b746d86af125ceb37da9986c5db1043d4c39495a9317dc1baa1"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/verify-native03.py",
+          "path": "build/oblivion-compat/m15/S4/native-player-owned-pose-cached-review-01/verify-native03.py",
           "sha256": "ebe4d39a2ed25e418cd4bf366595065d209d9c1f32c2c1b55e7d64d4fdcef074"
         }
       ]

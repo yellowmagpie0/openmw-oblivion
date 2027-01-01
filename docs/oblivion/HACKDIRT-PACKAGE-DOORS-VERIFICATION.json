@@ -3,11 +3,11 @@
   "date": "2026-11-08",
   "scope": "Package-controlled owned-interior teleport locks, resident AI promotion and interruptible Ambush reevaluation; original Jiv investigation reaches55/key and survives fresh process. Full Hackdirt course remains open.",
   "original_executable": {
-    "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Oblivion.exe",
+    "path": "build/local/steam/steamapps/common/Oblivion/Oblivion.exe",
     "sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6"
   },
   "master": {
-    "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+    "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
     "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
   },
   "original_evidence": {
@@ -221,13 +221,13 @@
           "start_ticks": 187641910,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/jiv-meeting-course-01/config",
+            "build/oblivion-compat/hackdirt/jiv-meeting-course-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/jiv-house-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/hackdirt/jiv-house-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ]
         },
         "player_cell": "content:oblivion.esm:0280ae",
@@ -268,13 +268,13 @@
           "start_ticks": 187673448,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/jiv-meeting-reload-01/config",
+            "build/oblivion-compat/hackdirt/jiv-meeting-reload-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/jiv-meeting-course-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/hackdirt/jiv-meeting-course-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ]
         },
         "player_cell": "content:oblivion.esm:0280ae",

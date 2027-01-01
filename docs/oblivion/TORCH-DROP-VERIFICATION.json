@@ -310,13 +310,13 @@
           "start_ticks": 18254028,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/normal-torch-native-drop-02/config",
+            "build/oblivion-compat/torch-drop/normal-torch-native-drop-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-key-drop/normal-iron-key-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-key-drop/normal-iron-key-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "cd8a507d697cdec8b9952add8c61574b2897e29ab8dbc7b2599bea40b1e511d1"
         }
@@ -335,13 +335,13 @@
           "start_ticks": 18266851,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/normal-torch-native-world-01/config",
+            "build/oblivion-compat/torch-drop/normal-torch-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/normal-torch-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/torch-drop/normal-torch-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "cd8a507d697cdec8b9952add8c61574b2897e29ab8dbc7b2599bea40b1e511d1"
         }
@@ -360,13 +360,13 @@
           "start_ticks": 18275845,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/normal-torch-native-pickup-01/config",
+            "build/oblivion-compat/torch-drop/normal-torch-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/normal-torch-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/torch-drop/normal-torch-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "cd8a507d697cdec8b9952add8c61574b2897e29ab8dbc7b2599bea40b1e511d1"
         }
@@ -385,13 +385,13 @@
           "start_ticks": 18284367,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/normal-torch-native-inventory-01/config",
+            "build/oblivion-compat/torch-drop/normal-torch-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/normal-torch-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/torch-drop/normal-torch-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "cd8a507d697cdec8b9952add8c61574b2897e29ab8dbc7b2599bea40b1e511d1"
         }
@@ -410,13 +410,13 @@
           "start_ticks": 18329246,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/sanitized-torch-native-drop-02/config",
+            "build/oblivion-compat/torch-drop/sanitized-torch-native-drop-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-key-drop/normal-iron-key-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-key-drop/normal-iron-key-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "656ab00a5becd99c2f898bf44fb170d3b6a6613df633a12fd895cd89779e7732"
         }
@@ -435,13 +435,13 @@
           "start_ticks": 18362094,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/sanitized-torch-native-world-01/config",
+            "build/oblivion-compat/torch-drop/sanitized-torch-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/sanitized-torch-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/torch-drop/sanitized-torch-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "656ab00a5becd99c2f898bf44fb170d3b6a6613df633a12fd895cd89779e7732"
         }
@@ -460,13 +460,13 @@
           "start_ticks": 18394188,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/sanitized-torch-native-pickup-01/config",
+            "build/oblivion-compat/torch-drop/sanitized-torch-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/sanitized-torch-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/torch-drop/sanitized-torch-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "656ab00a5becd99c2f898bf44fb170d3b6a6613df633a12fd895cd89779e7732"
         }
@@ -485,13 +485,13 @@
           "start_ticks": 18428345,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/sanitized-torch-native-inventory-01/config",
+            "build/oblivion-compat/torch-drop/sanitized-torch-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/sanitized-torch-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/torch-drop/sanitized-torch-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "656ab00a5becd99c2f898bf44fb170d3b6a6613df633a12fd895cd89779e7732"
         }

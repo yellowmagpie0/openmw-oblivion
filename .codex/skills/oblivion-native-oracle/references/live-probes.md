@@ -22,9 +22,9 @@ Proven launch shape, from the original game directory:
 ```bash
 xvfb-run -a -s '-screen 0 1280x768x24' env \
   STEAM_COMPAT_DATA_PATH='ABSOLUTE_ISOLATED_COMPAT_PATH' \
-  STEAM_COMPAT_CLIENT_INSTALL_PATH='/home/maciek/.local/share/Steam' \
+  STEAM_COMPAT_CLIENT_INSTALL_PATH="$HOME/.local/share/Steam" \
   SteamAppId=22330 SteamGameId=22330 \
-  '/home/maciek/.local/share/Steam/steamapps/common/Proton - Experimental/proton' \
+  "$HOME/.local/share/Steam/steamapps/common/Proton - Experimental/proton" \
   run ./Oblivion.exe
 ```
 

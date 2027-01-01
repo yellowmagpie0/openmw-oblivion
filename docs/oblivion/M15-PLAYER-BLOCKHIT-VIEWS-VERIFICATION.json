@@ -181,18 +181,18 @@
         "-O2",
         "-I.",
         "components/esm4/physicalcombat.cpp",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-block-selector-review-01/compare.cpp",
+        "build/oblivion-compat/m15/S4/native-player-block-selector-review-01/compare.cpp",
         "-o",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-block-selector-review-01/compare"
+        "build/oblivion-compat/m15/S4/native-player-block-selector-review-01/compare"
       ],
       "output": "PASS drawn_player=1792 fallback=7168",
       "artifacts": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-block-selector-review-01/original-exe.json": "996d3655be0d155d2e84fddb8cd9a9770f0adfc90bc4cad1ede4b1416d33285c",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-block-selector-review-01/probe-01.py": "c26850d6d5991ef4c7a159c042f8e3174860b589b4c9f92218bd10fee57eea82",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-block-selector-review-01/corpus01.json": "fe432c332da986f82ff6f7dda42a0bc8efb703afcd388b9571fda10a862d0d0f",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-block-selector-review-01/compare.cpp": "3cd1c4e1836535d353b116d215225cb978add26933a94a2f03f9e980ba34947a",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-block-selector-review-01/compare": "dfbafd5928d6087d91de83fff51d726c198c82ab6d3247996f488d681f5f3869",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reaction-cache-original-live-01/firstperson-idle-01-sample.json": "674d4c4f78b970a7f186ad0ddc2697d8e11119d1abb4f7ffe7a9d08ab39c5199",
+        "build/oblivion-compat/m15/S4/native-player-block-selector-review-01/original-exe.json": "996d3655be0d155d2e84fddb8cd9a9770f0adfc90bc4cad1ede4b1416d33285c",
+        "build/oblivion-compat/m15/S4/native-player-block-selector-review-01/probe-01.py": "c26850d6d5991ef4c7a159c042f8e3174860b589b4c9f92218bd10fee57eea82",
+        "build/oblivion-compat/m15/S4/native-player-block-selector-review-01/corpus01.json": "fe432c332da986f82ff6f7dda42a0bc8efb703afcd388b9571fda10a862d0d0f",
+        "build/oblivion-compat/m15/S4/native-player-block-selector-review-01/compare.cpp": "3cd1c4e1836535d353b116d215225cb978add26933a94a2f03f9e980ba34947a",
+        "build/oblivion-compat/m15/S4/native-player-block-selector-review-01/compare": "dfbafd5928d6087d91de83fff51d726c198c82ab6d3247996f488d681f5f3869",
+        "build/oblivion-compat/m15/S4/native-reaction-cache-original-live-01/firstperson-idle-01-sample.json": "674d4c4f78b970a7f186ad0ddc2697d8e11119d1abb4f7ffe7a9d08ab39c5199",
         "components/esm4/physicalcombat.cpp": "c5ea43cd35a03cbefbd9d6857688442c23d2233efa60e8dfafb084d0839a111b",
         "components/esm4/physicalcombat.hpp": "629b824cf48d427c626828f72f3d09aab7fc5034dae7c1c3f47602fca1148a0c"
       }

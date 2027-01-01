@@ -207,13 +207,13 @@
         "start_ticks": 195050321,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/entry-approach-01/config",
+          "build/oblivion-compat/vilverin-containers/entry-approach-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-looted-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/creature-loot/mudcrab-looted-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "ea01c181a0a3d0c9237fd62ddbc93e607cac7e6d6d9c104e6cfd6d7becf243bf"
       },
@@ -221,23 +221,23 @@
         "driver_pid": 799000,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_entry_approach.json",
+          "scripts/data/oblivion_compat/oblivion_vilverin_entry_approach.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/entry-approach-01",
+          "build/oblivion-compat/vilverin-containers/entry-approach-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-normal-resources-01",
+          "resources=build/oblivion-compat/creature-loot/mudcrab-normal-resources-01",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-looted-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/creature-loot/mudcrab-looted-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-looted-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/creature-loot/mudcrab-looted-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "17efc41e67dc732ea4e3006a9b928d097bdbc9e19e53e6debf569bc2a8cee8c2",
         "input_unchanged": true,
         "captured": true
@@ -270,13 +270,13 @@
         "start_ticks": 195183194,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-combat-approach-02/config",
+          "build/oblivion-compat/vilverin-containers/food-sack-combat-approach-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/entry-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin-containers/entry-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "ea01c181a0a3d0c9237fd62ddbc93e607cac7e6d6d9c104e6cfd6d7becf243bf"
       },
@@ -284,23 +284,23 @@
         "driver_pid": 800637,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_food_sack_combat_approach.json",
+          "scripts/data/oblivion_compat/oblivion_vilverin_food_sack_combat_approach.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-combat-approach-02",
+          "build/oblivion-compat/vilverin-containers/food-sack-combat-approach-02",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-normal-resources-01",
+          "resources=build/oblivion-compat/creature-loot/mudcrab-normal-resources-01",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/entry-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/vilverin-containers/entry-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/entry-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/vilverin-containers/entry-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "b94352a1a3af18c7693205a34a6353a5e80e2b776aa5e6e4e5c97df6cb7e6195",
         "input_unchanged": true,
         "captured": true
@@ -333,13 +333,13 @@
         "start_ticks": 195225453,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/config",
+          "build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-combat-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin-containers/food-sack-combat-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "ea01c181a0a3d0c9237fd62ddbc93e607cac7e6d6d9c104e6cfd6d7becf243bf"
       },
@@ -347,23 +347,23 @@
         "driver_pid": 801131,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_food_sack_clear_approach.json",
+          "scripts/data/oblivion_compat/oblivion_vilverin_food_sack_clear_approach.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01",
+          "build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-normal-resources-01",
+          "resources=build/oblivion-compat/creature-loot/mudcrab-normal-resources-01",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-combat-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/vilverin-containers/food-sack-combat-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-combat-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/vilverin-containers/food-sack-combat-approach-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "141f2b46384a47d3a51aabc1ce5dc7b5089c10912b0d7fe2d7fa33d01a577939",
         "input_unchanged": true,
         "captured": true
@@ -396,13 +396,13 @@
         "start_ticks": 195260094,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-baseline-03/config",
+          "build/oblivion-compat/vilverin-containers/food-sack-baseline-03/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "ea01c181a0a3d0c9237fd62ddbc93e607cac7e6d6d9c104e6cfd6d7becf243bf"
       },
@@ -410,23 +410,23 @@
         "driver_pid": 801538,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_food_sack_baseline.json",
+          "scripts/data/oblivion_compat/oblivion_vilverin_food_sack_baseline.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-baseline-03",
+          "build/oblivion-compat/vilverin-containers/food-sack-baseline-03",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/creature-loot/mudcrab-normal-resources-01",
+          "resources=build/oblivion-compat/creature-loot/mudcrab-normal-resources-01",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "eab6a2452e4a707d2b5284e1552bbac6996bf80ea92e2f532a9460f60cc7a107",
         "input_unchanged": true,
         "captured": true
@@ -459,13 +459,13 @@
         "start_ticks": 195287726,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-loot-01/config",
+          "build/oblivion-compat/vilverin-containers/food-sack-loot-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "91baef5f9aad6be9523604b2891a74422267f5ae4d601b95b0682d2425c4c116"
       },
@@ -473,23 +473,23 @@
         "driver_pid": 801970,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_food_sack_loot.json",
+          "scripts/data/oblivion_compat/oblivion_vilverin_food_sack_loot.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-loot-01",
+          "build/oblivion-compat/vilverin-containers/food-sack-loot-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+          "resources=build/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "eab6a2452e4a707d2b5284e1552bbac6996bf80ea92e2f532a9460f60cc7a107",
         "input_unchanged": true,
         "captured": true
@@ -522,13 +522,13 @@
         "start_ticks": 195303106,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-restart-01/config",
+          "build/oblivion-compat/vilverin-containers/food-sack-restart-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "91baef5f9aad6be9523604b2891a74422267f5ae4d601b95b0682d2425c4c116"
       },
@@ -536,23 +536,23 @@
         "driver_pid": 802257,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_food_sack_restart.json",
+          "scripts/data/oblivion_compat/oblivion_vilverin_food_sack_restart.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-restart-01",
+          "build/oblivion-compat/vilverin-containers/food-sack-restart-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+          "resources=build/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "090c6a6f914eb9a4536dce231abd38dbbd94d3ed70017806344a5780747f50d5",
         "input_unchanged": true,
         "captured": true
@@ -585,13 +585,13 @@
         "start_ticks": 195319682,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-baseline-compatibility-01/config",
+          "build/oblivion-compat/vilverin-containers/food-sack-baseline-compatibility-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-baseline-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin-containers/food-sack-baseline-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "91baef5f9aad6be9523604b2891a74422267f5ae4d601b95b0682d2425c4c116"
       },
@@ -599,23 +599,23 @@
         "driver_pid": 807779,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_food_sack_restart.json",
+          "scripts/data/oblivion_compat/oblivion_vilverin_food_sack_restart.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-baseline-compatibility-01",
+          "build/oblivion-compat/vilverin-containers/food-sack-baseline-compatibility-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "openmw=build/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+          "resources=build/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-baseline-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/vilverin-containers/food-sack-baseline-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-baseline-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/vilverin-containers/food-sack-baseline-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "218395f5a6c90ffb8f0bbb30398aff35c229bb230687c4eeebcfa2460128a7b8",
         "input_unchanged": true,
         "captured": true
@@ -648,13 +648,13 @@
         "start_ticks": 195340067,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-sanitized-loot-01/config",
+          "build/oblivion-compat/vilverin-containers/food-sack-sanitized-loot-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "faf4f91e9974b2ebcd2226fbe2f995d724dc49927c836b59a09968fc1f96b475"
       },
@@ -662,23 +662,23 @@
         "driver_pid": 808685,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_food_sack_loot_sanitized.json",
+          "scripts/data/oblivion_compat/oblivion_vilverin_food_sack_loot_sanitized.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-sanitized-loot-01",
+          "build/oblivion-compat/vilverin-containers/food-sack-sanitized-loot-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "openmw=build/m15-sanitize/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/resources",
+          "resources=build/m15-sanitize/resources",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/vilverin-containers/food-sack-clear-approach-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "eab6a2452e4a707d2b5284e1552bbac6996bf80ea92e2f532a9460f60cc7a107",
         "input_unchanged": true,
         "captured": true
@@ -714,13 +714,13 @@
         "start_ticks": 195364387,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-sanitized-restart-01/config",
+          "build/oblivion-compat/vilverin-containers/food-sack-sanitized-restart-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "faf4f91e9974b2ebcd2226fbe2f995d724dc49927c836b59a09968fc1f96b475"
       },
@@ -728,23 +728,23 @@
         "driver_pid": 813647,
         "command": [
           "/usr/bin/python3",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+          "scripts/oblivion_compat.py",
           "scenario",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_food_sack_restart_sanitized.json",
+          "scripts/data/oblivion_compat/oblivion_vilverin_food_sack_restart_sanitized.json",
           "--output",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-sanitized-restart-01",
+          "build/oblivion-compat/vilverin-containers/food-sack-sanitized-restart-01",
           "--variable",
-          "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+          "source=.",
           "--variable",
-          "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "openmw=build/m15-sanitize/openmw",
           "--variable",
-          "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/container-sanitized-resources-01",
+          "resources=build/oblivion-compat/vilverin-containers/container-sanitized-resources-01",
           "--variable",
-          "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+          "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
           "--variable",
-          "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "input_save=build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
-        "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "input_save": "build/oblivion-compat/vilverin-containers/food-sack-loot-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "input_sha256": "090c6a6f914eb9a4536dce231abd38dbbd94d3ed70017806344a5780747f50d5",
         "input_unchanged": true,
         "captured": true

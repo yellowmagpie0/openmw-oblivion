@@ -108,18 +108,18 @@
   "artifacts": [
     {
       "mode": "normal",
-      "producer": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-faction-reaction/normal-producer-02.json",
+      "producer": "build/oblivion-compat/kvatch-faction-reaction/normal-producer-02.json",
       "sha256": "5c38414fb69d6aff95f50385f57b7a63a62a07681646665cbdcddc7d2141bcd8",
-      "proof": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-faction-reaction/normal-allocated-section-proof.json",
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-faction-reaction/normal-complete-producer-archive.json",
+      "proof": "build/oblivion-compat/kvatch-faction-reaction/normal-allocated-section-proof.json",
+      "archive": "build/oblivion-compat/kvatch-faction-reaction/normal-complete-producer-archive.json",
       "standalone_archive_verified": true
     },
     {
       "mode": "sanitized",
-      "producer": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-faction-reaction/sanitized-producer-02.json",
+      "producer": "build/oblivion-compat/kvatch-faction-reaction/sanitized-producer-02.json",
       "sha256": "d2e4a8743a3852d836f01a2580d4ed1b74c790a4631fc1e29803929900c37073",
-      "proof": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-faction-reaction/sanitized-allocated-section-proof.json",
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-faction-reaction/sanitized-complete-producer-archive.json",
+      "proof": "build/oblivion-compat/kvatch-faction-reaction/sanitized-allocated-section-proof.json",
+      "archive": "build/oblivion-compat/kvatch-faction-reaction/sanitized-complete-producer-archive.json",
       "standalone_archive_verified": true
     }
   ],

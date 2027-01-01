@@ -143,7 +143,7 @@
     "bytes": 36450
   },
   "runtime_binary": {
-    "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-disposition-runtime-binaries-02/openmw-normal",
+    "path": "build/oblivion-compat/m15/S4/native-disposition-runtime-binaries-02/openmw-normal",
     "sha256": "f1d14ab6cc34b3b0f16bd84e9c0c7e7a607075185e86c88073045355ee108db3",
     "negative_binary_sha256": "710a40993ee8928b93c11dfe90199f0c7fa0af1cec42c7d2b63dd1f67029ada1"
   },
@@ -905,7 +905,7 @@
       }
     ],
     "pristine": {
-      "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-disposition-first-normal-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "source": "build/oblivion-compat/m15/S4/native-disposition-first-normal-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "sha256": "c5b1de6995b5dbc103d03f6f5e3b012d79e768fe0b8f0b14cc60a33102aa0215"
     },
     "original_expected": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6",
@@ -939,11 +939,11 @@
       "original_executable_sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6",
       "sources": [
         {
-          "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+          "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
           "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
         },
         {
-          "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Knights.esp",
+          "path": "build/local/steam/steamapps/common/Oblivion/Data/Knights.esp",
           "sha256": "a0b48c54ef788fd17a3c042c24795e52aefa76050d226448b91005b36f5d681b"
         }
       ],

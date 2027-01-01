@@ -53,7 +53,7 @@
       },
       "entry_restore": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-13/retained-saves/3-0029-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/full-escape-continuous-13/retained-saves/3-0029-Quicksave.omwsave",
         "source_save_sha256": "422ff54a9332e3fef9b1d6e39cba15b2412f47b26fd5216e6cd073cc72466606",
         "whole_state_restore": true,
         "schema_migration": null,
@@ -67,7 +67,7 @@
         "saves": [
           {
             "sequence": 3,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/adaptive-healing-01/retained-saves/3-0003-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/adaptive-healing-01/retained-saves/3-0003-Quicksave.omwsave",
             "save_sha256": "75c73e3194a163d065b6b5900177423f013186c118161a7fa17c53fd7414933b",
             "live_sha256": "c2f9f12f11915c3a921f5c2ba669daeb37edf9d72ea70ee9b0659e404a9154c1",
             "parsed_native_exact": true
@@ -98,7 +98,7 @@
       },
       "entry_restore": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-13/retained-saves/3-0029-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/full-escape-continuous-13/retained-saves/3-0029-Quicksave.omwsave",
         "source_save_sha256": "422ff54a9332e3fef9b1d6e39cba15b2412f47b26fd5216e6cd073cc72466606",
         "whole_state_restore": true,
         "schema_migration": null,
@@ -112,7 +112,7 @@
         "saves": [
           {
             "sequence": 3,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/adaptive-healing-partial-01/retained-saves/3-0003-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/adaptive-healing-partial-01/retained-saves/3-0003-Quicksave.omwsave",
             "save_sha256": "8ee9e1041b88cf6756820cbbdf137b3caeb264ec64e8b7976779d2188e4b7acc",
             "live_sha256": "d9aaea503eae7ca9bcf5264cf37be1341ef4ed5617581b9d49c5b73f6bef9fdc",
             "parsed_native_exact": true
@@ -143,7 +143,7 @@
       },
       "entry_restore": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/adaptive-healing-01/retained-saves/3-0003-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/adaptive-healing-01/retained-saves/3-0003-Quicksave.omwsave",
         "source_save_sha256": "75c73e3194a163d065b6b5900177423f013186c118161a7fa17c53fd7414933b",
         "whole_state_restore": true,
         "schema_migration": null,
@@ -157,7 +157,7 @@
         "saves": [
           {
             "sequence": 3,
-            "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/adaptive-healing-full-cap-01/retained-saves/3-0003-Quicksave.omwsave",
+            "archive": "build/oblivion-compat/sewer-escape/adaptive-healing-full-cap-01/retained-saves/3-0003-Quicksave.omwsave",
             "save_sha256": "ee639138ef0691932603b038247df2e71b04d51b746918a54a038d0e42a66914",
             "live_sha256": "bd8638cc0f81c37b9a7866869d6f6b53d1011888eeb5996074f2b53377023171",
             "parsed_native_exact": true

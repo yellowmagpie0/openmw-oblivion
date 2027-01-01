@@ -64,7 +64,7 @@
   "loader_dependency": "cache-probe.py executes only the loader/setup prefix before actor,vt,process in wear-probe.py, published in M15-SHIELD-SELECTED-WEAR-PROBE.json editable_original_probes. break-anchor-probe.py contains its own identical section loader. Supply hash-verified original-exe.json section metadata using scripts/inspect_pe.py.",
   "original_metadata": {
     "sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6",
-    "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Oblivion.exe",
+    "path": "build/local/steam/steamapps/common/Oblivion/Oblivion.exe",
     "image_base": 4194304,
     "sections": [
       [

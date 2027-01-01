@@ -5,7 +5,7 @@
   "native_save_exact": true,
   "whole_entry": {
     "passed": true,
-    "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-after-marker-g-01/retained-saves/3-0018-Quicksave.omwsave",
+    "source_save": "build/oblivion-compat/sewer-escape/remaining-after-marker-g-01/retained-saves/3-0018-Quicksave.omwsave",
     "source_save_sha256": "fb1df0809ce951fe3f0de1ab457758dd72346e2c05d7194cc4e9b976e2c4b9ea",
     "whole_state_restore": true,
     "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -29,7 +29,7 @@
   "no_observer_findings": true,
   "resources_version": "0.52.0\nd59607ee6858db52fc0daa8072724c2a82d73ea9\n\n",
   "source": "scripts/data/oblivion_compat/oblivion_sewer_joined_final_sewers_entry.json",
-  "focused_recipe": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/manhole-visible-target-assembly-01/course.json",
+  "focused_recipe": "build/oblivion-compat/sewer-escape/manhole-visible-target-assembly-01/course.json",
   "retained_failed_attempts": [
     "remaining-after-marker-g-01",
     "manhole-approach-diagnostic-01",

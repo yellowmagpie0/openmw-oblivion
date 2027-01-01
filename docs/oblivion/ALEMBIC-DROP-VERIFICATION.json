@@ -299,13 +299,13 @@
           "start_ticks": 20247715,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/normal-alembic-native-drop-01/config",
+            "build/oblivion-compat/alembic-drop/normal-alembic-native-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/normal-alembic-inventory-survey-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/alembic-drop/normal-alembic-inventory-survey-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d876a567d7285692b7e5acc28207b41d8999542368f1c15c4ab6baa64fa00079"
         },
@@ -322,13 +322,13 @@
           "start_ticks": 20260781,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/normal-alembic-native-world-01/config",
+            "build/oblivion-compat/alembic-drop/normal-alembic-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/normal-alembic-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/alembic-drop/normal-alembic-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d876a567d7285692b7e5acc28207b41d8999542368f1c15c4ab6baa64fa00079"
         },
@@ -345,13 +345,13 @@
           "start_ticks": 20269331,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/normal-alembic-native-pickup-01/config",
+            "build/oblivion-compat/alembic-drop/normal-alembic-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/normal-alembic-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/alembic-drop/normal-alembic-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d876a567d7285692b7e5acc28207b41d8999542368f1c15c4ab6baa64fa00079"
         },
@@ -368,13 +368,13 @@
           "start_ticks": 20278069,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/normal-alembic-native-inventory-01/config",
+            "build/oblivion-compat/alembic-drop/normal-alembic-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/normal-alembic-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/alembic-drop/normal-alembic-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d876a567d7285692b7e5acc28207b41d8999542368f1c15c4ab6baa64fa00079"
         },
@@ -391,13 +391,13 @@
           "start_ticks": 20247718,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/sanitized-alembic-native-drop-01/config",
+            "build/oblivion-compat/alembic-drop/sanitized-alembic-native-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/normal-alembic-inventory-survey-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/alembic-drop/normal-alembic-inventory-survey-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "a810f2371e2cc5bf2c4e61b4d3891a8fd770f41c1e4334f9d2e450d57e7da03b"
         },
@@ -414,13 +414,13 @@
           "start_ticks": 20286680,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/sanitized-alembic-native-world-01/config",
+            "build/oblivion-compat/alembic-drop/sanitized-alembic-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/sanitized-alembic-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/alembic-drop/sanitized-alembic-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "a810f2371e2cc5bf2c4e61b4d3891a8fd770f41c1e4334f9d2e450d57e7da03b"
         },
@@ -437,13 +437,13 @@
           "start_ticks": 20318455,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/sanitized-alembic-native-pickup-01/config",
+            "build/oblivion-compat/alembic-drop/sanitized-alembic-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/sanitized-alembic-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/alembic-drop/sanitized-alembic-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "a810f2371e2cc5bf2c4e61b4d3891a8fd770f41c1e4334f9d2e450d57e7da03b"
         },
@@ -460,13 +460,13 @@
           "start_ticks": 20350524,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/sanitized-alembic-native-inventory-01/config",
+            "build/oblivion-compat/alembic-drop/sanitized-alembic-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/alembic-drop/sanitized-alembic-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/alembic-drop/sanitized-alembic-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "a810f2371e2cc5bf2c4e61b4d3891a8fd770f41c1e4334f9d2e450d57e7da03b"
         },

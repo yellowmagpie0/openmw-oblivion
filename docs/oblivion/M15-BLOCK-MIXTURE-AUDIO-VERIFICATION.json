@@ -652,7 +652,7 @@
     "passed": true,
     "scope": "Fresh local extraction reinspection; original model assets untouched. All three source-archive members reproduce pinned bytes.",
     "archive": {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa",
       "sha256": "f11e92315666b7e6ee5f6936fa68300fb5234215c59d5e3836375f262fba05ec"
     },
     "extractor": {
@@ -662,33 +662,33 @@
     "rows": [
       {
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/bsatool",
+          "build/bsatool",
           "extract",
-          "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa",
+          "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa",
           "sound\\fx\\wpn\\weaponblock\\blade\\wpn_block_blade_01.wav",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-review-01/extraction-reinspection"
+          "build/oblivion-compat/m15/S4/block-mixture-assay-review-01/extraction-reinspection"
         ],
         "sha256": "83dcc5a411c163a62bd21f8d9641ac877785b1af5541a58f8e97335863d44642",
         "output": "build/oblivion-compat/m15/S4/block-mixture-assay-review-01/extraction-reinspection/wpn_block_blade_01.wav"
       },
       {
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/bsatool",
+          "build/bsatool",
           "extract",
-          "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa",
+          "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa",
           "sound\\fx\\wpn\\weaponblock\\blade\\wpn_block_blade_02.wav",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-review-01/extraction-reinspection"
+          "build/oblivion-compat/m15/S4/block-mixture-assay-review-01/extraction-reinspection"
         ],
         "sha256": "e17d88b57f6a2a8e453582028cd1cfd66cde9f174b5dd9ed5407d70f3fd0b269",
         "output": "build/oblivion-compat/m15/S4/block-mixture-assay-review-01/extraction-reinspection/wpn_block_blade_02.wav"
       },
       {
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/bsatool",
+          "build/bsatool",
           "extract",
-          "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa",
+          "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Sounds.bsa",
           "sound\\fx\\wpn\\weaponblock\\blade\\wpn_block_blade_03.wav",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-review-01/extraction-reinspection"
+          "build/oblivion-compat/m15/S4/block-mixture-assay-review-01/extraction-reinspection"
         ],
         "sha256": "11d67d495c654ac0dadd771e0dc86632b0c6f7ef181e71489bbda3d33c21806d",
         "output": "build/oblivion-compat/m15/S4/block-mixture-assay-review-01/extraction-reinspection/wpn_block_blade_03.wav"
@@ -797,12 +797,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           },
@@ -812,12 +812,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           }
@@ -1154,15 +1154,15 @@
             "pid": 908639,
             "start_ticks": 27430755,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/config/alsoft.conf",
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/sdl-input.so"
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/config/alsoft.conf",
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/sdl-input.so"
             },
             "leak_coverage": false
           },
           "actual_audio_configuration": {
             "pid": 908639,
             "start_ticks": 27430755,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/config/alsoft.conf",
             "config_sha256": "5e66b01caf08fa9807a6bcbb12465e043cb20e03f562af068aa1a75134a071b9",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -1180,12 +1180,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           },
@@ -1480,15 +1480,15 @@
             "pid": 908781,
             "start_ticks": 27438789,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/config/alsoft.conf",
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/sdl-input.so"
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/config/alsoft.conf",
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/sdl-input.so"
             },
             "leak_coverage": false
           },
           "actual_audio_configuration": {
             "pid": 908781,
             "start_ticks": 27438789,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/config/alsoft.conf",
             "config_sha256": "5b935e6176167589491b16d97914d36ad13bb4dab52b2f9e5cb0327a97eda1ee",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -1506,12 +1506,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           },
@@ -1623,12 +1623,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           },
@@ -1638,12 +1638,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           }
@@ -1980,15 +1980,15 @@
             "pid": 908638,
             "start_ticks": 27430752,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/config/alsoft.conf",
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/sdl-input.so"
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/config/alsoft.conf",
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/sdl-input.so"
             },
             "leak_coverage": false
           },
           "actual_audio_configuration": {
             "pid": 908638,
             "start_ticks": 27430752,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/config/alsoft.conf",
             "config_sha256": "1e74fdd38381cb62271e8a381ff2bea37c263e989b8bc3c1e081266f2e640386",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -2006,12 +2006,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           },
@@ -2306,15 +2306,15 @@
             "pid": 908796,
             "start_ticks": 27438853,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/config/alsoft.conf",
-              "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/sdl-input.so"
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/config/alsoft.conf",
+              "LD_PRELOAD": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/sdl-input.so"
             },
             "leak_coverage": false
           },
           "actual_audio_configuration": {
             "pid": 908796,
             "start_ticks": 27438853,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/config/alsoft.conf",
             "config_sha256": "2bf1dfc26efe9bfc67cfe939d014af39f804979de941d0f52b5f2020a315dbbd",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -2332,12 +2332,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fcf5f25cc68cafe434b8f8e830856f50a656f55a4ff04b4e2ef45fab0104cab9"
           },
@@ -2449,12 +2449,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           },
@@ -2464,12 +2464,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           }
@@ -2800,8 +2800,8 @@
             "pid": 909059,
             "start_ticks": 27458497,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/config/alsoft.conf",
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/sdl-input.so",
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/config/alsoft.conf",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -2810,7 +2810,7 @@
           "actual_audio_configuration": {
             "pid": 909059,
             "start_ticks": 27458497,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/config/alsoft.conf",
             "config_sha256": "8c98ad4d87dac1cb8e58e4eaf4ddb9c7b251bad7711517ca3a9bce0d9c5c65b7",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -2828,12 +2828,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           },
@@ -3128,8 +3128,8 @@
             "pid": 909359,
             "start_ticks": 27495591,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/config/alsoft.conf",
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/sdl-input.so",
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/config/alsoft.conf",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -3138,7 +3138,7 @@
           "actual_audio_configuration": {
             "pid": 909359,
             "start_ticks": 27495591,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/config/alsoft.conf",
             "config_sha256": "0cbcce2b2502d922fdb55b8c31ae7e5f6f0fb55d4739f157940d4a21a8274c6d",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -3156,12 +3156,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           },
@@ -3273,12 +3273,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           },
@@ -3288,12 +3288,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           }
@@ -3630,8 +3630,8 @@
             "pid": 909068,
             "start_ticks": 27458575,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/config/alsoft.conf",
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/sdl-input.so",
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/config/alsoft.conf",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -3640,7 +3640,7 @@
           "actual_audio_configuration": {
             "pid": 909068,
             "start_ticks": 27458575,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/config/alsoft.conf",
             "config_sha256": "7eb655f7f766893e061f1123f77ea06a12efa83bbd06b216fb6d66d684f66d11",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -3658,12 +3658,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           },
@@ -3958,8 +3958,8 @@
             "pid": 909358,
             "start_ticks": 27495589,
             "environment": {
-              "ALSOFT_CONF": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/config/alsoft.conf",
-              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/sdl-input.so",
+              "ALSOFT_CONF": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/config/alsoft.conf",
+              "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/sdl-input.so",
               "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
               "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
             },
@@ -3968,7 +3968,7 @@
           "actual_audio_configuration": {
             "pid": 909358,
             "start_ticks": 27495589,
-            "config_path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/config/alsoft.conf",
+            "config_path": "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/config/alsoft.conf",
             "config_sha256": "47d8e06cbe2c93bc29bbc310cf1ed3fecf2adebf4883ee36ad08792d5d9a9171",
             "mixer_period_frames": 960,
             "periods": 3,
@@ -3986,12 +3986,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/config",
+              "build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/block-mixture-assay-runtime-sanitized-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "c947f8457ff436d366177b0c3c78979ffe8ea1feef0435e0655dfc95bf4112ae"
           },

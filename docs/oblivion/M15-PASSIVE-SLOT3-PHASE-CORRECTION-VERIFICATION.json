@@ -147,17 +147,17 @@
       "saves": [
         {
           "phase": "first",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-phase-runtime-normal-first-01/first/snapshots/save-3.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-passive-slot3-phase-runtime-normal-first-01/first/snapshots/save-3.omwsave",
           "sha256": "fd4fa22a550aa7a4ea2052e178591db8a6f1ec9e2b950e2be08392ca0a30853d"
         },
         {
           "phase": "first",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-phase-runtime-normal-first-01/first/snapshots/save-4.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-passive-slot3-phase-runtime-normal-first-01/first/snapshots/save-4.omwsave",
           "sha256": "ef7877547e2f060fcf0176968938fe3ee37fbeadd6002dd1e932146cc4e1aa81"
         },
         {
           "phase": "second",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-phase-runtime-normal-first-01/second/snapshots/save-3.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-passive-slot3-phase-runtime-normal-first-01/second/snapshots/save-3.omwsave",
           "sha256": "e7a7f1af24bc3360920b098f57fc0d19e09b68b26095877ddccc1862e9e520e9"
         }
       ],

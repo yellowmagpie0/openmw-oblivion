@@ -187,13 +187,13 @@
         "start_ticks": 211884372,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-final-gate-cancel-01/config",
+          "build/oblivion-compat/iron-gate/normal-final-gate-cancel-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-locked-gate-cancel-06/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/iron-gate/normal-locked-gate-cancel-06/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "3d0fd31c3f38192616feb6e28998b3c911ed62e3f333a38c613ae0210ddc54b2"
       },
@@ -271,13 +271,13 @@
         "start_ticks": 211891757,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-final-gate-attempt-01/config",
+          "build/oblivion-compat/iron-gate/normal-final-gate-attempt-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-final-gate-cancel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/iron-gate/normal-final-gate-cancel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "3d0fd31c3f38192616feb6e28998b3c911ed62e3f333a38c613ae0210ddc54b2"
       },
@@ -366,13 +366,13 @@
         "start_ticks": 211899482,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-final-gate-passage-01/config",
+          "build/oblivion-compat/iron-gate/normal-final-gate-passage-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-final-gate-attempt-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/iron-gate/normal-final-gate-attempt-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "3d0fd31c3f38192616feb6e28998b3c911ed62e3f333a38c613ae0210ddc54b2"
       },
@@ -461,13 +461,13 @@
         "start_ticks": 211919017,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/sanitized-final-gate-cancel-01/config",
+          "build/oblivion-compat/iron-gate/sanitized-final-gate-cancel-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-locked-gate-cancel-06/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/iron-gate/normal-locked-gate-cancel-06/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "e3f17b89cb59a59869920169f0e0a9c050df11926e85da6d4fcf09a5d073dd23"
       },
@@ -546,13 +546,13 @@
         "start_ticks": 211948453,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/sanitized-final-gate-attempt-01/config",
+          "build/oblivion-compat/iron-gate/sanitized-final-gate-attempt-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/sanitized-final-gate-cancel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/iron-gate/sanitized-final-gate-cancel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "e3f17b89cb59a59869920169f0e0a9c050df11926e85da6d4fcf09a5d073dd23"
       },
@@ -642,13 +642,13 @@
         "start_ticks": 211977427,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/sanitized-final-gate-passage-01/config",
+          "build/oblivion-compat/iron-gate/sanitized-final-gate-passage-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/sanitized-final-gate-attempt-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/iron-gate/sanitized-final-gate-attempt-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "e3f17b89cb59a59869920169f0e0a9c050df11926e85da6d4fcf09a5d073dd23"
       },
@@ -743,13 +743,13 @@
           "start_ticks": 211460682,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-locked-gate-cancel-06/config",
+            "build/oblivion-compat/iron-gate/normal-locked-gate-cancel-06/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/container-window/normal-empty-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/container-window/normal-empty-restart-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2b9fe358f19532f2a2a31fd33f26365eb81f2fb3b560229cf02eb44405557885"
         },
@@ -860,13 +860,13 @@
           "start_ticks": 211515556,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-gate-auto-attempt-01/config",
+            "build/oblivion-compat/iron-gate/normal-gate-auto-attempt-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-locked-gate-cancel-06/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-gate/normal-locked-gate-cancel-06/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2b9fe358f19532f2a2a31fd33f26365eb81f2fb3b560229cf02eb44405557885"
         },
@@ -990,13 +990,13 @@
           "start_ticks": 211559273,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-gate-open-restart-passage-01/config",
+            "build/oblivion-compat/iron-gate/normal-gate-open-restart-passage-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-gate/normal-gate-auto-attempt-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-gate/normal-gate-auto-attempt-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2b9fe358f19532f2a2a31fd33f26365eb81f2fb3b560229cf02eb44405557885"
         },

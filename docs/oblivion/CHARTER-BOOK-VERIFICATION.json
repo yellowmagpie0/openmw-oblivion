@@ -276,13 +276,13 @@
           "start_ticks": 20734616,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/normal-charter-reader-visual-03/config",
+            "build/oblivion-compat/charter-book/normal-charter-reader-visual-03/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/normal-charter-baseline-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/charter-book/normal-charter-baseline-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "21f71c19e2ee74df6f3f447517aa1a4877781bb26f57918806b8d62133e71639"
         }
@@ -300,13 +300,13 @@
           "start_ticks": 20815903,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/sanitized-charter-take-02/config",
+            "build/oblivion-compat/charter-book/sanitized-charter-take-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/normal-charter-baseline-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/charter-book/normal-charter-baseline-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "438075bd7d571495cf3da6e23e0190f7da77bb501aefc745c0a41ca28c8fcfa1"
         }
@@ -324,13 +324,13 @@
           "start_ticks": 20967817,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/normal-charter-inventory-03/config",
+            "build/oblivion-compat/charter-book/normal-charter-inventory-03/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/normal-charter-reader-visual-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/charter-book/normal-charter-reader-visual-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d7f85cbf0ec1a407f363be129457c6604250bfa07aa10222ab685220720da7ac"
         }
@@ -348,13 +348,13 @@
           "start_ticks": 20967825,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/sanitized-charter-inventory-01/config",
+            "build/oblivion-compat/charter-book/sanitized-charter-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/sanitized-charter-take-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/charter-book/sanitized-charter-take-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "bcc9cc532594480d45b0d942386976ba4dbd95246dadc242c09ab83f0fbf05f3"
         }
@@ -372,13 +372,13 @@
           "start_ticks": 21015259,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/normal-charter-cold-01/config",
+            "build/oblivion-compat/charter-book/normal-charter-cold-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/normal-charter-inventory-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/charter-book/normal-charter-inventory-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d7f85cbf0ec1a407f363be129457c6604250bfa07aa10222ab685220720da7ac"
         }
@@ -396,13 +396,13 @@
           "start_ticks": 21017061,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/sanitized-charter-cold-01/config",
+            "build/oblivion-compat/charter-book/sanitized-charter-cold-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/charter-book/sanitized-charter-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/charter-book/sanitized-charter-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "bcc9cc532594480d45b0d942386976ba4dbd95246dadc242c09ab83f0fbf05f3"
         }

@@ -22,13 +22,13 @@
         "start_ticks": 33874135,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/candidate-assets/normal-dev-01/openmw",
+          "build/oblivion-compat/chorrol-left-stool/candidate-assets/normal-dev-01/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/normal-left-seated-01/config",
+          "build/oblivion-compat/chorrol-left-stool/normal-left-seated-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/manual-left-chair-baseline-01.omwsave"
+          "--load-savegame=build/oblivion-compat/chorrol-left-stool/manual-left-chair-baseline-01.omwsave"
         ],
         "exe_sha256": "3ad374fbe76e0e052d928e85037170841743e47c35914dc9cba980c6c0980bd6"
       },
@@ -97,13 +97,13 @@
         "start_ticks": 33907754,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/candidate-assets/normal-dev-01/openmw",
+          "build/oblivion-compat/chorrol-left-stool/candidate-assets/normal-dev-01/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/normal-left-getup-03/config",
+          "build/oblivion-compat/chorrol-left-stool/normal-left-getup-03/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/normal-left-seated-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/chorrol-left-stool/normal-left-seated-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "3ad374fbe76e0e052d928e85037170841743e47c35914dc9cba980c6c0980bd6"
       },
@@ -148,13 +148,13 @@
         "start_ticks": 33916831,
         "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/candidate-assets/normal-dev-01/openmw",
+          "build/oblivion-compat/chorrol-left-stool/candidate-assets/normal-dev-01/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/normal-left-standing-01/config",
+          "build/oblivion-compat/chorrol-left-stool/normal-left-standing-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/normal-left-getup-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/chorrol-left-stool/normal-left-getup-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "3ad374fbe76e0e052d928e85037170841743e47c35914dc9cba980c6c0980bd6"
       },
@@ -202,10 +202,10 @@
           "/tmp/openmw-left-seat-san-2f_720y2/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/sanitized-left-seated-02/config",
+          "build/oblivion-compat/chorrol-left-stool/sanitized-left-seated-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/manual-left-chair-baseline-01.omwsave"
+          "--load-savegame=build/oblivion-compat/chorrol-left-stool/manual-left-chair-baseline-01.omwsave"
         ],
         "exe_sha256": "2bca446f66f4cf993105c3c6fc9849aed7ac6067fc16420bc8eee05a533d4a06"
       },
@@ -277,10 +277,10 @@
           "/tmp/openmw-left-seat-san-2f_720y2/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/sanitized-left-getup-01/config",
+          "build/oblivion-compat/chorrol-left-stool/sanitized-left-getup-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/sanitized-left-seated-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/chorrol-left-stool/sanitized-left-seated-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "2bca446f66f4cf993105c3c6fc9849aed7ac6067fc16420bc8eee05a533d4a06"
       },
@@ -328,10 +328,10 @@
           "/tmp/openmw-left-seat-san-2f_720y2/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/sanitized-left-standing-01/config",
+          "build/oblivion-compat/chorrol-left-stool/sanitized-left-standing-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/sanitized-left-getup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/chorrol-left-stool/sanitized-left-getup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "2bca446f66f4cf993105c3c6fc9849aed7ac6067fc16420bc8eee05a533d4a06"
       },
@@ -381,10 +381,10 @@
             "/tmp/openmw-left-seat-normal-68xpw71b/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/normal-forward-regression-seat-01/config",
+            "build/oblivion-compat/chorrol-left-stool/normal-forward-regression-seat-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scales/normal-scales-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "3ad374fbe76e0e052d928e85037170841743e47c35914dc9cba980c6c0980bd6"
         },
@@ -455,10 +455,10 @@
             "/tmp/openmw-left-seat-normal-68xpw71b/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/normal-forward-regression-getup-01/config",
+            "build/oblivion-compat/chorrol-left-stool/normal-forward-regression-getup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/normal-forward-regression-seat-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/chorrol-left-stool/normal-forward-regression-seat-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "3ad374fbe76e0e052d928e85037170841743e47c35914dc9cba980c6c0980bd6"
         },
@@ -653,7 +653,7 @@
     "inventory_sha256": "ad4a91792b0d2e2a10c6289e40d0fd2c51b7116b2bafdf95f41a245b6c8e2e05",
     "partitions": [
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/sanitized-engine-rest-01",
+        "path": "build/oblivion-compat/chorrol-left-stool/sanitized-engine-rest-01",
         "count": 2058,
         "source": {
           "head": "4eb52080d7a4be1986bc44a1fb26b02fee609f8f",
@@ -661,7 +661,7 @@
         }
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/sanitized-engine-workers-0-01",
+        "path": "build/oblivion-compat/chorrol-left-stool/sanitized-engine-workers-0-01",
         "count": 84,
         "source": {
           "head": "4eb52080d7a4be1986bc44a1fb26b02fee609f8f",
@@ -669,7 +669,7 @@
         }
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/sanitized-engine-workers-1-01",
+        "path": "build/oblivion-compat/chorrol-left-stool/sanitized-engine-workers-1-01",
         "count": 84,
         "source": {
           "head": "4eb52080d7a4be1986bc44a1fb26b02fee609f8f",
@@ -677,7 +677,7 @@
         }
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/chorrol-left-stool/sanitized-engine-workers-2-01",
+        "path": "build/oblivion-compat/chorrol-left-stool/sanitized-engine-workers-2-01",
         "count": 84,
         "source": {
           "head": "4eb52080d7a4be1986bc44a1fb26b02fee609f8f",

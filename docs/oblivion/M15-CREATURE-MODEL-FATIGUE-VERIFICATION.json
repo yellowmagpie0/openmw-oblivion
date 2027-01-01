@@ -167,7 +167,7 @@
           "save_sha256": "1bc7be525a726a9fb2d8430ba167ba2c0c8f5cedd6de9403ec57da24a443eab6",
           "payload_sha256": "bdad7ce5bfe942fb144d688ae68c2c2207d2cb17b9c1f48fbe8d0267c1337ef4",
           "loaded_libraries": {
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+            "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
           }
         },
         {
@@ -177,7 +177,7 @@
           "save_sha256": "48638e3f36fa7724f2477ca8d9c0c80e87a1ca6868afced44eef743706e899d6",
           "payload_sha256": "b21a8cf32c54c58e2f508b2e07d3f80abf2bc5e896b06737c283153911473f7e",
           "loaded_libraries": {
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+            "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
           }
         }
       ]
@@ -195,7 +195,7 @@
           "save_sha256": "d9c674af315eb42a3f362d03da1e8459cd98d87f680b334da2866bf2091b0bbd",
           "payload_sha256": "0a95526049d9c4c3147b4a76322856a62df803245da2f59992d7b3042c26f76d",
           "loaded_libraries": {
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
+            "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
             "/usr/lib64/libasan.so.8.0.0": "e4a7dbd1207e0140f2ddedecdf6ffaba87e542693247d9f51b5ec1e9b320da9f",
             "/usr/lib64/libubsan.so.1.0.0": "7a86e4af33a636ea89cc64295e04bb02fc067d8f2f929d87475d971f852b4f17"
           }
@@ -207,7 +207,7 @@
           "save_sha256": "07eb0a011983763cf9baa560223f6e748d6f8e0414363e74229618c9746e692d",
           "payload_sha256": "ac2daa52ca10f18342d355afc419f2a4d534b29ed54de9e124c38302880bf0fe",
           "loaded_libraries": {
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
+            "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
             "/usr/lib64/libasan.so.8.0.0": "e4a7dbd1207e0140f2ddedecdf6ffaba87e542693247d9f51b5ec1e9b320da9f",
             "/usr/lib64/libubsan.so.1.0.0": "7a86e4af33a636ea89cc64295e04bb02fc067d8f2f929d87475d971f852b4f17"
           }

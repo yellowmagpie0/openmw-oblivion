@@ -52,7 +52,7 @@
       ],
       "entry": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/manhole-visible-target-01/retained-saves/3-0003-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/manhole-visible-target-01/retained-saves/3-0003-Quicksave.omwsave",
         "source_save_sha256": "70eb26795543648ee6e07c0adee722c37597ef661a834388492d0335c4ed5a6c",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -100,7 +100,7 @@
       "unsupported_commands": [],
       "entry": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/final-three-02/retained-saves/3-0008-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/final-three-02/retained-saves/3-0008-Quicksave.omwsave",
         "source_save_sha256": "9b79b88513e99a97eb793a4a8e51a2ae07004aaf680cab29e8dd661ace1221ae",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",

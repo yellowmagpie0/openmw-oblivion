@@ -408,7 +408,7 @@
     "passed": true,
     "scope": "Independent binary group/header/master/identity/QSTI/PNAM/priority and unchanged original INFO response/condition/result bytes; audio and LIP copies match extracted source hashes. Compiler/world and rendered acceptance are separate.",
     "source_pin": {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
       "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
     },
     "mutations": [
@@ -459,52 +459,52 @@
     ],
     "pins": [
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/M15DialogueOrder.esm",
+        "path": "build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/M15DialogueOrder.esm",
         "sha256": "a83746d331daede4014abfbf41b6281af0fffc52ec37b0cb1ff6a032c06265dd",
         "bytes": 1026
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/M15DialogueOrder.esp",
+        "path": "build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/M15DialogueOrder.esp",
         "sha256": "ab5bcfa97220f682d1c7d61e8ab8f029b72989d0d97a8d262b4a4ff3428a9c3c",
         "bytes": 489
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000810_1.mp3",
+        "path": "build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000810_1.mp3",
         "sha256": "265f3933c8dc280d5fede88cae86391351ad7f4d63044a773108369d0546935a",
         "bytes": 17764
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000810_1.lip",
+        "path": "build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000810_1.lip",
         "sha256": "cd598bf927017e585f98bc13fcb5c012c1620ba47219a6ec431d096e4f85ed29",
         "bytes": 2040
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000811_1.mp3",
+        "path": "build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000811_1.mp3",
         "sha256": "265f3933c8dc280d5fede88cae86391351ad7f4d63044a773108369d0546935a",
         "bytes": 17764
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000811_1.lip",
+        "path": "build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000811_1.lip",
         "sha256": "cd598bf927017e585f98bc13fcb5c012c1620ba47219a6ec431d096e4f85ed29",
         "bytes": 2040
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000812_1.mp3",
+        "path": "build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000812_1.mp3",
         "sha256": "265f3933c8dc280d5fede88cae86391351ad7f4d63044a773108369d0546935a",
         "bytes": 17764
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000812_1.lip",
+        "path": "build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000812_1.lip",
         "sha256": "cd598bf927017e585f98bc13fcb5c012c1620ba47219a6ec431d096e4f85ed29",
         "bytes": 2040
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000813_1.mp3",
+        "path": "build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000813_1.mp3",
         "sha256": "265f3933c8dc280d5fede88cae86391351ad7f4d63044a773108369d0546935a",
         "bytes": 17764
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000813_1.lip",
+        "path": "build/oblivion-compat/m15/S4/native-dialogue-order-fixture-01/sound/voice/m15dialogueorder.esm/imperial/f/dialogueorder_00000813_1.lip",
         "sha256": "cd598bf927017e585f98bc13fcb5c012c1620ba47219a6ec431d096e4f85ed29",
         "bytes": 2040
       }
@@ -782,17 +782,17 @@
   ],
   "evidence": [
     {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Knights.esp",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Knights.esp",
       "sha256": "a0b48c54ef788fd17a3c042c24795e52aefa76050d226448b91005b36f5d681b",
       "bytes": 2211935
     },
     {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Voices2.bsa",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Voices2.bsa",
       "sha256": "2614300372de611b6d5644e73e6f7fcd0638d0621583da855e4f337dd450eba4",
       "bytes": 1005007382
     },
     {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
       "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70",
       "bytes": 277504985
     },

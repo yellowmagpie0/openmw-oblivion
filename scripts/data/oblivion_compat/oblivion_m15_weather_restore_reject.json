@@ -143,7 +143,7 @@
     "OPENMW_M15_EVENTS": "{output}/m15-events.jsonl",
     "OPENMW_M15_RUN_ID": "oblivion_m15_weather_restore_reject",
     "OPENMW_M15_EPOCH": "1",
-    "TMPDIR": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/compiler-tmp"
+    "TMPDIR": "{source}/build/oblivion-compat/m15/compiler-tmp"
   },
   "sdl_offscreen_input": true,
   "sdl_input_timeout_seconds": 120,

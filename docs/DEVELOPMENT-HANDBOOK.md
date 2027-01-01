@@ -1,7 +1,7 @@
 # Local development handbook
 
 This is the fork-local handoff for the content-inspection and authoring tools
-ported from `/home/maciek/openmwdev`. Read it before extending the MCP server or
+ported from `../../openmwdev`. Read it before extending the MCP server or
 starting substantial content work. The detailed tool reference lives in
 `apps/opencs/README-MCP.md`; `apps/opencs/FARGOTH-QUEST.md` is the worked TES3
 inspection example.
@@ -17,7 +17,7 @@ OpenMW commit `0e7df0d95b`:
 
 Those changes were applied to this fork without importing the example mods,
 generated ESP files, screenshots, or Morrowind-specific release records. The
-examples remain available in `/home/maciek/openmwdev/mods` as reference, while
+examples remain available in `../../openmwdev/mods` as reference, while
 the reusable source and documentation now live in this repository.
 
 Port verification on 2026-08-02, against fork commit `f38591bc73`:
@@ -49,7 +49,7 @@ extension requiring its own schemas, readers/writers, validation, and tests.
 - `apps/opencs/CMakeLists.txt`: the `openmw-cs-mcp` target.
 
 The source workspace used to develop the tool also contains a complete example
-in `/home/maciek/openmwdev/mods`: declarative JSON sources, generated ESPs,
+in `../../openmwdev/mods`: declarative JSON sources, generated ESPs,
 structural/semantic/runtime validation notes, and retained screenshots. Do not
 copy those game-content artifacts into this engine fork unless a later task
 specifically needs fixtures.

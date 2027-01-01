@@ -5,7 +5,7 @@
 B5 starts at `8bf1de7198` from the [Arena](ARENA-PLAYTHROUGH.md#seven-day-reset)
 branch of the earned main-quest character. Same Oblivion.esm,
 normal difficulty, player controls and local evidence root
-`/mnt/work/openmw/b-01b1e0a2d8`. Counts and alternate results belong
+`build/evidence/b-01b1e0a2d8`. Counts and alternate results belong
 to the [quest inventory](../../scripts/data/oblivion_compat/coverage/Oblivion.esm.tsv).
 
 These are entry checks from the installed statue scripts, read via
@@ -38,7 +38,7 @@ Reused [offering](MAIN-QUEST-PLAYTHROUGH-HISTORY.md#azura-at-dawn),
 [reward](MAIN-QUEST-PLAYTHROUGH-HISTORY.md#the-star) and
 [Martin](MAIN-QUEST-PLAYTHROUGH-HISTORY.md#blood-of-the-daedra-complete).
 Independently checked the two retained saves from chapter star
-and ritual in `/mnt/work/openmw/campaigns/ctest/campaign-tests/main-jnydrisy`.
+and ritual in `build/evidence/campaigns/ctest/campaign-tests/main-jnydrisy`.
 Both hashes match `main-journal-69/results.json` at difficulty 0.
 In `da/star.log`, Star d28ce4b40235 → Ritual 1b37363c1879,
 DAAzura 100 throughout, MQ08 20 → 100, 000193 one → zero.

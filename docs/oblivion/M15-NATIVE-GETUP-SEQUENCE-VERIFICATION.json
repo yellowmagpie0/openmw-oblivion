@@ -89,9 +89,9 @@
       "components/esm4/nativeclampsequence.cpp": "1acb5a975f7cff71252e12cbb006205143d4fec49d8ca72e56e0fa0054b93f72",
       "components/esm4/nativeclampsequence.hpp": "035a356ab61bce2ca31f65734c447e08a923e8523d7711d4f45e6ab5aba24764",
       "components/esm4/physicalcombat.cpp": "41c2deeee05e30bc46a59774a34919de2cc1f71b4a99d3644b07217b64c825a5",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-sequence-work-01/compare04.cpp": "09eaa977f1c8d71d8343af917cdf0c7a68d09e4fda65dd541ad2f0c3de36f547",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-sequence-work-01/comparison-corpus04.txt": "463dc85a010d868b07785750ce7cd4bb09cb63e32a944d36797615fa357c0838",
-      "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-sequence-work-01/frame-report03.json": "f7eda68746cf757264b533cab475d25b8c6f74d6a80845fbd18e517e2e6b6339"
+      "build/oblivion-compat/m15/S4/native-getup-sequence-work-01/compare04.cpp": "09eaa977f1c8d71d8343af917cdf0c7a68d09e4fda65dd541ad2f0c3de36f547",
+      "build/oblivion-compat/m15/S4/native-getup-sequence-work-01/comparison-corpus04.txt": "463dc85a010d868b07785750ce7cd4bb09cb63e32a944d36797615fa357c0838",
+      "build/oblivion-compat/m15/S4/native-getup-sequence-work-01/frame-report03.json": "f7eda68746cf757264b533cab475d25b8c6f74d6a80845fbd18e517e2e6b6339"
     }
   },
   "checks": {

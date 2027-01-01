@@ -293,18 +293,18 @@
     "commands": [
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-pending-state-allocation-work-01/probe",
+          "build/oblivion-compat/m15/S4/native-getup-pending-state-allocation-work-01/probe",
           "--gtest_list_tests"
         ],
         "returncode": 0
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-pending-state-allocation-work-01/probe",
+          "build/oblivion-compat/m15/S4/native-getup-pending-state-allocation-work-01/probe",
           "--gtest_filter=NativeGetUpPlaybackTest.AllocationFailurePreparationAndNoAllocationPublicationProbe",
           "--gtest_repeat=1",
           "--gtest_shuffle=0",
-          "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-pending-state-allocation-normal-01/allocation.xml"
+          "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-pending-state-allocation-normal-01/allocation.xml"
         ],
         "returncode": 0
       }

@@ -17,7 +17,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+            "build",
             "--target",
             "openmw",
             "openmw-tests",
@@ -31,7 +31,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -40,11 +40,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-normal-04/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-enemy-notification-normal-04/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -88,7 +88,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "openmw",
             "openmw-tests",
@@ -102,7 +102,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -111,11 +111,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-sanitized-04/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-enemy-notification-sanitized-04/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -190,12 +190,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/first/config",
+              "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e959b0fa14ee0e10f62e0cacb99d6faa5feec4de688dd52484b3fc6a09cff743"
           },
@@ -205,12 +205,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/second/config",
+              "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e959b0fa14ee0e10f62e0cacb99d6faa5feec4de688dd52484b3fc6a09cff743"
           }
@@ -218,25 +218,25 @@
         "saves": [
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/first/snapshots/save-3.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/first/snapshots/save-3.omwsave",
             "sha256": "2602f23bda0a8d32022a421db1a65f3d88ddc6f6eaac8e59a90996dc9aead9bb",
             "live_sha256": "01bd9be22f86865ee3102b7e1b7395cbcc84957741fadd416d0442d78d13dc86"
           },
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/first/snapshots/save-6.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/first/snapshots/save-6.omwsave",
             "sha256": "b943eeda0b7decacfab24c8b0fca56ad0cf7a20eb01cd80cdc4927d007906746",
             "live_sha256": "bbafd210ad8f95c20f196b10db1b4e14d4791b7566b0348edac4d8a7212cd1ca"
           },
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/first/snapshots/save-7.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/first/snapshots/save-7.omwsave",
             "sha256": "231f1d3fdd35540d7a4b67fd59a435ebcf77e6675aad02a4902386cfdf42fa28",
             "live_sha256": "ac4b8120911e645fe43f8360c5e1b6c9320fd33fbee9b6fb1d019d875d8d09b7"
           },
           {
             "phase": "second",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/second/snapshots/save-3.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-02/second/snapshots/save-3.omwsave",
             "sha256": "1cb6fb418ce6c1ecf52834fcad56a3f152f849c66ac624b9636bf2df18acab5d",
             "live_sha256": "7bc67b4f09d0e4265d23970a271efec0f4b0fbc3eb4c005ecee1186ed5b14e08"
           }
@@ -368,12 +368,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/first/config",
+              "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "7b53afbcd8dcc684ee17678cdb8277852447dacda8c19964d82601e8815fd6c3"
           },
@@ -383,12 +383,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/second/config",
+              "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "7b53afbcd8dcc684ee17678cdb8277852447dacda8c19964d82601e8815fd6c3"
           }
@@ -396,25 +396,25 @@
         "saves": [
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/first/snapshots/save-3.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/first/snapshots/save-3.omwsave",
             "sha256": "eb6ef27fd706f195b51ef6f62f38914d3c06778794e7a00c454f18ed19af57aa",
             "live_sha256": "a9284d4c73a1929e0203c89faca7724f14a208b364a964b1333f05ba237d83d8"
           },
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/first/snapshots/save-6.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/first/snapshots/save-6.omwsave",
             "sha256": "cfcaa94eafeaaa4f222521d4e2722a676c21ab834eefc7ebe7df9753b837cd03",
             "live_sha256": "a9357b3fcffc11722faad856f023746b5e875181564a7cd4c73ed87a23381d05"
           },
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/first/snapshots/save-7.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/first/snapshots/save-7.omwsave",
             "sha256": "e8f1d94278c802b2e89e97547cbdbbce8a30859758ff6d4936e71274ef1365ce",
             "live_sha256": "0ed3e6f6ce1835687c5187a33046edd40a21bbfec43a1bf8698116f3d786fe36"
           },
           {
             "phase": "second",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/second/snapshots/save-3.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-runtime-sanitized-01/second/snapshots/save-3.omwsave",
             "sha256": "a88c2899a266392a054135788c9d4422057c9fb213b4cb6d9443e9f684de9b6e",
             "live_sha256": "12c3cf0128fe5e5f509ea606737f61fcd527ca79c89c1d82a471793b66f0a00a"
           }
@@ -546,12 +546,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/first/config",
+              "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e959b0fa14ee0e10f62e0cacb99d6faa5feec4de688dd52484b3fc6a09cff743"
           },
@@ -561,12 +561,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/second/config",
+              "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "e959b0fa14ee0e10f62e0cacb99d6faa5feec4de688dd52484b3fc6a09cff743"
           }
@@ -574,25 +574,25 @@
         "saves": [
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/first/snapshots/save-3.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/first/snapshots/save-3.omwsave",
             "sha256": "d6c662a85d8fbe1b0c4a53d31d446d107941c8e6959e9514b5c6c293f76ae62b",
             "live_sha256": "5dd365931af4dd832851eb1af2c33493486c8c93b919c5aa6c7722586862eea2"
           },
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/first/snapshots/save-6.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/first/snapshots/save-6.omwsave",
             "sha256": "9e4ba8220a480420c3c02b27dcea4c94e022f3816db584d678fb83ec150da87f",
             "live_sha256": "ca59cbc5879ba918d7b06a234e91d58a456ce584318ec9485ac73d42d693fd0a"
           },
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/first/snapshots/save-7.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/first/snapshots/save-7.omwsave",
             "sha256": "63340418d463d3669a4116b20d29c1f6bfcf3b639b97ede38c4edb325904330f",
             "live_sha256": "7897e65fe0236fee08aabcd35033ab723d72e3f02c5a419c04c6548cb4261d04"
           },
           {
             "phase": "second",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/second/snapshots/save-3.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-01/second/snapshots/save-3.omwsave",
             "sha256": "204a4e00870577e4387d2bb99fe614908d910ee8279225023e09bd748dd22595",
             "live_sha256": "e7065c238a3034f534eb75a5252f019319f3bcd1b2f2a38ac7af914d5601f024"
           }
@@ -715,12 +715,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/first/config",
+              "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "7b53afbcd8dcc684ee17678cdb8277852447dacda8c19964d82601e8815fd6c3"
           },
@@ -730,12 +730,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/second/config",
+              "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "7b53afbcd8dcc684ee17678cdb8277852447dacda8c19964d82601e8815fd6c3"
           }
@@ -743,25 +743,25 @@
         "saves": [
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/first/snapshots/save-3.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/first/snapshots/save-3.omwsave",
             "sha256": "f68d249310e71c2d16f4ab6fb06d0eb7cc326dbda8e033f0a0655844102d12b4",
             "live_sha256": "8239a8aeb0deb30e492624c590f47e28d986c1b4f0be57930997cf0fc6d1ad6f"
           },
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/first/snapshots/save-6.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/first/snapshots/save-6.omwsave",
             "sha256": "19ad56c1dc0aaa604d922a6c2db1334d4040448e479f77dfbf10e6757d5fa2ef",
             "live_sha256": "dadf994395b079b0145a17de94d62c542a20473cfbac1816cafe3d2e6ee37d09"
           },
           {
             "phase": "first",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/first/snapshots/save-7.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/first/snapshots/save-7.omwsave",
             "sha256": "774d8bbf2265c48977e6d0afa995718781a58d454023ade002707500b017a23a",
             "live_sha256": "1d5831f077ec29187cd066846bafc4910e8b6e9e7b6629190a0ae34bf799d178"
           },
           {
             "phase": "second",
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/second/snapshots/save-3.omwsave",
+            "path": "build/oblivion-compat/m15/S4/native-enemy-notification-ignored-runtime-sanitized-01/second/snapshots/save-3.omwsave",
             "sha256": "2a972055ff13d5f27757368842f5db2a8063e49d57c6022f62a55cb49c38f25c",
             "live_sha256": "51705e05786651d90f8a02a546a96278fc5c97226906f0a25697d0dac05d0f00"
           }

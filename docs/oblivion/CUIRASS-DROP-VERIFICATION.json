@@ -310,13 +310,13 @@
           "start_ticks": 18639580,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/normal-cuirass-native-drop-02/config",
+            "build/oblivion-compat/cuirass-drop/normal-cuirass-native-drop-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/normal-torch-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/torch-drop/normal-torch-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2aad5fa99116b4d27d09efa52341266887c7ac05783d7e8df9837f5da8a3992c"
         },
@@ -352,13 +352,13 @@
           "start_ticks": 18648434,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/normal-cuirass-native-world-02/config",
+            "build/oblivion-compat/cuirass-drop/normal-cuirass-native-world-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/normal-cuirass-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/cuirass-drop/normal-cuirass-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2aad5fa99116b4d27d09efa52341266887c7ac05783d7e8df9837f5da8a3992c"
         },
@@ -394,13 +394,13 @@
           "start_ticks": 18656807,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/normal-cuirass-native-pickup-02/config",
+            "build/oblivion-compat/cuirass-drop/normal-cuirass-native-pickup-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/normal-cuirass-native-world-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/cuirass-drop/normal-cuirass-native-world-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2aad5fa99116b4d27d09efa52341266887c7ac05783d7e8df9837f5da8a3992c"
         },
@@ -436,13 +436,13 @@
           "start_ticks": 18666028,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/normal-cuirass-native-equip-01/config",
+            "build/oblivion-compat/cuirass-drop/normal-cuirass-native-equip-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/normal-cuirass-native-pickup-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/cuirass-drop/normal-cuirass-native-pickup-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2aad5fa99116b4d27d09efa52341266887c7ac05783d7e8df9837f5da8a3992c"
         },
@@ -478,13 +478,13 @@
           "start_ticks": 18674731,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/normal-cuirass-native-inventory-01/config",
+            "build/oblivion-compat/cuirass-drop/normal-cuirass-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/normal-cuirass-native-equip-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/cuirass-drop/normal-cuirass-native-equip-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "2aad5fa99116b4d27d09efa52341266887c7ac05783d7e8df9837f5da8a3992c"
         },
@@ -520,13 +520,13 @@
           "start_ticks": 18620331,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-drop-01/config",
+            "build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/torch-drop/normal-torch-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/torch-drop/normal-torch-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "5e0e0eedfa31e66707b17cf12b2efdc3b1e3bb8b89bedd7b17f9aa04bc538b71"
         },
@@ -562,13 +562,13 @@
           "start_ticks": 18654450,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-world-01/config",
+            "build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "5e0e0eedfa31e66707b17cf12b2efdc3b1e3bb8b89bedd7b17f9aa04bc538b71"
         },
@@ -604,13 +604,13 @@
           "start_ticks": 18689685,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-pickup-01/config",
+            "build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "5e0e0eedfa31e66707b17cf12b2efdc3b1e3bb8b89bedd7b17f9aa04bc538b71"
         },
@@ -646,13 +646,13 @@
           "start_ticks": 18723389,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-equip-01/config",
+            "build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-equip-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "5e0e0eedfa31e66707b17cf12b2efdc3b1e3bb8b89bedd7b17f9aa04bc538b71"
         },
@@ -688,13 +688,13 @@
           "start_ticks": 18758518,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-inventory-01/config",
+            "build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-equip-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/cuirass-drop/sanitized-cuirass-native-equip-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "5e0e0eedfa31e66707b17cf12b2efdc3b1e3bb8b89bedd7b17f9aa04bc538b71"
         },

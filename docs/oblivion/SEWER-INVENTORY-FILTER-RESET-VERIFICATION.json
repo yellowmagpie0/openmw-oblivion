@@ -12,7 +12,7 @@
       "all_input_bytes_delivered": true,
       "entry": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-continuity-01/retained-saves/3-0003-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/remaining-continuity-01/retained-saves/3-0003-Quicksave.omwsave",
         "source_save_sha256": "0289a23acb71aad7554080b9bc9895ff11023cc9e8744c764e869dfdbe17e19e",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -27,7 +27,7 @@
         "0661c3": 8,
         "090613": 65536
       },
-      "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/inventory-filter-reset-01/retained-saves/3-0003-Quicksave.omwsave",
+      "save": "build/oblivion-compat/sewer-escape/inventory-filter-reset-01/retained-saves/3-0003-Quicksave.omwsave",
       "save_sha256": "ad7e0684b2b56afdeb594f0d143e7ca0be085c821e605a7dbaac6b82eb5153ee",
       "native_snapshot_sha256": "33aa9b33f65dc8b588d7e33b89310a035930064d6255d2c5ed958d896e6c1654",
       "parsed_save_equals_native_snapshot": true,
@@ -57,7 +57,7 @@
       "all_input_bytes_delivered": true,
       "entry": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-continuity-04/retained-saves/3-0042-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/remaining-continuity-04/retained-saves/3-0042-Quicksave.omwsave",
         "source_save_sha256": "6f01c498e179dda0e6eea6f1df0be4108edd5c57de0a3624f9a088755159641f",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -83,7 +83,7 @@
         "0661c3": 8,
         "090613": 65536
       },
-      "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/late-potion-all-01/retained-saves/3-0003-Quicksave.omwsave",
+      "save": "build/oblivion-compat/sewer-escape/late-potion-all-01/retained-saves/3-0003-Quicksave.omwsave",
       "save_sha256": "6a06ee796200801d119f707e5748ebcbe0f9b541e0bd9e13b2b825b595129a5f",
       "native_snapshot_sha256": "f9fdbbea1aa9c038b78e2c126258fa278b2d3e2fc576b189c1aac7c8b513967e",
       "parsed_save_equals_native_snapshot": true,

@@ -347,7 +347,7 @@
     "scope": "Main-thread selected heap allocators from two-drop publication hook through factory commit return, including Lua membership/events, source wear/debits, relations, serial, deferred notifications and registry/cell splices; validation/resource preparation, other threads/APIs and gameplay excluded.",
     "config": {
       "mode": "factory",
-      "binary": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+      "binary": "build/openmw-tests",
       "binary_sha256": "59d3c6d5398dcd5a5a1475722e1d1e705e8122c82a887513a78bf806824d0612",
       "symbols": {
         "main": {

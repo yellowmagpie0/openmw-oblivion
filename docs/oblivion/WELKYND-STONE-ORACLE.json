@@ -13,7 +13,7 @@
     "pristine_save_sha256": "67d927cad4a370131882da58b04a25a330c5defe288b9b6ca21f7768815c4d66",
     "documents_save_resolves_inside_private_prefix": true,
     "plugins_resolve_inside_private_prefix": true,
-    "windows_personal_folder": "C:\\users\\steamuser\\Documents",
+    "windows_personal_folder": "pfx/drive_c/users/steamuser/Documents",
     "scope": "Independent original-game control only; fork acquisition remains ordinary real content."
   },
   "actual_process": {
@@ -22,9 +22,9 @@
     "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
     "window_id": 73400323,
     "exe_sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6",
-    "verified_wineprefix": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/original-native-01/compat/pfx/",
+    "verified_wineprefix": "build/oblivion-compat/welkynd-stone/original-native-01/compat/pfx/",
     "mapped_original_exe": [
-      "00400000-00401000 r-xp 00000000 00:23 2071952                            /home/maciek/.local/share/Steam/steamapps/common/Oblivion/Oblivion.exe"
+      "00400000-00401000 r-xp 00000000 00:23 2071952                            build/local/steam/steamapps/common/Oblivion/Oblivion.exe"
     ]
   },
   "exit": {

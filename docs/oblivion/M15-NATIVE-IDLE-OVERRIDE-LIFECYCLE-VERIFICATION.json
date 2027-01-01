@@ -420,7 +420,7 @@
   ],
   "no_production_code_changes": true,
   "original_executable": {
-    "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Oblivion.exe",
+    "path": "build/local/steam/steamapps/common/Oblivion/Oblivion.exe",
     "sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6"
   }
 }

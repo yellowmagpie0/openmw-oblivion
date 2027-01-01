@@ -1,6 +1,6 @@
 {
   "scope": "Normal-input Space activation invokes authored StartCombat; held Player block receives one production NPC contact. Actual F5 during recovery, natural uninterrupted recovery, fresh-process recovery without replay. Initial imported schema61 upgraded by codec; no initial controller, no contact/outcome injection.",
-  "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/staged-input.omwsave",
+  "source": "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/staged-input.omwsave",
   "source_sha256": "5443fd0781b1a6f12b8cea604f332fc389926744844df111a966b1b91684ba80",
   "source_schema": 61,
   "runtime_schema": 69,
@@ -26,7 +26,7 @@
     ]
   },
   "expected_final_controller": {},
-  "previous_ordinary_hit_phase_evidence": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/semantic-verification.json",
+  "previous_ordinary_hit_phase_evidence": "build/oblivion-compat/m15/S4/native-player-common-hit-runtime-03/semantic-verification.json",
   "expected": "One constructor draw (raw87), then damage raw5105 and speech raw27056: no damage-knockdown flag and no speech request. No INFO selection draw. Actual block handler uses raw2938/32501 (Counter38 miss, Master disarm1 success), including actual controller notification with zero draws. Five total draws ->4277529146. One drop with condition55.70000076293945, NPC HTH Recoil7 and Player BlockHit6. Fresh mid-recovery load performs no replay/new constructor. Exact recovered actor values/bases/life/actions/graph/controller/RNG, inventories and dropped identity must match uninterrupted recovery; clocks/float Z/loose trajectory are outside this comparison.",
   "full_M15S4_acceptance": false,
   "expected_prefix_draws": 2,

@@ -56,7 +56,7 @@
   "stock_mesh": {
     "path": "meshes/weapons/iron/shortsword.nif",
     "sha256": "100d7d346159372906c85a605cde022198b88a8c6ba5a30e64c7e655c657519d",
-    "archive": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion - Meshes.bsa",
+    "archive": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion - Meshes.bsa",
     "archive_sha256": "d05bb62f933856105536beb06c26bcdf5fa37f685152a39ece587e7f26b4e99b",
     "scope": "Fresh extraction from the registered base Meshes archive. No loose shortsword mesh override was found in the configured game Data directory. The runtime log registers the six base Oblivion archives only."
   },

@@ -6778,7 +6778,7 @@ were not changed or rerun. ASan leak checks disabled; UBSan halts on error.
 Normal/sanitized01 retain compiler failures from temporary-file quota exhaustion
 (`Disk quota exceeded` writing compiler assembly files under/tmp), before tests.
 The unchanged source passes fresh02 with compiler temporary storage redirected:
-`TMPDIR=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/compiler-tmp`.
+`TMPDIR=build/oblivion-compat/m15/compiler-tmp`.
 The ignored workspace directory has adequate storage; no unrelated temporary
 files or retained evidence were removed. This environment setting should be
 used for subsequent large parallel builds in this session.

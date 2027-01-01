@@ -45,7 +45,7 @@
         "all_input_delivered": true,
         "entry": {
           "passed": true,
-          "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-16/retained-saves/3-0028-Quicksave.omwsave",
+          "source_save": "build/oblivion-compat/sewer-escape/full-escape-continuous-16/retained-saves/3-0028-Quicksave.omwsave",
           "source_save_sha256": "a42a1a04f0a544517b5217046901170a3a520cc86c950690f9ca8a5730b37787",
           "whole_state_restore": true,
           "schema_migration": null,
@@ -56,7 +56,7 @@
           "observed_utc": "2026-11-07T13:49:37.884886+00:00",
           "game_pid": 381609,
           "process_start_ticks": "179758563",
-          "exe": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/rat-grounded-runtime-snapshot-01/openmw",
+          "exe": "build/oblivion-compat/sewer-escape/rat-grounded-runtime-snapshot-01/openmw",
           "exe_sha256": "89947e13c5d2c072a2a0358cb58120c9fa430345a60e487a1283e24b26adb1d5",
           "snapshot_manifest": {
             "verification": {
@@ -67,23 +67,23 @@
           },
           "loaded_libraries": [
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletCollision.so.3.17",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletCollision.so.3.17",
               "sha256": "492e6641d1049800971122a26a16d772dd9cc7832728b1577d111c81ddcefae9"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletDynamics.so.3.17",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletDynamics.so.3.17",
               "sha256": "f2067dc7f0fa02fcc306acebd08862bacb4f2c46c356735554b2ffd6e9fa7171"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libLinearMath.so.3.17",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libLinearMath.so.3.17",
               "sha256": "9596a5c8e8320b6db5a28d859df60c012480a6136a4f948c7ea5d41b6a51ac7c"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libMyGUIEngine.so.3.4.3",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libMyGUIEngine.so.3.4.3",
               "sha256": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/runner16-grounded-baseline-01/sdl-input.so",
+              "path": "build/oblivion-compat/sewer-escape/runner16-grounded-baseline-01/sdl-input.so",
               "sha256": "2c147dd01fb0ca14fc4bb8a5ac8e8d0721949546874a387628949a11c7d7a89d"
             }
           ],
@@ -149,7 +149,7 @@
         "all_input_delivered": true,
         "entry": {
           "passed": true,
-          "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-16/retained-saves/3-0028-Quicksave.omwsave",
+          "source_save": "build/oblivion-compat/sewer-escape/full-escape-continuous-16/retained-saves/3-0028-Quicksave.omwsave",
           "source_save_sha256": "a42a1a04f0a544517b5217046901170a3a520cc86c950690f9ca8a5730b37787",
           "whole_state_restore": true,
           "schema_migration": null,
@@ -160,7 +160,7 @@
           "observed_utc": "2026-11-07T13:51:44.395289+00:00",
           "game_pid": 381839,
           "process_start_ticks": "179770455",
-          "exe": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/rat-support-sweep-runtime-snapshot-01/openmw",
+          "exe": "build/oblivion-compat/sewer-escape/rat-support-sweep-runtime-snapshot-01/openmw",
           "exe_sha256": "5fb2d043179117857bc19c4c9b832601910b379cfafe94a488a2e79e87ef1e5a",
           "snapshot_manifest": {
             "elf_sha256": "5fb2d043179117857bc19c4c9b832601910b379cfafe94a488a2e79e87ef1e5a",
@@ -173,23 +173,23 @@
           },
           "loaded_libraries": [
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletCollision.so.3.17",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletCollision.so.3.17",
               "sha256": "492e6641d1049800971122a26a16d772dd9cc7832728b1577d111c81ddcefae9"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletDynamics.so.3.17",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletDynamics.so.3.17",
               "sha256": "f2067dc7f0fa02fcc306acebd08862bacb4f2c46c356735554b2ffd6e9fa7171"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libLinearMath.so.3.17",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libLinearMath.so.3.17",
               "sha256": "9596a5c8e8320b6db5a28d859df60c012480a6136a4f948c7ea5d41b6a51ac7c"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libMyGUIEngine.so.3.4.3",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libMyGUIEngine.so.3.4.3",
               "sha256": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/runner16-swept-diagnostic-01/sdl-input.so",
+              "path": "build/oblivion-compat/sewer-escape/runner16-swept-diagnostic-01/sdl-input.so",
               "sha256": "2c147dd01fb0ca14fc4bb8a5ac8e8d0721949546874a387628949a11c7d7a89d"
             }
           ],
@@ -252,7 +252,7 @@
         "all_input_delivered": true,
         "entry": {
           "passed": true,
-          "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-16/retained-saves/3-0028-Quicksave.omwsave",
+          "source_save": "build/oblivion-compat/sewer-escape/full-escape-continuous-16/retained-saves/3-0028-Quicksave.omwsave",
           "source_save_sha256": "a42a1a04f0a544517b5217046901170a3a520cc86c950690f9ca8a5730b37787",
           "whole_state_restore": true,
           "schema_migration": null,
@@ -263,7 +263,7 @@
           "observed_utc": "2026-11-07T13:57:54.940028+00:00",
           "game_pid": 382654,
           "process_start_ticks": "179808249",
-          "exe": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/rat-descending-recovery-runtime-snapshot-01/openmw",
+          "exe": "build/oblivion-compat/sewer-escape/rat-descending-recovery-runtime-snapshot-01/openmw",
           "exe_sha256": "13f2f485e27a767cb5c11e07d025a7a414e206c6ee98a5cf5b40b464c14bd56f",
           "snapshot_manifest": {
             "elf_sha256": "13f2f485e27a767cb5c11e07d025a7a414e206c6ee98a5cf5b40b464c14bd56f",
@@ -276,23 +276,23 @@
           },
           "loaded_libraries": [
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletCollision.so.3.17",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletCollision.so.3.17",
               "sha256": "492e6641d1049800971122a26a16d772dd9cc7832728b1577d111c81ddcefae9"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletDynamics.so.3.17",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libBulletDynamics.so.3.17",
               "sha256": "f2067dc7f0fa02fcc306acebd08862bacb4f2c46c356735554b2ffd6e9fa7171"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libLinearMath.so.3.17",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libLinearMath.so.3.17",
               "sha256": "9596a5c8e8320b6db5a28d859df60c012480a6136a4f948c7ea5d41b6a51ac7c"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libMyGUIEngine.so.3.4.3",
+              "path": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib/libMyGUIEngine.so.3.4.3",
               "sha256": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
             },
             {
-              "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/runner16-descending-recovery-01/sdl-input.so",
+              "path": "build/oblivion-compat/sewer-escape/runner16-descending-recovery-01/sdl-input.so",
               "sha256": "2c147dd01fb0ca14fc4bb8a5ac8e8d0721949546874a387628949a11c7d7a89d"
             }
           ],
@@ -305,7 +305,7 @@
           "saves": [
             {
               "sequence": 3,
-              "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/runner16-descending-recovery-01/retained-saves/3-0003-Quicksave.omwsave",
+              "archive": "build/oblivion-compat/sewer-escape/runner16-descending-recovery-01/retained-saves/3-0003-Quicksave.omwsave",
               "save_sha256": "54374a36811eb3221db19f1e986c7b454b7ee0c8fd48d3ed6d2eeeb591b3feba",
               "live_sha256": "d27f709a8d12e621f0f0b0813d223035d2afc8ef4c1fb99b473a74c3cf6c30e0",
               "parsed_native_exact": true

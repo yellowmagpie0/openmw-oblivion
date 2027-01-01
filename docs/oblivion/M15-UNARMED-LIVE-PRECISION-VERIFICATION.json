@@ -769,16 +769,16 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/unarmed-single-runtime-normal-01/first/config",
+              "build/oblivion-compat/m15/S4/unarmed-single-runtime-normal-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/unarmed-single-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/unarmed-single-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "aa390d0bb438351ec708813badc8534ae15b0c289e1df689a990e20ccd867ed7",
             "loaded_libraries": {
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+              "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
             }
           },
           "save_sha256": "1ef8a32adf74fcb504b4fd7f8f0943c8190b11d6d6bdf2611fc5797b28bd4052",
@@ -822,16 +822,16 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/unarmed-single-runtime-normal-01/second/config",
+              "build/oblivion-compat/m15/S4/unarmed-single-runtime-normal-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/unarmed-single-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/unarmed-single-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "aa390d0bb438351ec708813badc8534ae15b0c289e1df689a990e20ccd867ed7",
             "loaded_libraries": {
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+              "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
             }
           },
           "save_sha256": "676d36df5f2ff21ed466962aa39c6824760100b96d5f82319c0c15a276472688",
@@ -884,16 +884,16 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/unarmed-single-runtime-sanitized-01/first/config",
+              "build/oblivion-compat/m15/S4/unarmed-single-runtime-sanitized-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/unarmed-single-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/unarmed-single-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ce8b70fe563ed637607541d12e067452c3775705308d53046229304a2ab14b62",
             "loaded_libraries": {
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
+              "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
               "/usr/lib64/libasan.so.8.0.0": "e4a7dbd1207e0140f2ddedecdf6ffaba87e542693247d9f51b5ec1e9b320da9f",
               "/usr/lib64/libubsan.so.1.0.0": "7a86e4af33a636ea89cc64295e04bb02fc067d8f2f929d87475d971f852b4f17"
             }
@@ -939,16 +939,16 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/unarmed-single-runtime-sanitized-01/second/config",
+              "build/oblivion-compat/m15/S4/unarmed-single-runtime-sanitized-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/unarmed-single-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/unarmed-single-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ce8b70fe563ed637607541d12e067452c3775705308d53046229304a2ab14b62",
             "loaded_libraries": {
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
+              "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
               "/usr/lib64/libasan.so.8.0.0": "e4a7dbd1207e0140f2ddedecdf6ffaba87e542693247d9f51b5ec1e9b320da9f",
               "/usr/lib64/libubsan.so.1.0.0": "7a86e4af33a636ea89cc64295e04bb02fc067d8f2f929d87475d971f852b4f17"
             }

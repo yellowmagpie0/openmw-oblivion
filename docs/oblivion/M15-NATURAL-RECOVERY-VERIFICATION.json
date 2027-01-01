@@ -80,7 +80,7 @@
       "start_ticks": 78417153,
       "game_sha256": "ecb8d9d552ac26af55dc90104ac7589e6d62825258162a68e2c9e6ef1f9346be",
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
       }
     },
     "normal_restart": {
@@ -90,7 +90,7 @@
       "start_ticks": 78444155,
       "game_sha256": "ecb8d9d552ac26af55dc90104ac7589e6d62825258162a68e2c9e6ef1f9346be",
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
       }
     },
     "sanitizer": {
@@ -100,7 +100,7 @@
       "start_ticks": 78466160,
       "game_sha256": "aed9835cc6907a04bd5859135505985936f138f95cf29515f152afe96ef7b4cb",
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67"
+        "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67"
       }
     },
     "sanitizer_restart": {
@@ -110,7 +110,7 @@
       "start_ticks": 78499106,
       "game_sha256": "aed9835cc6907a04bd5859135505985936f138f95cf29515f152afe96ef7b4cb",
       "loaded_libraries": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67"
+        "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67"
       }
     }
   },

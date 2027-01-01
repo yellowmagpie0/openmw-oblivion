@@ -193,7 +193,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "openmw-tests",
             "-j",
@@ -205,7 +205,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -214,11 +214,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_filter=OblivionCombatMagicStore.*:OblivionCombatService.*:OblivionWorldTest.NativeRestorationCast*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/tutorial-cast-sanitize-engine-02/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/sewer-escape/tutorial-cast-sanitize-engine-02/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -378,7 +378,7 @@
     "finding": "All six waypoints reached under normal input. Shaman moved into proximity but staff remains unequipped and charge 150; no functional staff encounter acceptance. Continue from pristine healed checkpoint when integrating staff behavior."
   },
   "native_skill_content": {
-    "source": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+    "source": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
     "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70",
     "skill": "Restoration",
     "actor_value": 25,

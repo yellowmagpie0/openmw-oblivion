@@ -208,13 +208,13 @@
         "start_ticks": 185840187,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/seedneeus-greeting-11/config",
+          "build/oblivion-compat/hackdirt/seedneeus-greeting-11/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/seedneeus-greeting-07/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/seedneeus-greeting-07/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       },
       "info": "content:oblivion.esm:0237cf",
@@ -248,13 +248,13 @@
         "start_ticks": 185849566,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/seedneeus-reload-01/config",
+          "build/oblivion-compat/hackdirt/seedneeus-reload-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/seedneeus-greeting-11/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/seedneeus-greeting-11/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       },
       "semantic_passed": true,

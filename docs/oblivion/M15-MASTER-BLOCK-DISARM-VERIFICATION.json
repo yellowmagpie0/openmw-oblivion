@@ -120,7 +120,7 @@
         "limits": "Single target without spare. Health bounded, no new exact damage oracle. No Player/Creature drop, autonomous replacement/pickup AI, settled body, original skin or uninterrupted trajectory parity. No PCM correlation."
       },
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "path": "build/openmw",
         "sha256": "d67ec4f628dcebb1a5de304179947d911118bdbedab0e57a2090e21193e82ccc"
       }
     },
@@ -175,7 +175,7 @@
         "limits": "Single target without spare. Health bounded, no new exact damage oracle. No Player/Creature drop, autonomous replacement/pickup AI, settled body, original skin or uninterrupted trajectory parity. No PCM correlation."
       },
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "path": "build/m15-sanitize/openmw",
         "sha256": "a5053b6573641ebccbb4cba6ce661ebc29918c3b9d4830ad91b89a9ed98c5b39"
       }
     }

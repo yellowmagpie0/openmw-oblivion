@@ -159,11 +159,11 @@
         "original_executable_sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6",
         "sources": [
           {
-            "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+            "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
             "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
           },
           {
-            "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Knights.esp",
+            "path": "build/local/steam/steamapps/common/Oblivion/Data/Knights.esp",
             "sha256": "a0b48c54ef788fd17a3c042c24795e52aefa76050d226448b91005b36f5d681b"
           }
         ],

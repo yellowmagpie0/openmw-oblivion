@@ -298,8 +298,8 @@
     ],
     "protected_input": {
       "pristine_sha256": "d34d9b454b8d2c35fab3b11eea9b9e7f68ded3f70d727225442d82b186f03010",
-      "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reference-binding-first-normal-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
-      "seed_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reference-binding-continuation-normal-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+      "source_save": "build/oblivion-compat/m15/S4/native-reference-binding-first-normal-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "seed_save": "build/oblivion-compat/m15/S4/native-reference-binding-continuation-normal-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
     },
     "scope": "Target-run null reference condition admitted the head INFO, four actual voiced responses and INFO-history save/fresh-process filtering; not common-hit or normal-input melee acceptance"
   },

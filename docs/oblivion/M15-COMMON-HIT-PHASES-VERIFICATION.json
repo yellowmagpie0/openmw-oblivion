@@ -159,12 +159,12 @@
           "-std=c++20",
           "-O1",
           "-I",
-          "/home/maciek/openmw-oblivion/openmw-oblivion",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/compare-contiguous.cpp",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-masteryrules.o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-physicalcombat.o",
+          ".",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/compare-contiguous.cpp",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-masteryrules.o",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-physicalcombat.o",
           "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-contiguous"
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-contiguous"
         ],
         "exit_code": 0
       },
@@ -174,30 +174,12 @@
           "-std=c++20",
           "-O1",
           "-I",
-          "/home/maciek/openmw-oblivion/openmw-oblivion",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/compare-callback.cpp",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-masteryrules.o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-physicalcombat.o",
+          ".",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/compare-callback.cpp",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-masteryrules.o",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-physicalcombat.o",
           "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-callback"
-        ],
-        "exit_code": 0
-      },
-      {
-        "argv": [
-          "g++",
-          "-std=c++20",
-          "-O1",
-          "-g",
-          "-fsanitize=address,undefined",
-          "-fno-omit-frame-pointer",
-          "-I",
-          "/home/maciek/openmw-oblivion/openmw-oblivion",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/compare-contiguous.cpp",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-masteryrules.o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-physicalcombat.o",
-          "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-contiguous"
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/normal-callback"
         ],
         "exit_code": 0
       },
@@ -210,12 +192,30 @@
           "-fsanitize=address,undefined",
           "-fno-omit-frame-pointer",
           "-I",
-          "/home/maciek/openmw-oblivion/openmw-oblivion",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/compare-callback.cpp",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-masteryrules.o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-physicalcombat.o",
+          ".",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/compare-contiguous.cpp",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-masteryrules.o",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-physicalcombat.o",
           "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-callback"
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-contiguous"
+        ],
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "g++",
+          "-std=c++20",
+          "-O1",
+          "-g",
+          "-fsanitize=address,undefined",
+          "-fno-omit-frame-pointer",
+          "-I",
+          ".",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/compare-callback.cpp",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-masteryrules.o",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-physicalcombat.o",
+          "-o",
+          "build/oblivion-compat/m15/S4/native-common-hit-phases-comparison-01/sanitized-callback"
         ],
         "exit_code": 0
       }

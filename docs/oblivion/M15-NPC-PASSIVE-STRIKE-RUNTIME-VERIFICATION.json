@@ -72,17 +72,17 @@
       "saves": [
         {
           "phase": "first",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/first/snapshots/save-3.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/first/snapshots/save-3.omwsave",
           "sha256": "d97548aac993767319be43f7775ded8517af60169065b8d694003ccc246d0376"
         },
         {
           "phase": "first",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/first/snapshots/save-4.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/first/snapshots/save-4.omwsave",
           "sha256": "7be27e54e6e1fa9453a49d6702c604860778f3bed632b77f73855d04bfbbde03"
         },
         {
           "phase": "second",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/second/snapshots/save-3.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/second/snapshots/save-3.omwsave",
           "sha256": "f8b3e3e0be638a89d61cbb94f6ed600da8315ecc93be1623940401f581462ded"
         }
       ],
@@ -143,17 +143,17 @@
         "passed": true,
         "rows": [
           {
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/first/snapshots/save-3.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/first/snapshots/save-3.omwsave",
             "fighting_local": 1,
             "weapon_condition": 56
           },
           {
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/first/snapshots/save-4.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/first/snapshots/save-4.omwsave",
             "fighting_local": 2,
             "weapon_condition": 55.400001525878906
           },
           {
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/second/snapshots/save-3.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-npc-passive-strike-runtime-normal-first-05/second/snapshots/save-3.omwsave",
             "fighting_local": 2,
             "weapon_condition": 55.400001525878906
           }
@@ -178,7 +178,7 @@
       "sha256": "797301b99ad6f8ee819e0950e553fc2bc0d2b606d37eef434292856c79eba5ed"
     },
     "binary": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+      "path": "build/openmw",
       "sha256": "1647d671427ca4086ae40fbdcf855f64fa794a2ff442badd8d39a2564403bc98"
     },
     "verifier": {

@@ -20,13 +20,13 @@
         "start_ticks": 186766946,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/pickup-departure-01/config",
+          "build/oblivion-compat/hackdirt/pickup-departure-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/pickup-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/pickup-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       },
       "quest": {
@@ -132,13 +132,13 @@
         "start_ticks": 186784746,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/pickup-town-departure-01/config",
+          "build/oblivion-compat/hackdirt/pickup-town-departure-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/pickup-departure-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/pickup-departure-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       },
       "quest": {
@@ -244,13 +244,13 @@
         "start_ticks": 186845730,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/overland-03/config",
+          "build/oblivion-compat/hackdirt/overland-03/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/pickup-town-departure-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/pickup-town-departure-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       },
       "quest": {
@@ -458,13 +458,13 @@
         "start_ticks": 186969253,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/arrival-reload-01/config",
+          "build/oblivion-compat/hackdirt/arrival-reload-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/overland-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/overland-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       },
       "quest": {

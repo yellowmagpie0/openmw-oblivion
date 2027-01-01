@@ -6,7 +6,7 @@
  sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 +timing_mode=len(sys.argv)>1 and sys.argv[1] in ['--timing-preflight','--timing']
 +def scenario_variables(out,binary):
-+ values=dict(source=str(root),output=str(out),openmw=str(Path(binary).resolve()),resources=str(root/'build/resources'),stationary_fixture=str(base/'combined-wall-work-01/partition-fixture-02'),oblivion_data='/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data')
++ values=dict(source=str(root),output=str(out),openmw=str(Path(binary).resolve()),resources=str(root/'build/resources'),stationary_fixture=str(base/'combined-wall-work-01/partition-fixture-02'),oblivion_data=str(Path.home()/'.local/share/Steam/steamapps/common/Oblivion/Data'))
 + if timing_mode:values['mastery_fixture']=str(Path(timing['fixtures']['mastery']).resolve())
 + return values
 +if timing_mode:
@@ -99,7 +99,7 @@
 + expand_value(json.loads(Path(pin['manifest']).read_text()),variables)
 +out.mkdir(exist_ok=False)
  slot=out/'userdata/saves/M15Review/Quicksave.omwsave';slot.parent.mkdir(parents=True);shutil.copyfile(pin['source'],slot);shutil.copyfile(pin['source'],out/'input-pristine.omwsave');(out/'source-provenance.json').write_text(json.dumps(pin,indent=2)+'\n');(out/'binary-pin.json').write_text(json.dumps(dict(path=pin['binary'],sha256=pin['binary_sha256']),indent=2)+'\n')
--monitor=base/'native-start-empty-tail-melee-runtime-01/monitor.py';cmd=[sys.executable,'scripts/oblivion_compat.py','scenario',pin['manifest'],'--output',str(out),'--variable','openmw='+pin['binary'],'--variable','resources='+str(root/'build/resources'),'--variable','stationary_fixture='+str(base/'combined-wall-work-01/partition-fixture-02'),'--variable','oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data']
+-monitor=base/'native-start-empty-tail-melee-runtime-01/monitor.py';cmd=[sys.executable,'scripts/oblivion_compat.py','scenario',pin['manifest'],'--output',str(out),'--variable','openmw='+pin['binary'],'--variable','resources='+str(root/'build/resources'),'--variable','stationary_fixture='+str(base/'combined-wall-work-01/partition-fixture-02'),'--variable','oblivion_data='+str(Path.home()/'.local/share/Steam/steamapps/common/Oblivion/Data')]
 +monitor=base/'native-start-empty-tail-melee-runtime-01/monitor.py';cmd=[sys.executable,'scripts/oblivion_compat.py','scenario',pin['manifest'],'--output',str(out)]
 +for key,value in variables.items():cmd+=['--variable',key+'='+value]
  with (work/(pin['name']+'-launcher.log')).open('w') as log,(work/(pin['name']+'-monitor.log')).open('w') as ml:

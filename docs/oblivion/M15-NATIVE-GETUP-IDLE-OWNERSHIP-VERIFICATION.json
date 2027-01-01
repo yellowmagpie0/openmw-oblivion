@@ -139,7 +139,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+            "build",
             "--target",
             "components-tests",
             "-j",
@@ -151,7 +151,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+            "build/components-tests",
             "--gtest_list_tests"
           ],
           "log": "components-inventory.txt",
@@ -160,11 +160,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+            "build/components-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-normal-02/components.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-normal-02/components.xml"
           ],
           "log": "components.log",
           "returncode": 0,
@@ -224,7 +224,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "components-tests",
             "-j",
@@ -236,7 +236,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+            "build/m15-sanitize/components-tests",
             "--gtest_list_tests"
           ],
           "log": "components-inventory.txt",
@@ -245,11 +245,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+            "build/m15-sanitize/components-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-sanitized-02/components.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-sanitized-02/components.xml"
           ],
           "log": "components.log",
           "returncode": 0,
@@ -265,7 +265,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+            "build",
             "--target",
             "openmw",
             "openmw-tests",
@@ -279,7 +279,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -288,11 +288,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-engine-normal-03/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-engine-normal-03/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -336,7 +336,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "openmw",
             "openmw-tests",
@@ -350,7 +350,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -359,11 +359,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-engine-sanitized-03/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-engine-sanitized-03/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -407,7 +407,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "components-tests",
             "-j",
@@ -419,7 +419,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+            "build/m15-sanitize/components-tests",
             "--gtest_list_tests"
           ],
           "log": "components-inventory.txt",
@@ -428,11 +428,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+            "build/m15-sanitize/components-tests",
             "--gtest_filter=ESM4RuntimeState.GetUpIdle71*:ESM4RuntimeState.actorClockWire*:NativeGetUpRequestTest.*:NativeIdleResourceTest.*:NativeIdleWorldResourceTest.*:OblivionWorldTest.NativeGetUp*:OblivionWorldTest.GetUp*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-leaks-01/components.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-leaks-01/components.xml"
           ],
           "log": "components.log",
           "returncode": 0,
@@ -442,7 +442,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "openmw",
             "openmw-tests",
@@ -456,7 +456,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -465,11 +465,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_filter=ESM4RuntimeState.GetUpIdle71*:ESM4RuntimeState.actorClockWire*:NativeGetUpRequestTest.*:NativeIdleResourceTest.*:NativeIdleWorldResourceTest.*:OblivionWorldTest.NativeGetUp*:OblivionWorldTest.GetUp*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-leaks-01/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-leaks-01/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -532,7 +532,7 @@
     ],
     "component_and_python_inputs_unchanged": true,
     "source_transition": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/frozen-fix-source-transition.json",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/frozen-fix-source-transition.json",
       "sha256": "b8d573aeae0aec4a40f9747e32296cb6bb0d093281ed751ec45ecd410303fc72"
     },
     "sanitized_component_binary_identical_to_final_leak_run": true
@@ -551,7 +551,7 @@
       "commands": [
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-work-normal-03/probe",
+            "build/oblivion-compat/m15/S4/native-getup-request-process-work-normal-03/probe",
             "--gtest_list_tests"
           ],
           "mode": "inventory",
@@ -559,27 +559,27 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-work-normal-03/probe",
+            "build/oblivion-compat/m15/S4/native-getup-request-process-work-normal-03/probe",
             "--gtest_filter=NativeGetUpRequestTest.FreshProcessSelectedResourceProbe",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-normal-04/produce.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-process-normal-04/produce.xml"
           ],
           "mode": "produce",
           "returncode": 0
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-work-normal-03/probe",
+            "build/oblivion-compat/m15/S4/native-getup-request-process-work-normal-03/probe",
             "--gtest_filter=NativeGetUpRequestTest.FreshProcessSelectedResourceProbe",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-normal-04/consume.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-process-normal-04/consume.xml"
           ],
           "mode": "consume",
           "returncode": 0
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-work-normal-03/probe",
+            "build/oblivion-compat/m15/S4/native-getup-request-process-work-normal-03/probe",
             "--gtest_filter=NativeGetUpRequestTest.FreshProcessSelectedResourceProbe",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-normal-04/reject-changed-kf.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-process-normal-04/reject-changed-kf.xml"
           ],
           "mode": "reject-changed-kf",
           "returncode": 0
@@ -693,7 +693,7 @@
       "commands": [
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-work-sanitized-03/probe",
+            "build/oblivion-compat/m15/S4/native-getup-request-process-work-sanitized-03/probe",
             "--gtest_list_tests"
           ],
           "mode": "inventory",
@@ -701,27 +701,27 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-work-sanitized-03/probe",
+            "build/oblivion-compat/m15/S4/native-getup-request-process-work-sanitized-03/probe",
             "--gtest_filter=NativeGetUpRequestTest.FreshProcessSelectedResourceProbe",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-sanitized-03/produce.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-process-sanitized-03/produce.xml"
           ],
           "mode": "produce",
           "returncode": 0
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-work-sanitized-03/probe",
+            "build/oblivion-compat/m15/S4/native-getup-request-process-work-sanitized-03/probe",
             "--gtest_filter=NativeGetUpRequestTest.FreshProcessSelectedResourceProbe",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-sanitized-03/consume.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-process-sanitized-03/consume.xml"
           ],
           "mode": "consume",
           "returncode": 0
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-work-sanitized-03/probe",
+            "build/oblivion-compat/m15/S4/native-getup-request-process-work-sanitized-03/probe",
             "--gtest_filter=NativeGetUpRequestTest.FreshProcessSelectedResourceProbe",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-process-sanitized-03/reject-changed-kf.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-request-process-sanitized-03/reject-changed-kf.xml"
           ],
           "mode": "reject-changed-kf",
           "returncode": 0
@@ -1367,51 +1367,51 @@
       "sha256": "a03ab5e6296894a147e952b23c92c7a77caef981bc3dfe29202e726b3bc8147e"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/source-before-frozen-fix.json",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/source-before-frozen-fix.json",
       "sha256": "59de0e3411bb7542caa95f585f7379a6c23e9a95a6d5554268deda7356293528"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/frozen-fix-source-transition.json",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/frozen-fix-source-transition.json",
       "sha256": "b8d573aeae0aec4a40f9747e32296cb6bb0d093281ed751ec45ecd410303fc72"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/components-full-failure-01.json",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/components-full-failure-01.json",
       "sha256": "fbecdb815a6509e5e830875519253b3419cf05449e6c70710be84daf2751568d"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/preflight-and-drain-notes.json",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/preflight-and-drain-notes.json",
       "sha256": "1251770b45f5cb307e33c984808d5dcde570d7787aa1d5969c39a86632f46641"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/python-preflight-full.log",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/python-preflight-full.log",
       "sha256": "ac8d544c75040424d8fd1659698b1733037bae24c44399a433baff47a4c5ac32"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/python-fixture-preflight-03.log",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/python-fixture-preflight-03.log",
       "sha256": "c5b87b58a20a784d53ceecfdacbbf1b83365fcf420d6d62e8cb7a01da8f7037a"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/python-preflight-failed-01.txt",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/python-preflight-failed-01.txt",
       "sha256": "be6632a02ecb01f112b8a641d07c4b176de2cbd3882bbb404cb5c3a3c8c02a04"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/python-preflight-failed-02.txt",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/python-preflight-failed-02.txt",
       "sha256": "21535a930c7ea6f449dbfdb3d859d7cce50f8a0dfe6ba1d302fad3fd3c0dafb5"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/fresh-verifier-failure-02.json",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/fresh-verifier-failure-02.json",
       "sha256": "395a33bab0a23f983632cc19da174987d7eb567a20e2ec3fc53a0137d6abdc78"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/warning-audit.json",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/warning-audit.json",
       "sha256": "29a7536903d2151badac1a316d275e59b06f308d18ab68f9b5d7d0e004aaf1c5"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/apps_openmw_mwworld_worldimp.cpp.before-frozen-fix",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/apps_openmw_mwworld_worldimp.cpp.before-frozen-fix",
       "sha256": "92d0cc3d2d9d8a961c303810f45989c5e17cc87fa77d7ed42089e45278407e09"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-request-work-01/apps_openmw_tests_mwrender_testnativeidle.cpp.before-frozen-fix",
+      "path": "build/oblivion-compat/m15/S4/native-getup-request-work-01/apps_openmw_tests_mwrender_testnativeidle.cpp.before-frozen-fix",
       "sha256": "b0440d03d0e20f5d9dffce0cc12fad4ccee64eccd3c193d6f92b7709082a3b33"
     }
   ],

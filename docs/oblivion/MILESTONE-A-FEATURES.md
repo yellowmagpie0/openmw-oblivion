@@ -13,7 +13,8 @@ weight features by official occurrences, never by frame frequency or number of
 players affected. A cited sample cannot verify every use.
 
 ```sh
-export TMPDIR=/mnt/work/openmw
+mkdir -p build/evidence
+export TMPDIR="$PWD/build/evidence"
 python3 scripts/oblivion_script_coverage.py --data "$DATA" --output "$OUT/commands-check"
 python3 -m unittest discover -s scripts/tests -p 'test_oblivion*coverage.py'
 ```
@@ -30,12 +31,13 @@ The inventories remain available, with no new archive joins.
 
 ```sh
 set -e
-export TMPDIR=/mnt/work/openmw
+mkdir -p build/evidence
+export TMPDIR="$PWD/build/evidence"
 DATA="$HOME/.local/share/Steam/steamapps/common/Oblivion/Data"
 OUT=build/oblivion-compat/milestone-a
 DEST="$OUT/final"
 PROBE="$OUT/placement-all-02"
-CAMPAIGNS=/mnt/work/openmw/campaigns
+CAMPAIGNS=build/evidence/campaigns
 COURSE=build/uiwork/escape1713/course
 mkdir "$DEST"
 python3 scripts/oblivion_coverage.py --data "$DATA" --output "$DEST/base"
@@ -92,7 +94,7 @@ limitation, not a count of all possible failure paths.
 
 ### Command review
 
-Run the same script with `--campaigns /mnt/work/openmw/campaigns` for
+Run the same script with `--campaigns build/evidence/campaigns` for
 `a5-03b`. The optional input is the frozen [journal collection](CAMPAIGN-AUTOMATION.md).
 `chapters.tsv` checks verified chapter name, input and ending save digests
 and difficulty against the journal, recording journal and log hashes. No
@@ -165,7 +167,7 @@ prevent a missing predicate from being evaluated.
 
 ### Condition review
 
-Use `--campaigns /mnt/work/openmw/campaigns` as for the command review.
+Use `--campaigns build/evidence/campaigns` as for the command review.
 In `a5-04`, `chapters.tsv` matches all 316 inputs. `traces.tsv` groups
 423,105 diagnostic values for 57 functions by log and status. A zero value
 can be valid. Five separate Unsupported results precede exactly five
@@ -215,7 +217,7 @@ They cannot prove payload, timing or delivery on every route.
 
 ### Event review
 
-`a5-05b` uses `--campaigns /mnt/work/openmw/campaigns` with the same
+`a5-05b` uses `--campaigns build/evidence/campaigns` with the same
 316 chapter logs. The host prints dispatch **after** filter selection
 and **before** execution. `traces.tsv` matches 30,764 entries to 868
 distinct winning (unit, normalized event) pairs across 17 context/event
@@ -281,7 +283,7 @@ the active PGRD route before assuming a navigation defect.
 
 Rechecked [M2](M2-FORM-IDENTITY.md#rechecking-the-graph-for-quest-markers)
 with `python3 scripts/oblivion_compat.py form-graph --esmtool build/esmtool
---oblivion-data "$DATA" --output /mnt/work/openmw/graph-check` (fresh
+--oblivion-data "$DATA" --output build/evidence/graph-check` (fresh
 directory). `a5-m2/acceptance.json` records 2,952,906 edges, restart and
 runtime index reorder stable, zero enable-parent cycles, no stale rules.
 Of 4,367 reviewed unresolved edges, 4,339 name the engine-created player,
@@ -503,7 +505,7 @@ resource paths. It does not verify attacks, swimming, flight or poses.
 
 ### Creature and animation review
 
-`a5-09b` adds `--placements "$OUT/a4-08" --campaigns /mnt/work/openmw/campaigns`
+`a5-09b` adds `--placements "$OUT/a4-08" --campaigns build/evidence/campaigns`
 using the same `placement-all-02` XML. Generate the placement report below
 first when using both options. `contact-risk.tsv` follows all distinct
 LVLC leaves, including nested choices, ignoring the discarded short form
@@ -772,7 +774,7 @@ Night Eye tint path. The 78 ancillary entries remain in the denominator.
 
 ### Media review
 
-`a5-12b` adds `--campaigns /mnt/work/openmw/campaigns` and
+`a5-12b` adds `--campaigns build/evidence/campaigns` and
 `--playback-log build/uiwork/escape1713/course/config/openmw.log`.
 `voice-logs.tsv` records the archive sets, log hashes and index sizes.
 All 316 campaign logs loaded the two base voice archives (14,467 INFO

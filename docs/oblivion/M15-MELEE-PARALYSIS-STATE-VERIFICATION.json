@@ -34,7 +34,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+            "build",
             "--target",
             "components-tests",
             "-j",
@@ -46,7 +46,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+            "build/components-tests",
             "--gtest_list_tests"
           ],
           "log": "components-inventory.txt",
@@ -55,11 +55,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+            "build/components-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-checks-normal-04/components.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-melee-paralysis-state-checks-normal-04/components.xml"
           ],
           "log": "components.log",
           "returncode": 0,
@@ -69,7 +69,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+            "build",
             "--target",
             "openmw",
             "openmw-tests",
@@ -83,7 +83,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -92,11 +92,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-checks-normal-04/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-melee-paralysis-state-checks-normal-04/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -158,7 +158,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "components-tests",
             "-j",
@@ -170,7 +170,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+            "build/m15-sanitize/components-tests",
             "--gtest_list_tests"
           ],
           "log": "sanitize-inventory.txt",
@@ -179,11 +179,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+            "build/m15-sanitize/components-tests",
             "--gtest_filter=ESM4*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-checks-sanitized-04/sanitize.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-melee-paralysis-state-checks-sanitized-04/sanitize.xml"
           ],
           "log": "sanitize.log",
           "returncode": 0,
@@ -193,7 +193,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "openmw",
             "openmw-tests",
@@ -207,7 +207,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -216,11 +216,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-checks-sanitized-04/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-melee-paralysis-state-checks-sanitized-04/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -343,12 +343,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-normal-02/first/config",
+            "build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-normal-02/first/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-normal-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-normal-02/first/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "5a8c26b01ea740fb199c0b58fc6e737f1c4a8280c8ad501b77a01cc27531f327"
         },
@@ -358,12 +358,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-normal-02/second/config",
+            "build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-normal-02/second/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-normal-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-normal-02/second/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "5a8c26b01ea740fb199c0b58fc6e737f1c4a8280c8ad501b77a01cc27531f327"
         }
@@ -454,12 +454,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-sanitized-01/first/config",
+            "build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-sanitized-01/first/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "f1373298d7f9dd0aea911c3349e9a14a45c0937b2a28b4233134632241329a89"
         },
@@ -469,12 +469,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-sanitized-01/second/config",
+            "build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-sanitized-01/second/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-melee-paralysis-state-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "f1373298d7f9dd0aea911c3349e9a14a45c0937b2a28b4233134632241329a89"
         }
@@ -565,23 +565,23 @@
       "clock_ticks_per_second": 100,
       "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
       "command": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "build/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-legacy-runtime-01/first/config",
+        "build/oblivion-compat/m15/S4/native-melee-paralysis-state-legacy-runtime-01/first/config",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-legacy-runtime-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/m15/S4/native-melee-paralysis-state-legacy-runtime-01/first/userdata/saves/M15Review/Quicksave.omwsave"
       ],
       "executable_sha256": "5a8c26b01ea740fb199c0b58fc6e737f1c4a8280c8ad501b77a01cc27531f327"
     },
     "source_sha256": "231f1d3fdd35540d7a4b67fd59a435ebcf77e6675aad02a4902386cfdf42fa28",
     "saves": [
       {
-        "snapshot": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-legacy-runtime-01/first/snapshots/save-3.omwsave",
+        "snapshot": "build/oblivion-compat/m15/S4/native-melee-paralysis-state-legacy-runtime-01/first/snapshots/save-3.omwsave",
         "sha256": "8dc279fd2d88d536ee3060375a8ce7a56173283a379686a552a1eeaf39c034e1"
       },
       {
-        "snapshot": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-melee-paralysis-state-legacy-runtime-01/first/snapshots/save-4.omwsave",
+        "snapshot": "build/oblivion-compat/m15/S4/native-melee-paralysis-state-legacy-runtime-01/first/snapshots/save-4.omwsave",
         "sha256": "dc0db7f5537e3b5ba6788164d7a294abd25873b7f22c26239bff18740d953402"
       }
     ],

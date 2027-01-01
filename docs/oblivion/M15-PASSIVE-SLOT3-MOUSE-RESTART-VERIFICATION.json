@@ -23,17 +23,17 @@
       "saves": [
         {
           "phase": "first",
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-normal-first-01/first/snapshots/save-3.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-normal-first-01/first/snapshots/save-3.omwsave",
           "sha256": "5b0ea536316699a157157269422e45cfa7eba028af771314f3f32d8d1cbc695a"
         },
         {
           "phase": "first",
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-normal-first-01/first/snapshots/save-4.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-normal-first-01/first/snapshots/save-4.omwsave",
           "sha256": "af14d3e23524da09b98a86702fcc4e104a817115ce994ff36e9a346b7175a1aa"
         },
         {
           "phase": "second",
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-normal-first-01/second/snapshots/save-3.omwsave",
+          "path": "build/oblivion-compat/m15/S4/native-passive-slot3-mouse-restart-normal-first-01/second/snapshots/save-3.omwsave",
           "sha256": "6e6538535cdc64b065b0213459caeab748868f138878ab6f1fef5e1e8483b2aa"
         }
       ],
@@ -67,7 +67,7 @@
       "sha256": "ad8085553176d0a0273e7609c68d39a544d21d09cc26996f52afb1a7287f9ed3"
     },
     "binary": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+      "path": "build/openmw",
       "sha256": "0da134f56f2a6e6c2750b51a7bbd146851193850a103a4e524d279f5f9639592"
     }
   },

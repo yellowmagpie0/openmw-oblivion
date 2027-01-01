@@ -164,7 +164,7 @@
         "sha256": "54b38fe4f131cbb70ee3dbf7fceb157f36bd6053e6080bd8b201df1f59d5eaaf"
       },
       "app": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "path": "build/openmw",
         "sha256": "d716794cf11308b4916f898ad8daa890014e9e141265f0be9a2ca3f873cdf450"
       },
       "save_hashes": [
@@ -180,7 +180,7 @@
         "sha256": "1704b5f778d66aa7ab095a9193442edc88da475bfb1802d5c734f48dae2465cd"
       },
       "app": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "path": "build/m15-sanitize/openmw",
         "sha256": "875ba22ca5334aabaad9a723e20d4e2feb2cfc38484b5fa76fdfb7ca6017be79"
       },
       "save_hashes": [

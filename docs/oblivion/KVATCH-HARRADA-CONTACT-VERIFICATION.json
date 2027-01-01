@@ -55,31 +55,31 @@
     },
     "sanitized": [
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-harrada-contact/sanitized-components-01",
+        "path": "build/oblivion-compat/kvatch-harrada-contact/sanitized-components-01",
         "mode": "components",
         "count": 3314,
         "sha256": "149be2b806c371a1f67701e239e1dba7a014c35ad828bccc6e0a72740b999dae"
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-harrada-contact/sanitized-engine-rest-01",
+        "path": "build/oblivion-compat/kvatch-harrada-contact/sanitized-engine-rest-01",
         "mode": "engine",
         "count": 2061,
         "sha256": "d583e7a97abfee7d98b6fccde3cb314317f9679470f68be7cb79f0e485bf3f3b"
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-harrada-contact/sanitized-engine-workers-0-01",
+        "path": "build/oblivion-compat/kvatch-harrada-contact/sanitized-engine-workers-0-01",
         "mode": "engine",
         "count": 84,
         "sha256": "d583e7a97abfee7d98b6fccde3cb314317f9679470f68be7cb79f0e485bf3f3b"
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-harrada-contact/sanitized-engine-workers-1-01",
+        "path": "build/oblivion-compat/kvatch-harrada-contact/sanitized-engine-workers-1-01",
         "mode": "engine",
         "count": 84,
         "sha256": "d583e7a97abfee7d98b6fccde3cb314317f9679470f68be7cb79f0e485bf3f3b"
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-harrada-contact/sanitized-engine-workers-2-01",
+        "path": "build/oblivion-compat/kvatch-harrada-contact/sanitized-engine-workers-2-01",
         "mode": "engine",
         "count": 84,
         "sha256": "d583e7a97abfee7d98b6fccde3cb314317f9679470f68be7cb79f0e485bf3f3b"

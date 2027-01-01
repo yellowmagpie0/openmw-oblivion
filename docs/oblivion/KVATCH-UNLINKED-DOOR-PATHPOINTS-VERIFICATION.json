@@ -361,14 +361,14 @@
       "start_ticks": 43000536,
       "observed_utc": "2026-11-17T12:18:23.675981+00:00",
       "cmdline": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+        "build/m15-sanitize/openmw-tests",
         "--gtest_filter=*-WorkerCounts/*",
         "--gtest_repeat=1",
         "--gtest_shuffle=0",
-        "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-rending-halls/sanitized-engine-rest-final-01/engine.xml",
+        "--gtest_output=xml:build/oblivion-compat/kvatch-rending-halls/sanitized-engine-rest-final-01/engine.xml",
         ""
       ],
-      "executable": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+      "executable": "build/m15-sanitize/openmw-tests",
       "binary_sha256": "223794615e4d80ba863a218097271f9dc55828abaa7f094dcb6e063193cf840d",
       "environment": {
         "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",

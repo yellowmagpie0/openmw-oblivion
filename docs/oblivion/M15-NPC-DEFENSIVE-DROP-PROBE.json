@@ -165,7 +165,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "openmw",
               "openmw-tests",
@@ -179,7 +179,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -188,11 +188,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-loose-compound-sweep-normal-02/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-loose-compound-sweep-normal-02/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -269,7 +269,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "openmw",
               "openmw-tests",
@@ -283,7 +283,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -292,11 +292,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-loose-compound-sweep-sanitized-02/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-loose-compound-sweep-sanitized-02/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -422,12 +422,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/first/config",
+              "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "8d2f16ca74a15a579142bbc3f3bb35d7e7e64490587797e017aee1cf3c07398b"
           },
@@ -437,12 +437,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/second/config",
+              "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "8d2f16ca74a15a579142bbc3f3bb35d7e7e64490587797e017aee1cf3c07398b"
           }
@@ -930,12 +930,12 @@
         "launcher.py": {
           "path": "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/launcher.py",
           "sha256": "f397d3fb8cd70317f6ea9c2d559adf3d375b61dde6cd9d4ef6407d6989fe233d",
-          "source": "from pathlib import Path\nimport subprocess,json,sys,shutil,hashlib\nroot=Path('/home/maciek/openmw-oblivion/openmw-oblivion');base=root/'build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02';phase=sys.argv[1];assert phase in ('first','second');out=base/phase;out.mkdir(parents=True,exist_ok=False)\nmanifest=str(base/('manifest.json' if phase=='first' else 'continuation.json'))\nif True:\n source=base/'staged-input.omwsave'\n if phase=='second':\n  pristine=hashlib.sha256((base/'first/input-pristine.omwsave').read_bytes()).hexdigest()\n  changed=[candidate for candidate in (base/'first/userdata/saves').glob('*/*.omwsave') if hashlib.sha256(candidate.read_bytes()).hexdigest()!=pristine]\n  assert len(changed)==1,changed\n  source=changed[0]\n slot=out/'userdata/saves/M15Review/Quicksave.omwsave';slot.parent.mkdir(parents=True);shutil.copyfile(source,slot);shutil.copyfile(source,out/'input-pristine.omwsave')\ncmd=[sys.executable,'scripts/oblivion_compat.py','scenario',manifest,'--output',str(out),'--variable','openmw='+str(root/'build/openmw'),'--variable','resources='+str(root/'build/resources'),'--variable','stationary_fixture='+str(root/'build/oblivion-compat/m15/S4/native-stationary-matrix-seed0-cap60-01/fixture'),'--variable','oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data']\nassert json.loads((root/'build/oblivion-compat/m15/S4/native-loose-compound-sweep-normal-01/verification.json').read_text())['passed']\nsha=hashlib.sha256((root/'build/openmw').read_bytes()).hexdigest()\nassert sha==json.loads((base/'binary-pin.json').read_text())['sha256'], 'runtime binary differs from reviewed build'\nwith (out/'launcher.log').open('w') as log:\n p=subprocess.Popen(cmd,cwd=root,stdout=log,stderr=subprocess.STDOUT)\n monitor=subprocess.run([sys.executable,str(base/'epoch-monitor.py'),str(out)],cwd=root,capture_output=True,text=True)\n (out/'epoch-monitor.log').write_text(monitor.stdout+monitor.stderr)\n code=p.wait(timeout=600)\n(out/'launcher.json').write_text(json.dumps({'command':cmd,'scenario_runner_pid':p.pid,'scenario_returncode':code,'monitor_returncode':monitor.returncode,'binary_sha256_before_launch':sha},indent=2)+'\\n')\nassert code==0 and monitor.returncode==0,(code,monitor.returncode)\nassert hashlib.sha256((root/'build/openmw').read_bytes()).hexdigest()==sha\nprint(json.dumps({'phase':phase,'passed':True,'epoch':json.loads((out/'process-epoch.json').read_text())},indent=2))\n"
+          "source": "from pathlib import Path\nimport subprocess,json,sys,shutil,hashlib\nroot=Path.cwd();base=root/'build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02';phase=sys.argv[1];assert phase in ('first','second');out=base/phase;out.mkdir(parents=True,exist_ok=False)\nmanifest=str(base/('manifest.json' if phase=='first' else 'continuation.json'))\nif True:\n source=base/'staged-input.omwsave'\n if phase=='second':\n  pristine=hashlib.sha256((base/'first/input-pristine.omwsave').read_bytes()).hexdigest()\n  changed=[candidate for candidate in (base/'first/userdata/saves').glob('*/*.omwsave') if hashlib.sha256(candidate.read_bytes()).hexdigest()!=pristine]\n  assert len(changed)==1,changed\n  source=changed[0]\n slot=out/'userdata/saves/M15Review/Quicksave.omwsave';slot.parent.mkdir(parents=True);shutil.copyfile(source,slot);shutil.copyfile(source,out/'input-pristine.omwsave')\ncmd=[sys.executable,'scripts/oblivion_compat.py','scenario',manifest,'--output',str(out),'--variable','openmw='+str(root/'build/openmw'),'--variable','resources='+str(root/'build/resources'),'--variable','stationary_fixture='+str(root/'build/oblivion-compat/m15/S4/native-stationary-matrix-seed0-cap60-01/fixture'),'--variable','oblivion_data=build/local/steam/steamapps/common/Oblivion/Data']\nassert json.loads((root/'build/oblivion-compat/m15/S4/native-loose-compound-sweep-normal-01/verification.json').read_text())['passed']\nsha=hashlib.sha256((root/'build/openmw').read_bytes()).hexdigest()\nassert sha==json.loads((base/'binary-pin.json').read_text())['sha256'], 'runtime binary differs from reviewed build'\nwith (out/'launcher.log').open('w') as log:\n p=subprocess.Popen(cmd,cwd=root,stdout=log,stderr=subprocess.STDOUT)\n monitor=subprocess.run([sys.executable,str(base/'epoch-monitor.py'),str(out)],cwd=root,capture_output=True,text=True)\n (out/'epoch-monitor.log').write_text(monitor.stdout+monitor.stderr)\n code=p.wait(timeout=600)\n(out/'launcher.json').write_text(json.dumps({'command':cmd,'scenario_runner_pid':p.pid,'scenario_returncode':code,'monitor_returncode':monitor.returncode,'binary_sha256_before_launch':sha},indent=2)+'\\n')\nassert code==0 and monitor.returncode==0,(code,monitor.returncode)\nassert hashlib.sha256((root/'build/openmw').read_bytes()).hexdigest()==sha\nprint(json.dumps({'phase':phase,'passed':True,'epoch':json.loads((out/'process-epoch.json').read_text())},indent=2))\n"
         },
         "epoch-monitor.py": {
           "path": "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/epoch-monitor.py",
           "sha256": "419c097fd272fd4c14ede7de8b0db1f78d2297638431f616808a055c97be9921",
-          "source": "from pathlib import Path\nimport time,json,sys,os,hashlib\nout=Path(sys.argv[1]).resolve();config=out/'config';deadline=time.monotonic()+120\nbinary=Path('/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw').resolve()\nwhile time.monotonic()<deadline:\n found=[]\n for p in Path('/proc').glob('[0-9]*'):\n  try:\n   if Path(os.readlink(p/'exe')).resolve()!=binary:continue\n   args=(p/'cmdline').read_bytes().split(b'\\0')\n   if str(config).encode() not in args or args[0]!=str(binary).encode():continue\n   stat=(p/'stat').read_text();fields=stat[stat.rfind(')')+2:].split()\n   found.append({'pid':int(p.name),'start_ticks':int(fields[19]),'clock_ticks_per_second':os.sysconf('SC_CLK_TCK'),'boot_id':Path('/proc/sys/kernel/random/boot_id').read_text().strip(),'command':[a.decode() for a in args if a],'executable_sha256':hashlib.sha256(binary.read_bytes()).hexdigest()})\n  except (FileNotFoundError,PermissionError,ProcessLookupError):continue\n if found:\n  assert len(found)==1,found\n  out.mkdir(parents=True,exist_ok=True);(out/'process-epoch.json').write_text(json.dumps(found[0],indent=2)+'\\n');print(json.dumps(found[0],indent=2));break\n time.sleep(.1)\nelse:raise RuntimeError('matching OpenMW process did not appear')\n"
+          "source": "from pathlib import Path\nimport time,json,sys,os,hashlib\nout=Path(sys.argv[1]).resolve();config=out/'config';deadline=time.monotonic()+120\nbinary=Path('build/openmw').resolve()\nwhile time.monotonic()<deadline:\n found=[]\n for p in Path('/proc').glob('[0-9]*'):\n  try:\n   if Path(os.readlink(p/'exe')).resolve()!=binary:continue\n   args=(p/'cmdline').read_bytes().split(b'\\0')\n   if str(config).encode() not in args or args[0]!=str(binary).encode():continue\n   stat=(p/'stat').read_text();fields=stat[stat.rfind(')')+2:].split()\n   found.append({'pid':int(p.name),'start_ticks':int(fields[19]),'clock_ticks_per_second':os.sysconf('SC_CLK_TCK'),'boot_id':Path('/proc/sys/kernel/random/boot_id').read_text().strip(),'command':[a.decode() for a in args if a],'executable_sha256':hashlib.sha256(binary.read_bytes()).hexdigest()})\n  except (FileNotFoundError,PermissionError,ProcessLookupError):continue\n if found:\n  assert len(found)==1,found\n  out.mkdir(parents=True,exist_ok=True);(out/'process-epoch.json').write_text(json.dumps(found[0],indent=2)+'\\n');print(json.dumps(found[0],indent=2));break\n time.sleep(.1)\nelse:raise RuntimeError('matching OpenMW process did not appear')\n"
         },
         "verify.py": {
           "path": "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/verify.py",
@@ -945,7 +945,7 @@
         "audit-extra-content.py": {
           "path": "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-normal-02/audit-extra-content.py",
           "sha256": "e198c383b0eeaab6be9b717272371d375f6cd3fd67cfd175bd3c2ed3d6bbc6cb",
-          "source": "from pathlib import Path\nimport json,hashlib,zlib,struct,sys,math\nroot=Path(__file__).resolve().parents[5];sys.path.insert(0,str(root))\nfrom scripts.tes4_runtime_state import load_save\np=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolve().parent\nsource=load_save(p/'staged-input.omwsave');original={v['key'] for v in source['references']}\nstates=[load_save(p/phase/'userdata/saves/M15Review/Quicksave.omwsave') for phase in ('first','second')]\nextras=[{v['key']:v for v in s['references'] if v['key'] not in original and not v['key'].startswith('dynamic:')} for s in states]\nwanted=set().union(*(set(int(k.rsplit(':',1)[1],16) for k in group) for group in extras))\nmaster=Path('/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm');data=master.read_bytes()\nassert hashlib.sha256(data).hexdigest()=='a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70'\nfound={};cells={}\ndef walk(start,end,cell=None,world=None):\n pos=start\n while pos<end:\n  tag=data[pos:pos+4];size=struct.unpack_from('<I',data,pos+4)[0]\n  if tag==b'GRUP':\n   label,typ=struct.unpack_from('<II',data,pos+8);walk(pos+20,pos+size,label if typ==6 else cell,label if typ==1 else world);pos+=size;continue\n  flags,form=struct.unpack_from('<II',data,pos+8)\n  if tag==b'CELL' or (form in wanted and tag in (b'REFR',b'ACHR',b'ACRE')):\n   body=data[pos+20:pos+20+size]\n   if flags&0x40000:\n    length=struct.unpack_from('<I',body)[0];body=zlib.decompress(body[4:]);assert len(body)==length\n   q=0;fields={};extended=None\n   while q<len(body):\n    st=body[q:q+4];n=struct.unpack_from('<H',body,q+4)[0];q+=6\n    if st==b'XXXX':extended=struct.unpack_from('<I',body,q)[0];q+=n;continue\n    if extended is not None:n=extended;extended=None\n    fields[st]=body[q:q+n];q+=n\n   assert q==len(body)\n   if tag==b'CELL':\n    cells[form]={'world':world,'flags':flags,'interior':bool(fields[b'DATA'][0]&1),'coordinates':struct.unpack('<ii',fields[b'XCLC'][:8]) if b'XCLC' in fields else None}\n   else:\n    assert cell is not None\n    found[form]={'base':struct.unpack('<I',fields[b'NAME'])[0],'cell':cell,'world':world,'flags':flags,'tag':tag.decode(),'position':struct.unpack('<6f',fields[b'DATA'])}\n  pos+=20+size\n assert pos==end\nwalk(0,len(data));assert found.keys()==wanted\nrows=[];resolved=[]\nfor phase,group in zip(('first','second'),extras):\n for key,ref in group.items():\n  assert key.startswith('content:oblivion.esm:')\n  native=found[int(key.rsplit(':',1)[1],16)]\n  assert ref['base']==f\"content:oblivion.esm:{native['base']:06x}\"\n  if ref['cell']!=f\"content:oblivion.esm:{native['cell']:06x}\":\n   assert native['tag']=='REFR' and native['flags']&0x400\n   parent=cells[native['cell']];assert parent['flags']&0x400 and not parent['interior']\n   assert ref['cell'].startswith('content:oblivion.esm:')\n   target_id=int(ref['cell'].rsplit(':',1)[1],16);target=cells[target_id]\n   assert native['world'] is not None and parent['world']==native['world']==target['world']\n   assert not target['interior'] and not target['flags']&0x400\n   assert all(math.isfinite(x) for x in native['position'])\n   assert ref['position'][:3]==list(native['position'][:3])\n   physical_cell=tuple(math.floor(v/4096) for v in native['position'][:2]);assert target['coordinates']==physical_cell\n   resolved.append({'phase':phase,'reference':key,'base':ref['base'],'world':f\"content:oblivion.esm:{native['world']:06x}\",'persistent_storage_cell':f\"content:oblivion.esm:{native['cell']:06x}\",'saved_physical_cell':ref['cell'],'coordinates':physical_cell,'unchanged_master_position':native['position'][:3]})\n rows.append({'count':len(group),'identity_base_cell_sha256':hashlib.sha256(json.dumps(sorted((k,r['base'],r['cell']) for k,r in group.items()),separators=(',',':')).encode()).hexdigest()})\nr={'passed':True,'master_sha256':hashlib.sha256(data).hexdigest(),'counts':rows,'persistent_exterior_references':resolved,'scope':'Every added content reference has original master identity/base and parent CELL, or independently verified persistent exterior storage: original unchanged position resolves by floor(x/4096),floor(y/4096) to saved physical CELL in the same original worldspace. Both REFR and parent CELL must carry Persistent; target CELL must be nonpersistent exterior. Exactly one dynamic native-reference is checked separately. No unchanged whole-world cache-size claim.'}\n(p/'extra-content-reference-audit.json').write_text(json.dumps(r,indent=2)+'\\n');print(json.dumps(r))\n"
+          "source": "from pathlib import Path\nimport json,hashlib,zlib,struct,sys,math\nroot=Path(__file__).resolve().parents[5];sys.path.insert(0,str(root))\nfrom scripts.tes4_runtime_state import load_save\np=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolve().parent\nsource=load_save(p/'staged-input.omwsave');original={v['key'] for v in source['references']}\nstates=[load_save(p/phase/'userdata/saves/M15Review/Quicksave.omwsave') for phase in ('first','second')]\nextras=[{v['key']:v for v in s['references'] if v['key'] not in original and not v['key'].startswith('dynamic:')} for s in states]\nwanted=set().union(*(set(int(k.rsplit(':',1)[1],16) for k in group) for group in extras))\nmaster=Path('build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm');data=master.read_bytes()\nassert hashlib.sha256(data).hexdigest()=='a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70'\nfound={};cells={}\ndef walk(start,end,cell=None,world=None):\n pos=start\n while pos<end:\n  tag=data[pos:pos+4];size=struct.unpack_from('<I',data,pos+4)[0]\n  if tag==b'GRUP':\n   label,typ=struct.unpack_from('<II',data,pos+8);walk(pos+20,pos+size,label if typ==6 else cell,label if typ==1 else world);pos+=size;continue\n  flags,form=struct.unpack_from('<II',data,pos+8)\n  if tag==b'CELL' or (form in wanted and tag in (b'REFR',b'ACHR',b'ACRE')):\n   body=data[pos+20:pos+20+size]\n   if flags&0x40000:\n    length=struct.unpack_from('<I',body)[0];body=zlib.decompress(body[4:]);assert len(body)==length\n   q=0;fields={};extended=None\n   while q<len(body):\n    st=body[q:q+4];n=struct.unpack_from('<H',body,q+4)[0];q+=6\n    if st==b'XXXX':extended=struct.unpack_from('<I',body,q)[0];q+=n;continue\n    if extended is not None:n=extended;extended=None\n    fields[st]=body[q:q+n];q+=n\n   assert q==len(body)\n   if tag==b'CELL':\n    cells[form]={'world':world,'flags':flags,'interior':bool(fields[b'DATA'][0]&1),'coordinates':struct.unpack('<ii',fields[b'XCLC'][:8]) if b'XCLC' in fields else None}\n   else:\n    assert cell is not None\n    found[form]={'base':struct.unpack('<I',fields[b'NAME'])[0],'cell':cell,'world':world,'flags':flags,'tag':tag.decode(),'position':struct.unpack('<6f',fields[b'DATA'])}\n  pos+=20+size\n assert pos==end\nwalk(0,len(data));assert found.keys()==wanted\nrows=[];resolved=[]\nfor phase,group in zip(('first','second'),extras):\n for key,ref in group.items():\n  assert key.startswith('content:oblivion.esm:')\n  native=found[int(key.rsplit(':',1)[1],16)]\n  assert ref['base']==f\"content:oblivion.esm:{native['base']:06x}\"\n  if ref['cell']!=f\"content:oblivion.esm:{native['cell']:06x}\":\n   assert native['tag']=='REFR' and native['flags']&0x400\n   parent=cells[native['cell']];assert parent['flags']&0x400 and not parent['interior']\n   assert ref['cell'].startswith('content:oblivion.esm:')\n   target_id=int(ref['cell'].rsplit(':',1)[1],16);target=cells[target_id]\n   assert native['world'] is not None and parent['world']==native['world']==target['world']\n   assert not target['interior'] and not target['flags']&0x400\n   assert all(math.isfinite(x) for x in native['position'])\n   assert ref['position'][:3]==list(native['position'][:3])\n   physical_cell=tuple(math.floor(v/4096) for v in native['position'][:2]);assert target['coordinates']==physical_cell\n   resolved.append({'phase':phase,'reference':key,'base':ref['base'],'world':f\"content:oblivion.esm:{native['world']:06x}\",'persistent_storage_cell':f\"content:oblivion.esm:{native['cell']:06x}\",'saved_physical_cell':ref['cell'],'coordinates':physical_cell,'unchanged_master_position':native['position'][:3]})\n rows.append({'count':len(group),'identity_base_cell_sha256':hashlib.sha256(json.dumps(sorted((k,r['base'],r['cell']) for k,r in group.items()),separators=(',',':')).encode()).hexdigest()})\nr={'passed':True,'master_sha256':hashlib.sha256(data).hexdigest(),'counts':rows,'persistent_exterior_references':resolved,'scope':'Every added content reference has original master identity/base and parent CELL, or independently verified persistent exterior storage: original unchanged position resolves by floor(x/4096),floor(y/4096) to saved physical CELL in the same original worldspace. Both REFR and parent CELL must carry Persistent; target CELL must be nonpersistent exterior. Exactly one dynamic native-reference is checked separately. No unchanged whole-world cache-size claim.'}\n(p/'extra-content-reference-audit.json').write_text(json.dumps(r,indent=2)+'\\n');print(json.dumps(r))\n"
         }
       },
       "captured_mixer_pcm": [
@@ -1023,12 +1023,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/first/config",
+              "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ae1e3fee5982021f27afe759c51bdeffaaedbf11e1879535aa3f742821d628c6"
           },
@@ -1038,12 +1038,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/second/config",
+              "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "ae1e3fee5982021f27afe759c51bdeffaaedbf11e1879535aa3f742821d628c6"
           }
@@ -1541,12 +1541,12 @@
         "launcher.py": {
           "path": "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/launcher.py",
           "sha256": "638adfd77d546328ca00213619c17c4855ab8ecde447e16b7c50c0ee9aa482a0",
-          "source": "from pathlib import Path\nimport subprocess,json,sys,shutil,hashlib\nroot=Path('/home/maciek/openmw-oblivion/openmw-oblivion');base=root/'build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02';phase=sys.argv[1];assert phase in ('first','second');out=base/phase;out.mkdir(parents=True,exist_ok=False)\nmanifest=str(base/('manifest.json' if phase=='first' else 'continuation.json'))\nif True:\n source=base/'staged-input.omwsave'\n if phase=='second':\n  pristine=hashlib.sha256((base/'first/input-pristine.omwsave').read_bytes()).hexdigest()\n  changed=[candidate for candidate in (base/'first/userdata/saves').glob('*/*.omwsave') if hashlib.sha256(candidate.read_bytes()).hexdigest()!=pristine]\n  assert len(changed)==1,changed\n  source=changed[0]\n slot=out/'userdata/saves/M15Review/Quicksave.omwsave';slot.parent.mkdir(parents=True);shutil.copyfile(source,slot);shutil.copyfile(source,out/'input-pristine.omwsave')\ncmd=[sys.executable,'scripts/oblivion_compat.py','scenario',manifest,'--output',str(out),'--variable','openmw='+str(root/'build/m15-sanitize/openmw'),'--variable','resources='+str(root/'build/resources'),'--variable','stationary_fixture='+str(root/'build/oblivion-compat/m15/S4/native-stationary-matrix-seed0-cap60-01/fixture'),'--variable','oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data']\nassert json.loads((root/'build/oblivion-compat/m15/S4/native-loose-compound-sweep-sanitized-02/verification.json').read_text())['passed']\nsha=hashlib.sha256((root/'build/m15-sanitize/openmw').read_bytes()).hexdigest()\nassert sha==json.loads((base/'binary-pin.json').read_text())['sha256'], 'runtime binary differs from reviewed build'\nwith (out/'launcher.log').open('w') as log:\n p=subprocess.Popen(cmd,cwd=root,stdout=log,stderr=subprocess.STDOUT)\n monitor=subprocess.run([sys.executable,str(base/'epoch-monitor.py'),str(out)],cwd=root,capture_output=True,text=True)\n (out/'epoch-monitor.log').write_text(monitor.stdout+monitor.stderr)\n code=p.wait(timeout=600)\n(out/'launcher.json').write_text(json.dumps({'command':cmd,'scenario_runner_pid':p.pid,'scenario_returncode':code,'monitor_returncode':monitor.returncode,'binary_sha256_before_launch':sha},indent=2)+'\\n')\nassert code==0 and monitor.returncode==0,(code,monitor.returncode)\nassert hashlib.sha256((root/'build/m15-sanitize/openmw').read_bytes()).hexdigest()==sha\nprint(json.dumps({'phase':phase,'passed':True,'epoch':json.loads((out/'process-epoch.json').read_text())},indent=2))\n"
+          "source": "from pathlib import Path\nimport subprocess,json,sys,shutil,hashlib\nroot=Path.cwd();base=root/'build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02';phase=sys.argv[1];assert phase in ('first','second');out=base/phase;out.mkdir(parents=True,exist_ok=False)\nmanifest=str(base/('manifest.json' if phase=='first' else 'continuation.json'))\nif True:\n source=base/'staged-input.omwsave'\n if phase=='second':\n  pristine=hashlib.sha256((base/'first/input-pristine.omwsave').read_bytes()).hexdigest()\n  changed=[candidate for candidate in (base/'first/userdata/saves').glob('*/*.omwsave') if hashlib.sha256(candidate.read_bytes()).hexdigest()!=pristine]\n  assert len(changed)==1,changed\n  source=changed[0]\n slot=out/'userdata/saves/M15Review/Quicksave.omwsave';slot.parent.mkdir(parents=True);shutil.copyfile(source,slot);shutil.copyfile(source,out/'input-pristine.omwsave')\ncmd=[sys.executable,'scripts/oblivion_compat.py','scenario',manifest,'--output',str(out),'--variable','openmw='+str(root/'build/m15-sanitize/openmw'),'--variable','resources='+str(root/'build/resources'),'--variable','stationary_fixture='+str(root/'build/oblivion-compat/m15/S4/native-stationary-matrix-seed0-cap60-01/fixture'),'--variable','oblivion_data=build/local/steam/steamapps/common/Oblivion/Data']\nassert json.loads((root/'build/oblivion-compat/m15/S4/native-loose-compound-sweep-sanitized-02/verification.json').read_text())['passed']\nsha=hashlib.sha256((root/'build/m15-sanitize/openmw').read_bytes()).hexdigest()\nassert sha==json.loads((base/'binary-pin.json').read_text())['sha256'], 'runtime binary differs from reviewed build'\nwith (out/'launcher.log').open('w') as log:\n p=subprocess.Popen(cmd,cwd=root,stdout=log,stderr=subprocess.STDOUT)\n monitor=subprocess.run([sys.executable,str(base/'epoch-monitor.py'),str(out)],cwd=root,capture_output=True,text=True)\n (out/'epoch-monitor.log').write_text(monitor.stdout+monitor.stderr)\n code=p.wait(timeout=600)\n(out/'launcher.json').write_text(json.dumps({'command':cmd,'scenario_runner_pid':p.pid,'scenario_returncode':code,'monitor_returncode':monitor.returncode,'binary_sha256_before_launch':sha},indent=2)+'\\n')\nassert code==0 and monitor.returncode==0,(code,monitor.returncode)\nassert hashlib.sha256((root/'build/m15-sanitize/openmw').read_bytes()).hexdigest()==sha\nprint(json.dumps({'phase':phase,'passed':True,'epoch':json.loads((out/'process-epoch.json').read_text())},indent=2))\n"
         },
         "epoch-monitor.py": {
           "path": "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/epoch-monitor.py",
           "sha256": "ebc88b8b927d12805f5b564e48a676c011f698bb91777c12c40971a23fe55652",
-          "source": "from pathlib import Path\nimport time,json,sys,os,hashlib\nout=Path(sys.argv[1]).resolve();config=out/'config';deadline=time.monotonic()+120\nbinary=Path('/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw').resolve()\nwhile time.monotonic()<deadline:\n found=[]\n for p in Path('/proc').glob('[0-9]*'):\n  try:\n   if Path(os.readlink(p/'exe')).resolve()!=binary:continue\n   args=(p/'cmdline').read_bytes().split(b'\\0')\n   if str(config).encode() not in args or args[0]!=str(binary).encode():continue\n   stat=(p/'stat').read_text();fields=stat[stat.rfind(')')+2:].split()\n   found.append({'pid':int(p.name),'start_ticks':int(fields[19]),'clock_ticks_per_second':os.sysconf('SC_CLK_TCK'),'boot_id':Path('/proc/sys/kernel/random/boot_id').read_text().strip(),'command':[a.decode() for a in args if a],'executable_sha256':hashlib.sha256(binary.read_bytes()).hexdigest()})\n  except (FileNotFoundError,PermissionError,ProcessLookupError):continue\n if found:\n  assert len(found)==1,found\n  out.mkdir(parents=True,exist_ok=True);(out/'process-epoch.json').write_text(json.dumps(found[0],indent=2)+'\\n');print(json.dumps(found[0],indent=2));break\n time.sleep(.1)\nelse:raise RuntimeError('matching OpenMW process did not appear')\n"
+          "source": "from pathlib import Path\nimport time,json,sys,os,hashlib\nout=Path(sys.argv[1]).resolve();config=out/'config';deadline=time.monotonic()+120\nbinary=Path('build/m15-sanitize/openmw').resolve()\nwhile time.monotonic()<deadline:\n found=[]\n for p in Path('/proc').glob('[0-9]*'):\n  try:\n   if Path(os.readlink(p/'exe')).resolve()!=binary:continue\n   args=(p/'cmdline').read_bytes().split(b'\\0')\n   if str(config).encode() not in args or args[0]!=str(binary).encode():continue\n   stat=(p/'stat').read_text();fields=stat[stat.rfind(')')+2:].split()\n   found.append({'pid':int(p.name),'start_ticks':int(fields[19]),'clock_ticks_per_second':os.sysconf('SC_CLK_TCK'),'boot_id':Path('/proc/sys/kernel/random/boot_id').read_text().strip(),'command':[a.decode() for a in args if a],'executable_sha256':hashlib.sha256(binary.read_bytes()).hexdigest()})\n  except (FileNotFoundError,PermissionError,ProcessLookupError):continue\n if found:\n  assert len(found)==1,found\n  out.mkdir(parents=True,exist_ok=True);(out/'process-epoch.json').write_text(json.dumps(found[0],indent=2)+'\\n');print(json.dumps(found[0],indent=2));break\n time.sleep(.1)\nelse:raise RuntimeError('matching OpenMW process did not appear')\n"
         },
         "verify.py": {
           "path": "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/verify.py",
@@ -1556,7 +1556,7 @@
         "audit-extra-content.py": {
           "path": "build/oblivion-compat/m15/S4/native-defensive-npc-break-runtime-sanitized-02/audit-extra-content.py",
           "sha256": "e198c383b0eeaab6be9b717272371d375f6cd3fd67cfd175bd3c2ed3d6bbc6cb",
-          "source": "from pathlib import Path\nimport json,hashlib,zlib,struct,sys,math\nroot=Path(__file__).resolve().parents[5];sys.path.insert(0,str(root))\nfrom scripts.tes4_runtime_state import load_save\np=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolve().parent\nsource=load_save(p/'staged-input.omwsave');original={v['key'] for v in source['references']}\nstates=[load_save(p/phase/'userdata/saves/M15Review/Quicksave.omwsave') for phase in ('first','second')]\nextras=[{v['key']:v for v in s['references'] if v['key'] not in original and not v['key'].startswith('dynamic:')} for s in states]\nwanted=set().union(*(set(int(k.rsplit(':',1)[1],16) for k in group) for group in extras))\nmaster=Path('/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm');data=master.read_bytes()\nassert hashlib.sha256(data).hexdigest()=='a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70'\nfound={};cells={}\ndef walk(start,end,cell=None,world=None):\n pos=start\n while pos<end:\n  tag=data[pos:pos+4];size=struct.unpack_from('<I',data,pos+4)[0]\n  if tag==b'GRUP':\n   label,typ=struct.unpack_from('<II',data,pos+8);walk(pos+20,pos+size,label if typ==6 else cell,label if typ==1 else world);pos+=size;continue\n  flags,form=struct.unpack_from('<II',data,pos+8)\n  if tag==b'CELL' or (form in wanted and tag in (b'REFR',b'ACHR',b'ACRE')):\n   body=data[pos+20:pos+20+size]\n   if flags&0x40000:\n    length=struct.unpack_from('<I',body)[0];body=zlib.decompress(body[4:]);assert len(body)==length\n   q=0;fields={};extended=None\n   while q<len(body):\n    st=body[q:q+4];n=struct.unpack_from('<H',body,q+4)[0];q+=6\n    if st==b'XXXX':extended=struct.unpack_from('<I',body,q)[0];q+=n;continue\n    if extended is not None:n=extended;extended=None\n    fields[st]=body[q:q+n];q+=n\n   assert q==len(body)\n   if tag==b'CELL':\n    cells[form]={'world':world,'flags':flags,'interior':bool(fields[b'DATA'][0]&1),'coordinates':struct.unpack('<ii',fields[b'XCLC'][:8]) if b'XCLC' in fields else None}\n   else:\n    assert cell is not None\n    found[form]={'base':struct.unpack('<I',fields[b'NAME'])[0],'cell':cell,'world':world,'flags':flags,'tag':tag.decode(),'position':struct.unpack('<6f',fields[b'DATA'])}\n  pos+=20+size\n assert pos==end\nwalk(0,len(data));assert found.keys()==wanted\nrows=[];resolved=[]\nfor phase,group in zip(('first','second'),extras):\n for key,ref in group.items():\n  assert key.startswith('content:oblivion.esm:')\n  native=found[int(key.rsplit(':',1)[1],16)]\n  assert ref['base']==f\"content:oblivion.esm:{native['base']:06x}\"\n  if ref['cell']!=f\"content:oblivion.esm:{native['cell']:06x}\":\n   assert native['tag']=='REFR' and native['flags']&0x400\n   parent=cells[native['cell']];assert parent['flags']&0x400 and not parent['interior']\n   assert ref['cell'].startswith('content:oblivion.esm:')\n   target_id=int(ref['cell'].rsplit(':',1)[1],16);target=cells[target_id]\n   assert native['world'] is not None and parent['world']==native['world']==target['world']\n   assert not target['interior'] and not target['flags']&0x400\n   assert all(math.isfinite(x) for x in native['position'])\n   assert ref['position'][:3]==list(native['position'][:3])\n   physical_cell=tuple(math.floor(v/4096) for v in native['position'][:2]);assert target['coordinates']==physical_cell\n   resolved.append({'phase':phase,'reference':key,'base':ref['base'],'world':f\"content:oblivion.esm:{native['world']:06x}\",'persistent_storage_cell':f\"content:oblivion.esm:{native['cell']:06x}\",'saved_physical_cell':ref['cell'],'coordinates':physical_cell,'unchanged_master_position':native['position'][:3]})\n rows.append({'count':len(group),'identity_base_cell_sha256':hashlib.sha256(json.dumps(sorted((k,r['base'],r['cell']) for k,r in group.items()),separators=(',',':')).encode()).hexdigest()})\nr={'passed':True,'master_sha256':hashlib.sha256(data).hexdigest(),'counts':rows,'persistent_exterior_references':resolved,'scope':'Every added content reference has original master identity/base and parent CELL, or independently verified persistent exterior storage: original unchanged position resolves by floor(x/4096),floor(y/4096) to saved physical CELL in the same original worldspace. Both REFR and parent CELL must carry Persistent; target CELL must be nonpersistent exterior. Exactly one dynamic native-reference is checked separately. No unchanged whole-world cache-size claim.'}\n(p/'extra-content-reference-audit.json').write_text(json.dumps(r,indent=2)+'\\n');print(json.dumps(r))\n"
+          "source": "from pathlib import Path\nimport json,hashlib,zlib,struct,sys,math\nroot=Path(__file__).resolve().parents[5];sys.path.insert(0,str(root))\nfrom scripts.tes4_runtime_state import load_save\np=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolve().parent\nsource=load_save(p/'staged-input.omwsave');original={v['key'] for v in source['references']}\nstates=[load_save(p/phase/'userdata/saves/M15Review/Quicksave.omwsave') for phase in ('first','second')]\nextras=[{v['key']:v for v in s['references'] if v['key'] not in original and not v['key'].startswith('dynamic:')} for s in states]\nwanted=set().union(*(set(int(k.rsplit(':',1)[1],16) for k in group) for group in extras))\nmaster=Path('build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm');data=master.read_bytes()\nassert hashlib.sha256(data).hexdigest()=='a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70'\nfound={};cells={}\ndef walk(start,end,cell=None,world=None):\n pos=start\n while pos<end:\n  tag=data[pos:pos+4];size=struct.unpack_from('<I',data,pos+4)[0]\n  if tag==b'GRUP':\n   label,typ=struct.unpack_from('<II',data,pos+8);walk(pos+20,pos+size,label if typ==6 else cell,label if typ==1 else world);pos+=size;continue\n  flags,form=struct.unpack_from('<II',data,pos+8)\n  if tag==b'CELL' or (form in wanted and tag in (b'REFR',b'ACHR',b'ACRE')):\n   body=data[pos+20:pos+20+size]\n   if flags&0x40000:\n    length=struct.unpack_from('<I',body)[0];body=zlib.decompress(body[4:]);assert len(body)==length\n   q=0;fields={};extended=None\n   while q<len(body):\n    st=body[q:q+4];n=struct.unpack_from('<H',body,q+4)[0];q+=6\n    if st==b'XXXX':extended=struct.unpack_from('<I',body,q)[0];q+=n;continue\n    if extended is not None:n=extended;extended=None\n    fields[st]=body[q:q+n];q+=n\n   assert q==len(body)\n   if tag==b'CELL':\n    cells[form]={'world':world,'flags':flags,'interior':bool(fields[b'DATA'][0]&1),'coordinates':struct.unpack('<ii',fields[b'XCLC'][:8]) if b'XCLC' in fields else None}\n   else:\n    assert cell is not None\n    found[form]={'base':struct.unpack('<I',fields[b'NAME'])[0],'cell':cell,'world':world,'flags':flags,'tag':tag.decode(),'position':struct.unpack('<6f',fields[b'DATA'])}\n  pos+=20+size\n assert pos==end\nwalk(0,len(data));assert found.keys()==wanted\nrows=[];resolved=[]\nfor phase,group in zip(('first','second'),extras):\n for key,ref in group.items():\n  assert key.startswith('content:oblivion.esm:')\n  native=found[int(key.rsplit(':',1)[1],16)]\n  assert ref['base']==f\"content:oblivion.esm:{native['base']:06x}\"\n  if ref['cell']!=f\"content:oblivion.esm:{native['cell']:06x}\":\n   assert native['tag']=='REFR' and native['flags']&0x400\n   parent=cells[native['cell']];assert parent['flags']&0x400 and not parent['interior']\n   assert ref['cell'].startswith('content:oblivion.esm:')\n   target_id=int(ref['cell'].rsplit(':',1)[1],16);target=cells[target_id]\n   assert native['world'] is not None and parent['world']==native['world']==target['world']\n   assert not target['interior'] and not target['flags']&0x400\n   assert all(math.isfinite(x) for x in native['position'])\n   assert ref['position'][:3]==list(native['position'][:3])\n   physical_cell=tuple(math.floor(v/4096) for v in native['position'][:2]);assert target['coordinates']==physical_cell\n   resolved.append({'phase':phase,'reference':key,'base':ref['base'],'world':f\"content:oblivion.esm:{native['world']:06x}\",'persistent_storage_cell':f\"content:oblivion.esm:{native['cell']:06x}\",'saved_physical_cell':ref['cell'],'coordinates':physical_cell,'unchanged_master_position':native['position'][:3]})\n rows.append({'count':len(group),'identity_base_cell_sha256':hashlib.sha256(json.dumps(sorted((k,r['base'],r['cell']) for k,r in group.items()),separators=(',',':')).encode()).hexdigest()})\nr={'passed':True,'master_sha256':hashlib.sha256(data).hexdigest(),'counts':rows,'persistent_exterior_references':resolved,'scope':'Every added content reference has original master identity/base and parent CELL, or independently verified persistent exterior storage: original unchanged position resolves by floor(x/4096),floor(y/4096) to saved physical CELL in the same original worldspace. Both REFR and parent CELL must carry Persistent; target CELL must be nonpersistent exterior. Exactly one dynamic native-reference is checked separately. No unchanged whole-world cache-size claim.'}\n(p/'extra-content-reference-audit.json').write_text(json.dumps(r,indent=2)+'\\n');print(json.dumps(r))\n"
         }
       },
       "captured_mixer_pcm": [
@@ -3389,12 +3389,12 @@
       "clock_ticks_per_second": 100,
       "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
       "command": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "build/m15-sanitize/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-01/first/config",
+        "build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-01/first/config",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
       ],
       "executable_sha256": "ae1e3fee5982021f27afe759c51bdeffaaedbf11e1879535aa3f742821d628c6"
     }
@@ -3454,12 +3454,12 @@
       "clock_ticks_per_second": 100,
       "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
       "command": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "build/m15-sanitize/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-02/first/config",
+        "build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-02/first/config",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-02/first/userdata/saves/M15Review/Quicksave.omwsave"
       ],
       "executable_sha256": "ae1e3fee5982021f27afe759c51bdeffaaedbf11e1879535aa3f742821d628c6"
     },
@@ -3468,17 +3468,17 @@
         "/usr/bin/python3",
         "scripts/oblivion_compat.py",
         "scenario",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-02/manifest.json",
+        "build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-02/manifest.json",
         "--output",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-02/first",
+        "build/oblivion-compat/m15/S4/native-defensive-npc-break-floor-visual-sanitized-02/first",
         "--variable",
-        "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "openmw=build/m15-sanitize/openmw",
         "--variable",
-        "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/resources",
+        "resources=build/resources",
         "--variable",
-        "stationary_fixture=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-stationary-matrix-seed0-cap60-01/fixture",
+        "stationary_fixture=build/oblivion-compat/m15/S4/native-stationary-matrix-seed0-cap60-01/fixture",
         "--variable",
-        "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data"
+        "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data"
       ],
       "scenario_runner_pid": 460138,
       "scenario_returncode": 0,

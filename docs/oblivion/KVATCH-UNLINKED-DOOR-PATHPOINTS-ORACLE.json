@@ -49,7 +49,7 @@
     "window_id": 37748739,
     "exe_sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6",
     "mapped_original_exe": [
-      "00400000-00401000 r-xp 00000000 00:25 2071952                            /home/maciek/.local/share/Steam/steamapps/common/Oblivion/Oblivion.exe"
+      "00400000-00401000 r-xp 00000000 00:25 2071952                            build/local/steam/steamapps/common/Oblivion/Oblivion.exe"
     ]
   },
   "cleanup": {

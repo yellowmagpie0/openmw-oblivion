@@ -98,7 +98,7 @@
   "bootstrap_stock_start": "4,16::ref=0x68451::side=east",
   "bootstrap_geometry": "Normal backward input to >=160 root distance; require range140..200, visible actor anchor and actual renderer center ray hitting stock horse. No position/camera setters.",
   "horse_lua_id": "0x1068451",
-  "current_source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/mount-interruption-normal-bootstrap-04/snapshots/save-29.omwsave",
+  "current_source": "build/oblivion-compat/m15/S4/mount-interruption-normal-bootstrap-04/snapshots/save-29.omwsave",
   "current_source_sha256": "b8647336778341d55602f48558e968e9f7a665d688648cd07b2f24808fb11857",
   "reference_actions": [
     {

@@ -422,11 +422,11 @@
     "skipped": 0,
     "parts": [
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nirnroot-use/integration-sanitized-actorbounds-01/verification.json",
+        "path": "build/oblivion-compat/nirnroot-use/integration-sanitized-actorbounds-01/verification.json",
         "tests": 11
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nirnroot-use/integration-sanitized-rest-01/verification.json",
+        "path": "build/oblivion-compat/nirnroot-use/integration-sanitized-rest-01/verification.json",
         "tests": 2269
       }
     ],
@@ -530,11 +530,11 @@
     "skipped": 0,
     "parts": [
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nirnroot-use/integration-sanitized-actorbounds-01/verification.json",
+        "path": "build/oblivion-compat/nirnroot-use/integration-sanitized-actorbounds-01/verification.json",
         "tests": 11
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/nirnroot-use/integration-sanitized-rest-01/verification.json",
+        "path": "build/oblivion-compat/nirnroot-use/integration-sanitized-rest-01/verification.json",
         "tests": 2269
       }
     ],

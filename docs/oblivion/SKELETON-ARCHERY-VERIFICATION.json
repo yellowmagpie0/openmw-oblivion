@@ -79,13 +79,13 @@
         "start_ticks": 206089568,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/normal-draw-final-01/config",
+          "build/oblivion-compat/skeleton-archery/normal-draw-final-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-recovery/normal-restart-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/iron-arrow-recovery/normal-restart-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "829d2a85099e77b0a17ab5adaa049a46d008dbe585f005358a3533fce88f01b0"
       },
@@ -113,13 +113,13 @@
         "start_ticks": 206098572,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/normal-release-final-01/config",
+          "build/oblivion-compat/skeleton-archery/normal-release-final-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/normal-draw-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/skeleton-archery/normal-draw-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "829d2a85099e77b0a17ab5adaa049a46d008dbe585f005358a3533fce88f01b0"
       },
@@ -152,13 +152,13 @@
         "start_ticks": 206105032,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/normal-impact-final-01/config",
+          "build/oblivion-compat/skeleton-archery/normal-impact-final-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/normal-release-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/skeleton-archery/normal-release-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "829d2a85099e77b0a17ab5adaa049a46d008dbe585f005358a3533fce88f01b0"
       },
@@ -191,13 +191,13 @@
         "start_ticks": 206501467,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/sanitized-draw-final-01/config",
+          "build/oblivion-compat/skeleton-archery/sanitized-draw-final-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-recovery/normal-restart-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/iron-arrow-recovery/normal-restart-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "402f7211cbb4a159d6439660be1f3cf6069bcc52238ae2cc31ec698d7aa21193"
       },
@@ -226,13 +226,13 @@
         "start_ticks": 206541927,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/sanitized-release-final-01/config",
+          "build/oblivion-compat/skeleton-archery/sanitized-release-final-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/sanitized-draw-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/skeleton-archery/sanitized-draw-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "402f7211cbb4a159d6439660be1f3cf6069bcc52238ae2cc31ec698d7aa21193"
       },
@@ -266,13 +266,13 @@
         "start_ticks": 206593663,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/sanitized-impact-final-01/config",
+          "build/oblivion-compat/skeleton-archery/sanitized-impact-final-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/sanitized-release-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/skeleton-archery/sanitized-release-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "402f7211cbb4a159d6439660be1f3cf6069bcc52238ae2cc31ec698d7aa21193"
       },
@@ -307,13 +307,13 @@
         "start_ticks": 206111406,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/normal-player-floor-regression-01/config",
+          "build/oblivion-compat/skeleton-archery/normal-player-floor-regression-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/voice-emperor/normal-expire-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/voice-emperor/normal-expire-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "829d2a85099e77b0a17ab5adaa049a46d008dbe585f005358a3533fce88f01b0"
       },
@@ -331,13 +331,13 @@
         "start_ticks": 206620533,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/skeleton-archery/sanitized-player-floor-regression-01/config",
+          "build/oblivion-compat/skeleton-archery/sanitized-player-floor-regression-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/voice-emperor/normal-expire-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/voice-emperor/normal-expire-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "402f7211cbb4a159d6439660be1f3cf6069bcc52238ae2cc31ec698d7aa21193"
       },

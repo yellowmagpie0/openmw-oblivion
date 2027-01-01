@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-combat-controller-authority-runtime-02/staged-input.omwsave",
+  "source": "build/oblivion-compat/m15/S4/native-combat-controller-authority-runtime-02/staged-input.omwsave",
   "source_sha256": "898bbc9c3ec6a1a95056852d318fa9fbc9735fa36d3258e2f09000b93a24673a",
   "runtime_schema": 68,
   "friend_hit_counters": {
@@ -59,7 +59,7 @@
   },
   "preregistration": {
     "scope": "Seeded current-controller ownership and counters followed by actual frame expiry, real F5 save, fresh-process continuation to expiry and a third fresh process reading zero. No contacts and no injected state after initial staging. Controller creation remains outside this course.",
-    "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-combat-controller-authority-runtime-02/staged-input.omwsave",
+    "source": "build/oblivion-compat/m15/S4/native-combat-controller-authority-runtime-02/staged-input.omwsave",
     "source_sha256": "898bbc9c3ec6a1a95056852d318fa9fbc9735fa36d3258e2f09000b93a24673a",
     "input_sha256": "e17f774b6fa22d25e79960e28d6110338cccffd3d4909c38c682913fc1ef8ab4",
     "declared_counters": {

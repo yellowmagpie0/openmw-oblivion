@@ -15,7 +15,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "components-tests",
               "-j",
@@ -27,7 +27,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+              "build/components-tests",
               "--gtest_list_tests"
             ],
             "log": "components-inventory.txt",
@@ -36,11 +36,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+              "build/components-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-stagger-slot0-adoption-normal-05/components.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-stagger-slot0-adoption-normal-05/components.xml"
             ],
             "log": "components.log",
             "returncode": 0,
@@ -50,7 +50,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "openmw",
               "openmw-tests",
@@ -64,7 +64,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -73,11 +73,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-stagger-slot0-adoption-normal-05/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-stagger-slot0-adoption-normal-05/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -145,7 +145,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "components-tests",
               "-j",
@@ -157,7 +157,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_list_tests"
             ],
             "log": "sanitize-inventory.txt",
@@ -166,11 +166,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+              "build/m15-sanitize/components-tests",
               "--gtest_filter=ESM4*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-stagger-slot0-adoption-sanitized-05/sanitize.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-stagger-slot0-adoption-sanitized-05/sanitize.xml"
             ],
             "log": "sanitize.log",
             "returncode": 0,
@@ -180,7 +180,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "openmw",
               "openmw-tests",
@@ -194,7 +194,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -203,11 +203,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-stagger-slot0-adoption-sanitized-05/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-stagger-slot0-adoption-sanitized-05/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -369,7 +369,7 @@
       "sha256": "acefe6f601a13a1967317447af21248ee73cad2b09dfddf8fdd4b5181b8ba5c8"
     },
     "binary": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+      "path": "build/m15-sanitize/openmw",
       "sha256": "227fe36f18d658b1e7717fc42ebaae56a042c51b8602b0df5cc6c3b6eab9bb7e"
     },
     "manifest": {
@@ -386,17 +386,17 @@
       "saves": [
         {
           "phase": "first",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-sanitized-01/first/snapshots/save-3.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-sanitized-01/first/snapshots/save-3.omwsave",
           "sha256": "71add1b543c4435dec287b5b840b71116febb2d508118828d725e2e6a1c11165"
         },
         {
           "phase": "first",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-sanitized-01/first/snapshots/save-4.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-sanitized-01/first/snapshots/save-4.omwsave",
           "sha256": "90efffa80be52be4c83931492903c3b9987b986d2f6c9df8dcf93bb3fb06bd72"
         },
         {
           "phase": "second",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-sanitized-01/second/snapshots/save-3.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-sanitized-01/second/snapshots/save-3.omwsave",
           "sha256": "fc3781261282fdf2fe27525eac2ac270f40331d16cb61a37e56f2f4cc38512e0"
         }
       ],
@@ -417,7 +417,7 @@
   },
   "rendered_regression": {
     "binary": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+      "path": "build/openmw",
       "sha256": "693663ca58ba9dd8a867ebec0213415ac70ee937595a135b6660f3053340dad6"
     },
     "manifest": {
@@ -446,17 +446,17 @@
       "saves": [
         {
           "phase": "first",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-normal-02/first/snapshots/save-3.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-normal-02/first/snapshots/save-3.omwsave",
           "sha256": "3221b06559518cf8d2760e529e7bc119b0a549974668a2e86b82ebd20ae738b4"
         },
         {
           "phase": "first",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-normal-02/first/snapshots/save-4.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-normal-02/first/snapshots/save-4.omwsave",
           "sha256": "2319775ab2c3d307752976ca14862462bb5b5098b0ccdb60fcf35c8c6ff02e76"
         },
         {
           "phase": "second",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-normal-02/second/snapshots/save-3.omwsave",
+          "save": "build/oblivion-compat/m15/S4/native-stagger-slot0-projection-runtime-normal-02/second/snapshots/save-3.omwsave",
           "sha256": "109e88ea275dde81ba77c4ed8fc7e94363b2983731b5b7adbbf9febb85633d85"
         }
       ],

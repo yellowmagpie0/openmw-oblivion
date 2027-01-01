@@ -96,7 +96,7 @@
       "path": "nif-traversal-projection-allocation-01/guard-verification.json",
       "report_sha256": "8f957fd05271e1cc99f2763b695ac327ac4ef580f77286d94e54f0df52a96bdd",
       "config": {
-        "binary": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+        "binary": "build/openmw-tests",
         "binary_sha256": "7516a7f8c66a3c8fc1f45c88084ef76c6b04b717ffe7526d9be875dde26a94f0",
         "main": 7942160,
         "guard": 40600000,
@@ -115,7 +115,7 @@
       "path": "nif-traversal-projection-allocation-02/setter-verification.json",
       "report_sha256": "39aaba61c95765db0167503a28e6a8f44302e0864b5505cdf695d71bb65a8499",
       "config": {
-        "binary": "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+        "binary": "build/components-tests",
         "binary_sha256": "ccdbc573f8d5411d1d341bf3f686939ef9dabcdb275247f153063ba6318638e1",
         "main": 6816608,
         "guard": 18338832,

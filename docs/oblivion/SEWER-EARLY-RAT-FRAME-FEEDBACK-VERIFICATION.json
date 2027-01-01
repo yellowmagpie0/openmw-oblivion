@@ -160,7 +160,7 @@
       "live": "live-3-6.json",
       "live_sha256": "5a6582ea1b0b7eea30e08668b47ba3e6408e96541d9ad0c8d4219aba9c3a53cf",
       "result": "committed",
-      "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/wall-frame-feedback-slow-06/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "save": "build/oblivion-compat/sewer-escape/wall-frame-feedback-slow-06/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "save_sha256": "58b844f084d310ad7bfb3be64ff486e94b64e12b4c0484d82c9e5ab1648af584",
       "target": "dynamic:player:0000000000000001"
     },

@@ -9,7 +9,7 @@
   "contract": "VILVERIN-LEVELLED-ACTORS-CONTRACT.json",
   "original_inputs": {
     "master": {
-      "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+      "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
       "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
     },
     "genuine_exterior_exit": {
@@ -186,13 +186,13 @@
         "start_ticks": 194003846,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-placement-03/config",
+          "build/oblivion-compat/vilverin/levelled-placement-03/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/shore-travel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin/shore-travel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "bc07bb5b775c019ea730c3e171e72254d10ac0d410917a0e138e836a4ef1d005"
       },
@@ -200,7 +200,7 @@
         "path": "build/oblivion-compat/vilverin/levelled-placement-03/loaded-libraries.json",
         "sha256": "972b1a51a9728b583915f9847776a39f618b627b9d4301810bceefc8ef2cf7e5"
       },
-      "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/shore-travel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "input_save": "build/oblivion-compat/vilverin/shore-travel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "input_sha256": "f91d300a78a6c02e99d5ee1e5b79c2c3495df820087ab2d00eb4287a1bcb67dd",
       "input_unchanged": true,
       "output_save": {
@@ -225,13 +225,13 @@
         "start_ticks": 194013230,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-restart-02/config",
+          "build/oblivion-compat/vilverin/levelled-restart-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-placement-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin/levelled-placement-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "bc07bb5b775c019ea730c3e171e72254d10ac0d410917a0e138e836a4ef1d005"
       },
@@ -239,7 +239,7 @@
         "path": "build/oblivion-compat/vilverin/levelled-restart-02/loaded-libraries.json",
         "sha256": "972b1a51a9728b583915f9847776a39f618b627b9d4301810bceefc8ef2cf7e5"
       },
-      "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-placement-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "input_save": "build/oblivion-compat/vilverin/levelled-placement-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "input_sha256": "05450f2c3d8d90f32ee5e160de77fd3d48495baceb93afa78a9a365b43eaa175",
       "input_unchanged": true,
       "output_save": {
@@ -264,13 +264,13 @@
         "start_ticks": 194050422,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-camp-approach-03/config",
+          "build/oblivion-compat/vilverin/levelled-camp-approach-03/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-restart-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin/levelled-restart-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "bc07bb5b775c019ea730c3e171e72254d10ac0d410917a0e138e836a4ef1d005"
       },
@@ -278,7 +278,7 @@
         "path": "build/oblivion-compat/vilverin/levelled-camp-approach-03/loaded-libraries.json",
         "sha256": "8f8dcdf7586dcdb0d3a125979c7cef148c18130c808b2ce4ceee4331e78de477"
       },
-      "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-restart-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "input_save": "build/oblivion-compat/vilverin/levelled-restart-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "input_sha256": "cad405bbac94b3cc0654a77db54f8353e074a4ee7cd18ed2516809be2a372572",
       "input_unchanged": true,
       "output_save": {
@@ -303,13 +303,13 @@
         "start_ticks": 194162257,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-encounter-restart-02/config",
+          "build/oblivion-compat/vilverin/levelled-encounter-restart-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "7ef0b8549d1210a9e80fa91e5c09bfe252abe366a8d42bb0b713b3c7369e1475"
       },
@@ -317,7 +317,7 @@
         "path": "build/oblivion-compat/vilverin/levelled-encounter-restart-02/loaded-libraries.json",
         "sha256": "371cc1aecfcac0f730dbb18a91fd0610ac6df62a1331596f956b3e02ed6202d6"
       },
-      "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "input_save": "build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "input_sha256": "cde38df830a31467b8af4f1ced5f91cee9ef4b5cf6175da5cbf88203adba14a0",
       "input_unchanged": true,
       "output_save": {
@@ -342,13 +342,13 @@
         "start_ticks": 194169783,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-encounter-restart-03/config",
+          "build/oblivion-compat/vilverin/levelled-encounter-restart-03/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-encounter-restart-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin/levelled-encounter-restart-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "7ef0b8549d1210a9e80fa91e5c09bfe252abe366a8d42bb0b713b3c7369e1475"
       },
@@ -356,7 +356,7 @@
         "path": "build/oblivion-compat/vilverin/levelled-encounter-restart-03/loaded-libraries.json",
         "sha256": "90369c827ff69f0893c277332c5b680fafa3d77e7ac624cc22b11af7dbaadc64"
       },
-      "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-encounter-restart-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "input_save": "build/oblivion-compat/vilverin/levelled-encounter-restart-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "input_sha256": "3065e1c66a1ee3a993ba8ccb4043a8867c33f5cfe402f72565581ddcf6378058",
       "input_unchanged": true,
       "output_save": {
@@ -381,13 +381,13 @@
         "start_ticks": 194281925,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-encounter-final-normal-01/config",
+          "build/oblivion-compat/vilverin/levelled-encounter-final-normal-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "6958ea2e4b8fbcf7390ba7f24960d7fd9f43baa3a81cf07cb3c58d3fbf384a49"
       },
@@ -395,7 +395,7 @@
         "path": "build/oblivion-compat/vilverin/levelled-encounter-final-normal-01/loaded-libraries.json",
         "sha256": "972b1a51a9728b583915f9847776a39f618b627b9d4301810bceefc8ef2cf7e5"
       },
-      "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "input_save": "build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "input_sha256": "cde38df830a31467b8af4f1ced5f91cee9ef4b5cf6175da5cbf88203adba14a0",
       "input_unchanged": true,
       "output_save": {
@@ -422,13 +422,13 @@
         "start_ticks": 194600481,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-sanitized-placement-02/config",
+          "build/oblivion-compat/vilverin/levelled-sanitized-placement-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/shore-travel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin/shore-travel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "ed51ec7f337df78f559e7cb5f04642e9ef5b2cbd43572564a3313b58cb4f5c2a"
       },
@@ -436,7 +436,7 @@
         "path": "build/oblivion-compat/vilverin/levelled-sanitized-placement-02/loaded-libraries.json",
         "sha256": "f11129221bf89634f0ae302b1c903288e838aa8768961e70f0b7351ac5cc3423"
       },
-      "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/shore-travel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "input_save": "build/oblivion-compat/vilverin/shore-travel-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "input_sha256": "f91d300a78a6c02e99d5ee1e5b79c2c3495df820087ab2d00eb4287a1bcb67dd",
       "input_unchanged": true,
       "output_save": {
@@ -461,13 +461,13 @@
         "start_ticks": 194655999,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-sanitized-restart-01/config",
+          "build/oblivion-compat/vilverin/levelled-sanitized-restart-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-sanitized-placement-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin/levelled-sanitized-placement-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "ed51ec7f337df78f559e7cb5f04642e9ef5b2cbd43572564a3313b58cb4f5c2a"
       },
@@ -475,7 +475,7 @@
         "path": "build/oblivion-compat/vilverin/levelled-sanitized-restart-01/loaded-libraries.json",
         "sha256": "a756dca10b9529e5d9a7f0765c9eb72fa0f13763a0b80805621a4c936c59f139"
       },
-      "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-sanitized-placement-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "input_save": "build/oblivion-compat/vilverin/levelled-sanitized-placement-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "input_sha256": "65b552e044d6c6d8a543babb9b4567751059dec659ace8be7ba5adbea957428b",
       "input_unchanged": true,
       "output_save": {
@@ -500,13 +500,13 @@
         "start_ticks": 194683934,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-sanitized-encounter-01/config",
+          "build/oblivion-compat/vilverin/levelled-sanitized-encounter-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ],
         "exe_sha256": "ed51ec7f337df78f559e7cb5f04642e9ef5b2cbd43572564a3313b58cb4f5c2a"
       },
@@ -514,7 +514,7 @@
         "path": "build/oblivion-compat/vilverin/levelled-sanitized-encounter-01/loaded-libraries.json",
         "sha256": "511cce4efe8a766537c27ecd10cdf459289ff0cd0e56b80672dadb839dc2619e"
       },
-      "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+      "input_save": "build/oblivion-compat/vilverin/levelled-camp-approach-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
       "input_sha256": "cde38df830a31467b8af4f1ced5f91cee9ef4b5cf6175da5cbf88203adba14a0",
       "input_unchanged": true,
       "output_save": {

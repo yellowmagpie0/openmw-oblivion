@@ -6,7 +6,7 @@
   "runtime_sha256": "eddf9a70e18fdb54b1706ded01b53dc8ba119ca433a4205527d2b4684774177d",
   "entry": {
     "passed": true,
-    "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/shaman-active-combat-01/retained-saves/3-0004-Quicksave.omwsave",
+    "source_save": "build/oblivion-compat/sewer-escape/shaman-active-combat-01/retained-saves/3-0004-Quicksave.omwsave",
     "source_save_sha256": "f310263873ede63f8526d621e1d73b208f806ff6c8f108c59d4b81c45a3bc45b",
     "whole_state_restore": true,
     "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -72,7 +72,7 @@
   "saves": [
     {
       "sequence": 3,
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/post-shaman-route-01/retained-saves/3-0003-Quicksave.omwsave",
+      "archive": "build/oblivion-compat/sewer-escape/post-shaman-route-01/retained-saves/3-0003-Quicksave.omwsave",
       "save_sha256": "0165289bde88f60e7a2641187b10f00099b5cf819683e9024a9b44e2b81a6e23",
       "native_sha256": "2e54a6cecd94c236faa2e5b2640310e2931eb6a2cfa8cd068acdfcfe6ba12158",
       "parsed_save_equals_native_snapshot": true,
@@ -82,7 +82,7 @@
     },
     {
       "sequence": 4,
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/post-shaman-route-01/retained-saves/3-0004-Quicksave.omwsave",
+      "archive": "build/oblivion-compat/sewer-escape/post-shaman-route-01/retained-saves/3-0004-Quicksave.omwsave",
       "save_sha256": "c9755875ed3866f15d7290fcef00a68eb147dd027c321dd8c3996439d8b59a26",
       "native_sha256": "bf57770c639f54790500de36fe6064f51d2a7e5c5df22ce1456b136ec3ec8294",
       "parsed_save_equals_native_snapshot": true,
@@ -92,7 +92,7 @@
     },
     {
       "sequence": 5,
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/post-shaman-route-01/retained-saves/3-0005-Quicksave.omwsave",
+      "archive": "build/oblivion-compat/sewer-escape/post-shaman-route-01/retained-saves/3-0005-Quicksave.omwsave",
       "save_sha256": "e1f5ca4b553b0b4efeb7d415848d5528f35f8e305c5a116eb44d3632aa047dc0",
       "native_sha256": "f70a74be7629d57a0058df34e010ddbf02ed8e3da1332745153d030f76952a74",
       "parsed_save_equals_native_snapshot": true,

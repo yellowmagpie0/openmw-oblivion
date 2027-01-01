@@ -174,7 +174,7 @@
     }
   },
   "native_ini_defaults": {
-    "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Oblivion_default.ini",
+    "path": "build/local/steam/steamapps/common/Oblivion/Oblivion_default.ini",
     "sha256": "1111363369502f4d3546435878b61b7744512b5e817c120796d4c8c8fd4a5f1a",
     "fAnimationDefaultBlend": 0.1,
     "fAnimationMult": 1.0,
@@ -272,12 +272,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reaction-controller-third-person-normal-03/first/config",
+              "build/oblivion-compat/m15/S4/native-reaction-controller-third-person-normal-03/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reaction-controller-third-person-normal-03/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-reaction-controller-third-person-normal-03/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "cd72c05cf0f5c87cfb074ea4e0b959bdae6ff2ef18315b261df53cafe497158f"
           },
@@ -287,12 +287,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reaction-controller-third-person-normal-03/second/config",
+              "build/oblivion-compat/m15/S4/native-reaction-controller-third-person-normal-03/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reaction-controller-third-person-normal-03/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-reaction-controller-third-person-normal-03/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "cd72c05cf0f5c87cfb074ea4e0b959bdae6ff2ef18315b261df53cafe497158f"
           }
@@ -304,7 +304,7 @@
         "health_actor_count": 9,
         "camera_first_person": false,
         "binary_pin": {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "path": "build/openmw",
           "sha256": "cd72c05cf0f5c87cfb074ea4e0b959bdae6ff2ef18315b261df53cafe497158f"
         },
         "verifier_sha256": "bd5805f19a8057be3ae8522b8026b09eac3a9f3804d4dabace5ef10a6e1ebdb6",
@@ -420,12 +420,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reaction-controller-third-person-sanitized-02/first/config",
+              "build/oblivion-compat/m15/S4/native-reaction-controller-third-person-sanitized-02/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reaction-controller-third-person-sanitized-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-reaction-controller-third-person-sanitized-02/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "331c39be5a1bab1a9c73e84da333086d772b3a13701ed3b30397b35acf14e4fc"
           },
@@ -435,12 +435,12 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reaction-controller-third-person-sanitized-02/second/config",
+              "build/oblivion-compat/m15/S4/native-reaction-controller-third-person-sanitized-02/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-reaction-controller-third-person-sanitized-02/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-reaction-controller-third-person-sanitized-02/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "331c39be5a1bab1a9c73e84da333086d772b3a13701ed3b30397b35acf14e4fc"
           }
@@ -452,7 +452,7 @@
         "health_actor_count": 9,
         "camera_first_person": false,
         "binary_pin": {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "path": "build/m15-sanitize/openmw",
           "sha256": "331c39be5a1bab1a9c73e84da333086d772b3a13701ed3b30397b35acf14e4fc"
         },
         "verifier_sha256": "bd5805f19a8057be3ae8522b8026b09eac3a9f3804d4dabace5ef10a6e1ebdb6",

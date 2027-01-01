@@ -109,7 +109,7 @@
   },
   "entry_restore": {
     "passed": true,
-    "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/story-ownership-runtime-01/retained-saves/3-0004-Quicksave.omwsave",
+    "source_save": "build/oblivion-compat/sewer-escape/story-ownership-runtime-01/retained-saves/3-0004-Quicksave.omwsave",
     "source_save_sha256": "51950003614f967c1aac1025dd0ae19540f0649e101269870caa95a967d4a8e0",
     "whole_state_restore": true,
     "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -139,7 +139,7 @@
     "openmw_sha256": "f651a62d7c2e9bfb61073b1b255ff2eb2587ef75cc6a50233776d4d8d7df33e9",
     "resources_version": "0.52.0\n569eba4d47e59eee4c1128d468404da3eb34139b\n\n",
     "resources_version_sha256": "1855eebad067d8d75e47ca711260df2d0339d019aa9ada7a2adc59fa55de6a43",
-    "immutable_libraries": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib",
+    "immutable_libraries": "build/oblivion-compat/sewer-escape/reunion-runtime-snapshot-01/lib",
     "source": {
       "head": "569eba4d47e59eee4c1128d468404da3eb34139b",
       "source_fingerprint": "9c8c117dae6921014ddcf290cff826825b0690872be7af4bd5f54f436aaedc32"

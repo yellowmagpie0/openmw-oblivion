@@ -15,6 +15,18 @@ known limitations.
   Do not imply that it supports Oblivion/TES4 data until that support is
   implemented and verified in this fork.
 
+## Paths in public changes
+
+- Use checkout-relative paths in tracked code, manifests, documentation and
+  evidence. For inputs outside the checkout, accept a caller-supplied path or
+  use an environment variable. Resolve an absolute path at runtime when a
+  tool requires one.
+- Review `git diff --cached` before committing. Check generated reports, captured
+  command lines, stack traces, config snippets and embedded scripts for home
+  directories, usernames, workstation names, and private drive or mount
+  paths. Normalize those paths before staging and keep the raw capture in
+  ignored local storage. See the [evidence path conventions](docs/oblivion/README.md#paths-in-published-evidence).
+
 Reusable workflows for this fork are versioned under `.codex/skills/`:
 
 - `openmw-build-test`: builds, sanitizer checks, exact test inventories and evidence recording.

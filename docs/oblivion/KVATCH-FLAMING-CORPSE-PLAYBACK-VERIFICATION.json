@@ -83,19 +83,19 @@
     "executed": 2324,
     "groups": [
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-core-02",
+        "path": "build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-core-02",
         "executed": 2072
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-workers-0-02",
+        "path": "build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-workers-0-02",
         "executed": 84
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-workers-1-02",
+        "path": "build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-workers-1-02",
         "executed": 84
       },
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-workers-2-02",
+        "path": "build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-workers-2-02",
         "executed": 84
       }
     ],
@@ -325,22 +325,22 @@
   },
   "producers": {
     "normal": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/playback/normal-candidate-01/openmw",
+      "path": "build/oblivion-compat/kvatch-flaming-corpse/playback/normal-candidate-01/openmw",
       "sha256": "252591f59fb0d174dd74229438bbbddfca2e7046c9fd938c2fe94039d210a0c8",
       "unstripped_sha256": "aebc7dd4506c75143d1331a965ef0fc2795774e91eba44eeae6d59764b5ad0d0",
-      "resources": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/playback/normal-resources-01",
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/playback/normal-candidate-01/openmw.zst",
+      "resources": "build/oblivion-compat/kvatch-flaming-corpse/playback/normal-resources-01",
+      "archive": "build/oblivion-compat/kvatch-flaming-corpse/playback/normal-candidate-01/openmw.zst",
       "archive_sha256": "47e6e400a1fffa0d8dd7a846ed766d8e58310eedc282a1cafce2bf9c7f8ec310",
       "archive_decoded_sha256": "252591f59fb0d174dd74229438bbbddfca2e7046c9fd938c2fe94039d210a0c8",
       "debug_strip_allocated_sections_and_entry_unchanged": true,
       "full_metadata": "build/oblivion-compat/kvatch-flaming-corpse/playback/normal-producer-01.json"
     },
     "sanitized": {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-candidate-01/openmw",
+      "path": "build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-candidate-01/openmw",
       "sha256": "018189ce40d479e5f4b024a4a3dab59a6e4f81f2337d8b4cf3af90ac0ccd9a8c",
       "unstripped_sha256": "9d6d96331cd5360ae3bdcd3cc57b16bb19434f56c400f6fb11052340d7157c08",
-      "resources": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-resources-01",
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-candidate-01/openmw.zst",
+      "resources": "build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-resources-01",
+      "archive": "build/oblivion-compat/kvatch-flaming-corpse/playback/sanitized-candidate-01/openmw.zst",
       "archive_sha256": "99fd4c58d13f52a8c4737fb347b16519ad35abb5ca427d8bdcb1b8171f928ea7",
       "archive_decoded_sha256": "018189ce40d479e5f4b024a4a3dab59a6e4f81f2337d8b4cf3af90ac0ccd9a8c",
       "debug_strip_allocated_sections_and_entry_unchanged": true,

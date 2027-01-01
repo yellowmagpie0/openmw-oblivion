@@ -6,7 +6,7 @@
   "runtime_sha256": "eddf9a70e18fdb54b1706ded01b53dc8ba119ca433a4205527d2b4684774177d",
   "entry": {
     "passed": true,
-    "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-after-recovery-01/retained-saves/3-0003-Quicksave.omwsave",
+    "source_save": "build/oblivion-compat/sewer-escape/remaining-after-recovery-01/retained-saves/3-0003-Quicksave.omwsave",
     "source_save_sha256": "9296bfc8e997d6fc12def49c43365eb616a110d185d2fa15d964258739e9784f",
     "whole_state_restore": true,
     "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -43,7 +43,7 @@
   "saves": [
     {
       "sequence": 3,
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/shaman-active-combat-01/retained-saves/3-0003-Quicksave.omwsave",
+      "archive": "build/oblivion-compat/sewer-escape/shaman-active-combat-01/retained-saves/3-0003-Quicksave.omwsave",
       "save_sha256": "28cb0af8c25d7d29614c5c29866010e5be263ce6a6d30e4a3d5292a036c0c63d",
       "native_sha256": "099faa1a6ac4d4c4f6941444c9b0dab7cd33a66d708a5732f8b6935bcc6b6c88",
       "parsed_save_equals_native_snapshot": true,
@@ -52,7 +52,7 @@
     },
     {
       "sequence": 4,
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/shaman-active-combat-01/retained-saves/3-0004-Quicksave.omwsave",
+      "archive": "build/oblivion-compat/sewer-escape/shaman-active-combat-01/retained-saves/3-0004-Quicksave.omwsave",
       "save_sha256": "f310263873ede63f8526d621e1d73b208f806ff6c8f108c59d4b81c45a3bc45b",
       "native_sha256": "22b170fbbf0481d696c054e8937cbb136333f03233800877e22ad801f066c1cf",
       "parsed_save_equals_native_snapshot": true,

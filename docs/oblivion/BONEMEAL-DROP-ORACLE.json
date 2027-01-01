@@ -65,7 +65,7 @@
     "original_member_sha256": "861a4640cc327a965a45f89de8fc15b5c8f2e5451a31f95ca7c4183026e0ecd7",
     "loose_paths": [
       {
-        "root": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+        "root": "build/local/steam/steamapps/common/Oblivion/Data",
         "loose_matches": []
       },
       {

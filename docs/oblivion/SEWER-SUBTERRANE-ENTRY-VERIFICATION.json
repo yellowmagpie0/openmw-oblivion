@@ -10,7 +10,7 @@
         "argv": [
           "cmake",
           "--build",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+          "build",
           "--target",
           "openmw-tests",
           "openmw",
@@ -24,7 +24,7 @@
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+          "build/openmw-tests",
           "--gtest_list_tests"
         ],
         "log": "engine-inventory.txt",
@@ -33,11 +33,11 @@
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+          "build/openmw-tests",
           "--gtest_filter=OblivionWorldTest.combatAlarmStopRemovesSubjectAndPreservesOtherActiveFights:OblivionWorldTest.scriptCombatCommands*",
           "--gtest_repeat=1",
           "--gtest_shuffle=0",
-          "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/combat-alarm-stop-focused-02/engine.xml"
+          "--gtest_output=xml:build/oblivion-compat/sewer-escape/combat-alarm-stop-focused-02/engine.xml"
         ],
         "log": "engine.log",
         "returncode": 0,

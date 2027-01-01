@@ -1,7 +1,7 @@
 # Horse Armor
 
 Normal difficulty from the [shrine course](DAEDRIC-SHRINES.md#mora-eligibility)
-in `/mnt/work/openmw/b-01b1e0a2d8`. Earned Bendu Olo, Warrior
+in `build/evidence/b-01b1e0a2d8`. Earned Bendu Olo, Warrior
 level 5, 1,271 gold. Same player controls and save checks as
 [Arena](ARENA-PLAYTHROUGH.md). Map, topic clicks and mounting
 use keyboard or mouse. The existing Lua steering driver also uses

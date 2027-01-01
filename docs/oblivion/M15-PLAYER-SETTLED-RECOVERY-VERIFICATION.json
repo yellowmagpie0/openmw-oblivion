@@ -84,12 +84,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-body-long-first-02/first/config",
+          "build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-body-long-first-02/first/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-body-long-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-body-long-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "d4e34ed1f4ffd6cc266aa84306506bae75efa1720a163f77c576ef878c1795a5"
       },
@@ -99,12 +99,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-body-long-first-01/second/config",
+          "build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-body-long-first-01/second/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-body-long-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-body-long-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "d4e34ed1f4ffd6cc266aa84306506bae75efa1720a163f77c576ef878c1795a5"
       },
@@ -163,12 +163,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-body-long-third-02/first/config",
+          "build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-body-long-third-02/first/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-body-long-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-body-long-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "d4e34ed1f4ffd6cc266aa84306506bae75efa1720a163f77c576ef878c1795a5"
       },
@@ -178,12 +178,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-body-long-third-01/second/config",
+          "build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-body-long-third-01/second/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-body-long-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-body-long-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "d4e34ed1f4ffd6cc266aa84306506bae75efa1720a163f77c576ef878c1795a5"
       },
@@ -242,12 +242,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-first-long-first-02/first/config",
+          "build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-first-long-first-02/first/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-first-long-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-first-long-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "d4e34ed1f4ffd6cc266aa84306506bae75efa1720a163f77c576ef878c1795a5"
       },
@@ -257,12 +257,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-first-long-first-01/second/config",
+          "build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-first-long-first-01/second/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-first-long-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-first-long-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "d4e34ed1f4ffd6cc266aa84306506bae75efa1720a163f77c576ef878c1795a5"
       },
@@ -321,12 +321,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-first-long-third-02/first/config",
+          "build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-first-long-third-02/first/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-first-long-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-normal-first-long-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "d4e34ed1f4ffd6cc266aa84306506bae75efa1720a163f77c576ef878c1795a5"
       },
@@ -336,12 +336,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-first-long-third-01/second/config",
+          "build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-first-long-third-01/second/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-first-long-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-settled-recovery-normal-first-long-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "d4e34ed1f4ffd6cc266aa84306506bae75efa1720a163f77c576ef878c1795a5"
       },
@@ -400,12 +400,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-body-long-first-02/first/config",
+          "build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-body-long-first-02/first/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-body-long-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-body-long-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "b2386cc520c261da9f388057964cf0826ee0c7dc83289e1f34c910a69e8edb36"
       },
@@ -415,12 +415,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-body-long-first-01/second/config",
+          "build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-body-long-first-01/second/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-body-long-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-body-long-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "b2386cc520c261da9f388057964cf0826ee0c7dc83289e1f34c910a69e8edb36"
       },
@@ -479,12 +479,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-body-long-third-02/first/config",
+          "build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-body-long-third-02/first/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-body-long-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-body-long-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "b2386cc520c261da9f388057964cf0826ee0c7dc83289e1f34c910a69e8edb36"
       },
@@ -494,12 +494,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-body-long-third-01/second/config",
+          "build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-body-long-third-01/second/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-body-long-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-body-long-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "b2386cc520c261da9f388057964cf0826ee0c7dc83289e1f34c910a69e8edb36"
       },
@@ -558,12 +558,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-first-long-first-02/first/config",
+          "build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-first-long-first-02/first/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-first-long-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-first-long-first-02/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "b2386cc520c261da9f388057964cf0826ee0c7dc83289e1f34c910a69e8edb36"
       },
@@ -573,12 +573,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-first-long-first-01/second/config",
+          "build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-first-long-first-01/second/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-first-long-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-first-long-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "b2386cc520c261da9f388057964cf0826ee0c7dc83289e1f34c910a69e8edb36"
       },
@@ -637,12 +637,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-first-long-third-02/first/config",
+          "build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-first-long-third-02/first/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-first-long-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-asymmetric-owners-runtime-sanitized-first-long-third-02/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "b2386cc520c261da9f388057964cf0826ee0c7dc83289e1f34c910a69e8edb36"
       },
@@ -652,12 +652,12 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-first-long-third-01/second/config",
+          "build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-first-long-third-01/second/config",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-first-long-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/native-player-settled-recovery-sanitized-first-long-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "b2386cc520c261da9f388057964cf0826ee0c7dc83289e1f34c910a69e8edb36"
       },

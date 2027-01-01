@@ -20,32 +20,32 @@
     "apps/openmw_tests/mwworld/teststore.cpp": "dce5062def9c3b7f05778341761612a4793ab881bbff7db1479470068dbd8cdc"
   },
   "normal_gates": {
-    "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/normal-gates-02",
+    "path": "build/oblivion-compat/kvatch-flaming-corpse/normal-gates-02",
     "components": 3319,
     "engine": 2318,
     "python": 623
   },
   "sanitized_gates": {
-    "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/sanitized-gates-01",
+    "path": "build/oblivion-compat/kvatch-flaming-corpse/sanitized-gates-01",
     "components": 3319,
     "engine_full": {
       "passed": true,
       "executed": 2318,
       "groups": [
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/sanitized-gates-01",
+          "path": "build/oblivion-compat/kvatch-flaming-corpse/sanitized-gates-01",
           "executed": 2066
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/sanitized-engine-workers-0-01",
+          "path": "build/oblivion-compat/kvatch-flaming-corpse/sanitized-engine-workers-0-01",
           "executed": 84
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/sanitized-engine-workers-1-01",
+          "path": "build/oblivion-compat/kvatch-flaming-corpse/sanitized-engine-workers-1-01",
           "executed": 84
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/sanitized-engine-workers-2-01",
+          "path": "build/oblivion-compat/kvatch-flaming-corpse/sanitized-engine-workers-2-01",
           "executed": 84
         }
       ],
@@ -66,8 +66,8 @@
     "runtime_environment": "ASan/UBSan halt; rendered leak0; actual process environment captured per case"
   },
   "original_master": {
-    "normal": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/original-master-dev-01/verification.json",
-    "sanitized": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/original-master-sanitized-01/verification.json",
+    "normal": "build/oblivion-compat/kvatch-flaming-corpse/original-master-dev-01/verification.json",
+    "sanitized": "build/oblivion-compat/kvatch-flaming-corpse/original-master-sanitized-01/verification.json",
     "records": 102,
     "field_groups": 2116,
     "data_sizes": {
@@ -75,7 +75,7 @@
       "224": 100
     }
   },
-  "official_parse": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/official-parse-normal-01/verification.json",
+  "official_parse": "build/oblivion-compat/kvatch-flaming-corpse/official-parse-normal-01/verification.json",
   "runtime": {
     "normal-loader-boot-01": {
       "passed": true,
@@ -249,10 +249,10 @@
   "images": {
     "normal": {
       "binary_sha256": "4e09d21e552a24e213ae266176b265f457fa7e2ceeaf09a8dc3f3dd49360c5e7",
-      "producer": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/normal-producer-02.json",
-      "allocated_section_proof": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/normal-allocated-section-proof-02.json",
+      "producer": "build/oblivion-compat/kvatch-flaming-corpse/normal-producer-02.json",
+      "allocated_section_proof": "build/oblivion-compat/kvatch-flaming-corpse/normal-allocated-section-proof-02.json",
       "archive": {
-        "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/candidate-assets/normal-dev-02/openmw.zst",
+        "archive": "build/oblivion-compat/kvatch-flaming-corpse/candidate-assets/normal-dev-02/openmw.zst",
         "archive_sha256": "d5932952c641b14b2f1edf576dd1fb5aa869bea109405a4d55a47049ab5e7422",
         "decoded_sha256": "4e09d21e552a24e213ae266176b265f457fa7e2ceeaf09a8dc3f3dd49360c5e7",
         "decoded_size": 69396896,
@@ -262,10 +262,10 @@
     },
     "sanitized": {
       "binary_sha256": "6d832cd38ffb27a3a3528695e41fcb96a8af90c0a4ece8051a885ed4ad5bbc49",
-      "producer": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/sanitized-producer-02.json",
-      "allocated_section_proof": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/sanitized-allocated-section-proof-02.json",
+      "producer": "build/oblivion-compat/kvatch-flaming-corpse/sanitized-producer-02.json",
+      "allocated_section_proof": "build/oblivion-compat/kvatch-flaming-corpse/sanitized-allocated-section-proof-02.json",
       "archive": {
-        "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/candidate-assets/sanitized-dev-02/openmw.zst",
+        "archive": "build/oblivion-compat/kvatch-flaming-corpse/candidate-assets/sanitized-dev-02/openmw.zst",
         "archive_sha256": "d6f58f644246d99bd12cb3405014dbbf4cd968903fa36200e53796572236583e",
         "decoded_sha256": "6d832cd38ffb27a3a3528695e41fcb96a8af90c0a4ece8051a885ed4ad5bbc49",
         "decoded_size": 1062964376,
@@ -277,7 +277,7 @@
   "native_expectation": "KVATCH-FLAMING-CORPSE-ORACLE.json",
   "runtime_checker": "scripts/verify_kvatch_effect_shader_ingestion.py",
   "runtime_checker_sha256": "eeefe61bba9f370e470055dd3ee6824abaee797a4a73385f1173c5ee08452333",
-  "retained_interruption": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-flaming-corpse/normal-wrapper-interruption-01.json",
+  "retained_interruption": "build/oblivion-compat/kvatch-flaming-corpse/normal-wrapper-interruption-01.json",
   "remaining": [
     "Implement actual corpse-owned PMS surface particles using authored data.",
     "Preserve -1 lifetime and effect ownership through normal/SAN original entry and own-save cold continuation.",

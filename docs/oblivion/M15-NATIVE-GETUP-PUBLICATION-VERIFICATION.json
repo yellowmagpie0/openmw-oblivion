@@ -86,18 +86,18 @@
       "commands": [
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-publication-allocation-work-03/probe",
+            "build/oblivion-compat/m15/S4/native-getup-publication-allocation-work-03/probe",
             "--gtest_list_tests"
           ],
           "returncode": 0
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-publication-allocation-work-03/probe",
+            "build/oblivion-compat/m15/S4/native-getup-publication-allocation-work-03/probe",
             "--gtest_filter=NativeGetUpPlaybackTest.AllocationFailurePreparationAndNoAllocationPublicationProbe",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-publication-allocation-normal-03/allocation.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-publication-allocation-normal-03/allocation.xml"
           ],
           "returncode": 0
         }
@@ -466,11 +466,11 @@
       "sha256": "996d3655be0d155d2e84fddb8cd9a9770f0adfc90bc4cad1ede4b1416d33285c"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-publication-work-01/review-resource-bindings.py",
+      "path": "build/oblivion-compat/m15/S4/native-getup-publication-work-01/review-resource-bindings.py",
       "sha256": "898d0c0ce195d66ff3768d29d208ad209ca2ceb6a23f7553ea476c1e5aa68430"
     },
     {
-      "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-publication-work-01/resource-binding-review.json",
+      "path": "build/oblivion-compat/m15/S4/native-getup-publication-work-01/resource-binding-review.json",
       "sha256": "0f904ae06cc1e651f10093feef8082ddeb1887e3e4ee032af092248732072157"
     },
     {

@@ -69,9 +69,9 @@
     "unchanged_after_app_only_fixes": true
   },
   "runtime_binary": {
-    "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-moddisposition-runtime-binaries-02/openmw-normal",
+    "path": "build/oblivion-compat/m15/S4/native-moddisposition-runtime-binaries-02/openmw-normal",
     "sha256": "8489f18cf2c46d2bfed1165bcfbba0aa122ca52e8e263c6fafc44a124465bbd2",
-    "negative": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-disposition-runtime-binaries-02/openmw-normal",
+    "negative": "build/oblivion-compat/m15/S4/native-disposition-runtime-binaries-02/openmw-normal",
     "negative_sha256": "f1d14ab6cc34b3b0f16bd84e9c0c7e7a607075185e86c88073045355ee108db3"
   },
   "editable_protocols": [
@@ -1040,11 +1040,11 @@
       ],
       "sources": [
         {
-          "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+          "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
           "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
         },
         {
-          "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Knights.esp",
+          "path": "build/local/steam/steamapps/common/Oblivion/Data/Knights.esp",
           "sha256": "a0b48c54ef788fd17a3c042c24795e52aefa76050d226448b91005b36f5d681b"
         }
       ],
@@ -1823,11 +1823,11 @@
     ],
     "pristine_inputs": {
       "pristine": {
-        "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-moddisposition-first-normal-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "source": "build/oblivion-compat/m15/S4/native-moddisposition-first-normal-02/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "sha256": "8a6408c82117dc5d6852b600acf98919cf03b3fda81b91b96f8a3e9f510dbc67"
       },
       "zero-pristine": {
-        "source": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-moddisposition-zero-first-normal-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "source": "build/oblivion-compat/m15/S4/native-moddisposition-zero-first-normal-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "sha256": "4c7f1bac84c45c52919830d39f286520493fe5f7a05caf725d31d16218de4561"
       }
     },

@@ -11,7 +11,7 @@
     "cell": "content:oblivion.esm:0463f5"
   },
   "input": {
-    "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-recovery/normal-restart-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+    "path": "build/oblivion-compat/iron-arrow-recovery/normal-restart-final-01/userdata/saves/Bendu_Olo/Quicksave.omwsave",
     "sha256": "fa710f96c3115e8f141f6fbd69ef3d8455a2d01acd926a1d1f8554e229e24002",
     "state": "Genuine collected-arrow continuation: Player110 Health,19 arrows, original Skeleton alive20 with healthy112 Iron Bow and6 owned Iron Arrows; no grants or forged movement/stats."
   },

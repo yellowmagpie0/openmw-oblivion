@@ -36,13 +36,13 @@
           "start_ticks": 210016184,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/normal-use-earned-potion-02/config",
+            "build/oblivion-compat/potion-light/normal-use-earned-potion-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/normal-nearby-earned-potion-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/potion-light/normal-nearby-earned-potion-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "e9f2a7650be8c7e3d05153ca22bd8f34b07fc0d92b64b591a554dc449276b2e1"
         },
@@ -97,13 +97,13 @@
           "start_ticks": 210055106,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/normal-light-restart-expire-03/config",
+            "build/oblivion-compat/potion-light/normal-light-restart-expire-03/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/normal-use-earned-potion-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/potion-light/normal-use-earned-potion-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "e9f2a7650be8c7e3d05153ca22bd8f34b07fc0d92b64b591a554dc449276b2e1"
         },
@@ -161,13 +161,13 @@
           "start_ticks": 210068459,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/normal-light-restart-empty-03/config",
+            "build/oblivion-compat/potion-light/normal-light-restart-empty-03/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/normal-light-restart-expire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/potion-light/normal-light-restart-expire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "e9f2a7650be8c7e3d05153ca22bd8f34b07fc0d92b64b591a554dc449276b2e1"
         },
@@ -211,13 +211,13 @@
           "start_ticks": 210074717,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/normal-light-movement-02/config",
+            "build/oblivion-compat/potion-light/normal-light-movement-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/normal-use-earned-potion-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/potion-light/normal-use-earned-potion-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "e9f2a7650be8c7e3d05153ca22bd8f34b07fc0d92b64b591a554dc449276b2e1"
         },
@@ -284,13 +284,13 @@
           "start_ticks": 211059385,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/sanitized-use-earned-potion-02/config",
+            "build/oblivion-compat/potion-light/sanitized-use-earned-potion-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/normal-nearby-earned-potion-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/potion-light/normal-nearby-earned-potion-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "303085f122bd8031733235356926d83d903e19c01d3813b792dd3dc6f3adff85"
         },
@@ -346,13 +346,13 @@
           "start_ticks": 211140656,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/sanitized-light-restart-expire-02/config",
+            "build/oblivion-compat/potion-light/sanitized-light-restart-expire-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/sanitized-use-earned-potion-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/potion-light/sanitized-use-earned-potion-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "303085f122bd8031733235356926d83d903e19c01d3813b792dd3dc6f3adff85"
         },
@@ -411,13 +411,13 @@
           "start_ticks": 211194394,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/sanitized-light-restart-empty-01/config",
+            "build/oblivion-compat/potion-light/sanitized-light-restart-empty-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/sanitized-light-restart-expire-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/potion-light/sanitized-light-restart-expire-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "303085f122bd8031733235356926d83d903e19c01d3813b792dd3dc6f3adff85"
         },
@@ -462,13 +462,13 @@
           "start_ticks": 211258364,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/sanitized-light-movement-02/config",
+            "build/oblivion-compat/potion-light/sanitized-light-movement-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/potion-light/sanitized-use-earned-potion-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/potion-light/sanitized-use-earned-potion-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "303085f122bd8031733235356926d83d903e19c01d3813b792dd3dc6f3adff85"
         },

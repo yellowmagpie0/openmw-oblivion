@@ -260,13 +260,13 @@
           "start_ticks": 17102135,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/normal-stack-drop-01/config",
+            "build/oblivion-compat/ammo-stack-drop/normal-stack-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d43733db15b0e971036f2cdcfc4eeef916f1bf9bb9408af12e674170bc19cf09"
         },
@@ -288,13 +288,13 @@
           "start_ticks": 17124484,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/normal-stack-world-02/config",
+            "build/oblivion-compat/ammo-stack-drop/normal-stack-world-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/normal-stack-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/ammo-stack-drop/normal-stack-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d43733db15b0e971036f2cdcfc4eeef916f1bf9bb9408af12e674170bc19cf09"
         },
@@ -316,13 +316,13 @@
           "start_ticks": 17132814,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/normal-stack-pickup-01/config",
+            "build/oblivion-compat/ammo-stack-drop/normal-stack-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/normal-stack-world-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/ammo-stack-drop/normal-stack-world-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d43733db15b0e971036f2cdcfc4eeef916f1bf9bb9408af12e674170bc19cf09"
         },
@@ -344,13 +344,13 @@
           "start_ticks": 17141160,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/normal-stack-inventory-01/config",
+            "build/oblivion-compat/ammo-stack-drop/normal-stack-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/normal-stack-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/ammo-stack-drop/normal-stack-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d43733db15b0e971036f2cdcfc4eeef916f1bf9bb9408af12e674170bc19cf09"
         },
@@ -372,13 +372,13 @@
           "start_ticks": 17187282,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/sanitized-stack-drop-02/config",
+            "build/oblivion-compat/ammo-stack-drop/sanitized-stack-drop-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/iron-arrow-drop/normal-iron-arrow-native-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "e3bacc5fb31443ef3e7ad2b6f82193222be4203d2864888717b08a99522a6b9f"
         },
@@ -400,13 +400,13 @@
           "start_ticks": 17218107,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/sanitized-stack-world-03/config",
+            "build/oblivion-compat/ammo-stack-drop/sanitized-stack-world-03/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/sanitized-stack-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/ammo-stack-drop/sanitized-stack-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "e3bacc5fb31443ef3e7ad2b6f82193222be4203d2864888717b08a99522a6b9f"
         },
@@ -428,13 +428,13 @@
           "start_ticks": 17248034,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/sanitized-stack-pickup-01/config",
+            "build/oblivion-compat/ammo-stack-drop/sanitized-stack-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/sanitized-stack-world-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/ammo-stack-drop/sanitized-stack-world-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "e3bacc5fb31443ef3e7ad2b6f82193222be4203d2864888717b08a99522a6b9f"
         },
@@ -456,13 +456,13 @@
           "start_ticks": 17279735,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/sanitized-stack-inventory-01/config",
+            "build/oblivion-compat/ammo-stack-drop/sanitized-stack-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ammo-stack-drop/sanitized-stack-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/ammo-stack-drop/sanitized-stack-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "e3bacc5fb31443ef3e7ad2b6f82193222be4203d2864888717b08a99522a6b9f"
         },

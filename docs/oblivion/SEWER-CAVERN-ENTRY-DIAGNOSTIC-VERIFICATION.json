@@ -4,7 +4,7 @@
   "saves": [
     {
       "sequence": 13,
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-continuity-04/retained-saves/3-0013-Quicksave.omwsave",
+      "archive": "build/oblivion-compat/sewer-escape/remaining-continuity-04/retained-saves/3-0013-Quicksave.omwsave",
       "save_sha256": "24f813a976153d822da708888613dcea4c040968832835e81708fe973eb3bd73",
       "native_snapshot_sha256": "defe9396cd1e2623277ed1f3613ce839e3ea108abc380989e1cd9c7f5ca63581",
       "parsed_save_equals_native_snapshot": true,
@@ -44,7 +44,7 @@
     },
     {
       "sequence": 14,
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-continuity-04/retained-saves/3-0014-Quicksave.omwsave",
+      "archive": "build/oblivion-compat/sewer-escape/remaining-continuity-04/retained-saves/3-0014-Quicksave.omwsave",
       "save_sha256": "46f09b851d0b68465c3e433c0752612e513655939fcb973b577fb858eac9e46d",
       "native_snapshot_sha256": "a502340a44ee34420d2a966a4cf86a0b57d8eb07048cd1f5eb7e4226b8f6e279",
       "parsed_save_equals_native_snapshot": true,
@@ -85,7 +85,7 @@
   ],
   "entry": {
     "passed": true,
-    "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-continuity-03/retained-saves/3-0023-Quicksave.omwsave",
+    "source_save": "build/oblivion-compat/sewer-escape/remaining-continuity-03/retained-saves/3-0023-Quicksave.omwsave",
     "source_save_sha256": "8bb7c6fdd21e0d32141855245c441a1b302510de56d050612d13aed9f1c3bd3a",
     "whole_state_restore": true,
     "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",

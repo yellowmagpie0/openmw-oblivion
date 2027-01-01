@@ -79,11 +79,11 @@
       ],
       "total_acquisitions": 51200,
       "command": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+        "build/openmw-tests",
         "--gtest_filter=NativeIdleResourceTest.NativeCacheConcurrentAcquisitionSharesOneLiveInfoAndReclaimsEntries",
         "--gtest_repeat=100",
         "--gtest_break_on_failure",
-        "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-getup-info-cache-churn-normal-02/tests.xml"
+        "--gtest_output=xml:build/oblivion-compat/m15/S4/native-getup-info-cache-churn-normal-02/tests.xml"
       ],
       "binary_sha256": "01324fea273f0e832330024898b4de3800ff90ac95e9337ec410bf2bb97f4b5b",
       "tested_source": {

@@ -131,40 +131,40 @@
             "-DBOOST_REGEX_NO_LIB",
             "-DBT_USE_DOUBLE_PRECISION",
             "-DMYGUI_DONT_USE_OBSOLETE=ON",
-            "-DOPENMW_DATA_DIR=u8\"/home/maciek/openmw-oblivion/openmw-oblivion/build/apps/components_tests/data\"",
-            "-DOPENMW_PROJECT_SOURCE_DIR=u8\"/home/maciek/openmw-oblivion/openmw-oblivion\"",
+            "-DOPENMW_DATA_DIR=u8\"build/apps/components_tests/data\"",
+            "-DOPENMW_PROJECT_SOURCE_DIR=u8\".\"",
             "-DRC_DISABLE_ASSERTS",
             "-D__STDC_CONSTANT_MACROS",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/.",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/DebugUtils/Include",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/Recast/Include",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/Detour/Include",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/DetourTileCache/Include",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/extern/Base64/.",
+            "-I.",
+            "-Ibuild/extern/fetched/recastnavigation/DebugUtils/Include",
+            "-Ibuild/extern/fetched/recastnavigation/Recast/Include",
+            "-Ibuild/extern/fetched/recastnavigation/Detour/Include",
+            "-Ibuild/extern/fetched/recastnavigation/DetourTileCache/Include",
+            "-Iextern/Base64/.",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/extern/sol_config",
+            "extern/sol_config",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/extern/sol3",
+            "extern/sol3",
             "-isystem",
             "/usr/include/luajit-2.1",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/bullet/src",
+            "build/extern/fetched/bullet/src",
             "-isystem",
             "/usr/include/AL",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S3/mygui-runtime-source-01/mygui-MyGUI3.4.3/MyGUIEngine/include",
+            "build/oblivion-compat/m15/S3/mygui-runtime-source-01/mygui-MyGUI3.4.3/MyGUIEngine/include",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googletest/include",
+            "build/extern/fetched/googletest/googletest/include",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googletest",
+            "build/extern/fetched/googletest/googletest",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googlemock/include",
+            "build/extern/fetched/googletest/googlemock/include",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googlemock",
+            "build/extern/fetched/googletest/googlemock",
             "-isystem",
             "/usr/include/SDL2",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/extern/smhasher/include",
+            "extern/smhasher/include",
             "-O2",
             "-g",
             "-DNDEBUG",
@@ -185,11 +185,11 @@
             "-Wlogical-op",
             "-Wno-array-bounds",
             "-c",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-work-01/compare-golden.cpp",
+            "build/oblivion-compat/m15/S4/native-package-query-work-01/compare-golden.cpp",
             "-o",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-golden-normal-01/compare.o"
+            "build/oblivion-compat/m15/S4/native-package-query-golden-normal-01/compare.o"
           ],
-          "cwd": "/home/maciek/openmw-oblivion/openmw-oblivion",
+          "cwd": ".",
           "log": "compile.log",
           "returncode": 0,
           "seconds": 1.0165394049836323
@@ -200,10 +200,10 @@
             "-O2",
             "-g",
             "-DNDEBUG",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-golden-normal-01/compare.o",
+            "build/oblivion-compat/m15/S4/native-package-query-golden-normal-01/compare.o",
             "-o",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-golden-normal-01/compare",
-            "-Wl,-rpath,/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64:/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletDynamics:/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletCollision:/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/LinearMath",
+            "build/oblivion-compat/m15/S4/native-package-query-golden-normal-01/compare",
+            "-Wl,-rpath,build/_deps/mygui-build/lib64:build/_deps/bullet-build/src/BulletDynamics:build/_deps/bullet-build/src/BulletCollision:build/_deps/bullet-build/src/LinearMath",
             "../../lib/libgtest.a",
             "../../lib/libgmock.a",
             "../../components/libcomponents.a",
@@ -247,16 +247,16 @@
             "../../_deps/bullet-build/src/BulletCollision/libBulletCollision.so.3.17",
             "../../_deps/bullet-build/src/LinearMath/libLinearMath.so.3.17"
           ],
-          "cwd": "/home/maciek/openmw-oblivion/openmw-oblivion/build/apps/components_tests",
+          "cwd": "build/apps/components_tests",
           "log": "link.log",
           "returncode": 0,
           "seconds": 0.2648207109887153
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-golden-normal-01/compare"
+            "build/oblivion-compat/m15/S4/native-package-query-golden-normal-01/compare"
           ],
-          "cwd": "/home/maciek/openmw-oblivion/openmw-oblivion",
+          "cwd": ".",
           "log": "run.log",
           "returncode": 0,
           "seconds": 0.11455791094340384
@@ -296,39 +296,39 @@
             "-DBOOST_REGEX_NO_LIB",
             "-DBT_USE_DOUBLE_PRECISION",
             "-DMYGUI_DONT_USE_OBSOLETE=ON",
-            "-DOPENMW_DATA_DIR=u8\"/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/apps/components_tests/data\"",
-            "-DOPENMW_PROJECT_SOURCE_DIR=u8\"/home/maciek/openmw-oblivion/openmw-oblivion\"",
+            "-DOPENMW_DATA_DIR=u8\"build/m15-sanitize/apps/components_tests/data\"",
+            "-DOPENMW_PROJECT_SOURCE_DIR=u8\".\"",
             "-D__STDC_CONSTANT_MACROS",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/.",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/DebugUtils/Include",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/Recast/Include",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/Detour/Include",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/DetourTileCache/Include",
-            "-I/home/maciek/openmw-oblivion/openmw-oblivion/extern/Base64/.",
+            "-I.",
+            "-Ibuild/extern/fetched/recastnavigation/DebugUtils/Include",
+            "-Ibuild/extern/fetched/recastnavigation/Recast/Include",
+            "-Ibuild/extern/fetched/recastnavigation/Detour/Include",
+            "-Ibuild/extern/fetched/recastnavigation/DetourTileCache/Include",
+            "-Iextern/Base64/.",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/extern/sol_config",
+            "extern/sol_config",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/extern/sol3",
+            "extern/sol3",
             "-isystem",
             "/usr/include/luajit-2.1",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/bullet/src",
+            "build/extern/fetched/bullet/src",
             "-isystem",
             "/usr/include/AL",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S3/mygui-runtime-source-01/mygui-MyGUI3.4.3/MyGUIEngine/include",
+            "build/oblivion-compat/m15/S3/mygui-runtime-source-01/mygui-MyGUI3.4.3/MyGUIEngine/include",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googletest/include",
+            "build/extern/fetched/googletest/googletest/include",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googletest",
+            "build/extern/fetched/googletest/googletest",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googlemock/include",
+            "build/extern/fetched/googletest/googlemock/include",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googlemock",
+            "build/extern/fetched/googletest/googlemock",
             "-isystem",
             "/usr/include/SDL2",
             "-isystem",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/extern/smhasher/include",
+            "extern/smhasher/include",
             "-fsanitize=address,undefined",
             "-fno-omit-frame-pointer",
             "-O1",
@@ -352,11 +352,11 @@
             "-Wno-duplicated-branches",
             "-Wno-duplicated-cond",
             "-c",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-work-01/compare-golden.cpp",
+            "build/oblivion-compat/m15/S4/native-package-query-work-01/compare-golden.cpp",
             "-o",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-golden-sanitized-01/compare.o"
+            "build/oblivion-compat/m15/S4/native-package-query-golden-sanitized-01/compare.o"
           ],
-          "cwd": "/home/maciek/openmw-oblivion/openmw-oblivion",
+          "cwd": ".",
           "log": "compile.log",
           "returncode": 0,
           "seconds": 1.521169031970203
@@ -369,10 +369,10 @@
             "-O1",
             "-g",
             "-fsanitize=address,undefined",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-golden-sanitized-01/compare.o",
+            "build/oblivion-compat/m15/S4/native-package-query-golden-sanitized-01/compare.o",
             "-o",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-golden-sanitized-01/compare",
-            "-Wl,-rpath,/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64",
+            "build/oblivion-compat/m15/S4/native-package-query-golden-sanitized-01/compare",
+            "-Wl,-rpath,build/m15-sanitize/_deps/mygui-build/lib64",
             "../../lib/libgtest.a",
             "../../lib/libgmock.a",
             "../../components/libcomponents.a",
@@ -416,16 +416,16 @@
             "../../_deps/bullet-build/src/BulletCollision/libBulletCollision.a",
             "../../_deps/bullet-build/src/LinearMath/libLinearMath.a"
           ],
-          "cwd": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/apps/components_tests",
+          "cwd": "build/m15-sanitize/apps/components_tests",
           "log": "link.log",
           "returncode": 0,
           "seconds": 0.2676769030513242
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-golden-sanitized-01/compare"
+            "build/oblivion-compat/m15/S4/native-package-query-golden-sanitized-01/compare"
           ],
-          "cwd": "/home/maciek/openmw-oblivion/openmw-oblivion",
+          "cwd": ".",
           "log": "run.log",
           "returncode": 0,
           "seconds": 0.215029829996638
@@ -452,7 +452,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+            "build",
             "--target",
             "openmw",
             "openmw-tests",
@@ -466,7 +466,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -475,11 +475,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+            "build/openmw-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-checks-normal-03/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-package-query-checks-normal-03/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -523,7 +523,7 @@
           "argv": [
             "cmake",
             "--build",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+            "build/m15-sanitize",
             "--target",
             "openmw",
             "openmw-tests",
@@ -537,7 +537,7 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_list_tests"
           ],
           "log": "engine-inventory.txt",
@@ -546,11 +546,11 @@
         },
         {
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+            "build/m15-sanitize/openmw-tests",
             "--gtest_filter=*",
             "--gtest_repeat=1",
             "--gtest_shuffle=0",
-            "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-checks-sanitized-03/engine.xml"
+            "--gtest_output=xml:build/oblivion-compat/m15/S4/native-package-query-checks-sanitized-03/engine.xml"
           ],
           "log": "engine.log",
           "returncode": 0,
@@ -595,7 +595,7 @@
         "argv": [
           "cmake",
           "--build",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+          "build",
           "--target",
           "components-tests",
           "-j",
@@ -607,7 +607,7 @@
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+          "build/components-tests",
           "--gtest_list_tests"
         ],
         "log": "components-inventory.txt",
@@ -616,11 +616,11 @@
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/components-tests",
+          "build/components-tests",
           "--gtest_filter=*",
           "--gtest_repeat=1",
           "--gtest_shuffle=0",
-          "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-checks-normal-01/components.xml"
+          "--gtest_output=xml:build/oblivion-compat/m15/S4/native-package-query-checks-normal-01/components.xml"
         ],
         "log": "components.log",
         "returncode": 0,
@@ -630,7 +630,7 @@
         "argv": [
           "cmake",
           "--build",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+          "build",
           "--target",
           "openmw",
           "openmw-tests",
@@ -677,7 +677,7 @@
         "argv": [
           "cmake",
           "--build",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+          "build/m15-sanitize",
           "--target",
           "components-tests",
           "-j",
@@ -689,7 +689,7 @@
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+          "build/m15-sanitize/components-tests",
           "--gtest_list_tests"
         ],
         "log": "sanitize-inventory.txt",
@@ -698,11 +698,11 @@
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/components-tests",
+          "build/m15-sanitize/components-tests",
           "--gtest_filter=ESM4*",
           "--gtest_repeat=1",
           "--gtest_shuffle=0",
-          "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-checks-sanitized-02/sanitize.xml"
+          "--gtest_output=xml:build/oblivion-compat/m15/S4/native-package-query-checks-sanitized-02/sanitize.xml"
         ],
         "log": "sanitize.log",
         "returncode": 0,
@@ -712,7 +712,7 @@
         "argv": [
           "cmake",
           "--build",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+          "build/m15-sanitize",
           "--target",
           "openmw",
           "openmw-tests",
@@ -771,49 +771,49 @@
           "-DBOOST_REGEX_NO_LIB",
           "-DBT_USE_DOUBLE_PRECISION",
           "-DMYGUI_DONT_USE_OBSOLETE=ON",
-          "-DOPENMW_DATA_DIR=u8\"/home/maciek/openmw-oblivion/openmw-oblivion/build/apps/openmw_tests/data\"",
-          "-DOPENMW_PROJECT_SOURCE_DIR=u8\"/home/maciek/openmw-oblivion/openmw-oblivion\"",
+          "-DOPENMW_DATA_DIR=u8\"build/apps/openmw_tests/data\"",
+          "-DOPENMW_PROJECT_SOURCE_DIR=u8\".\"",
           "-DRC_DISABLE_ASSERTS",
           "-D__STDC_CONSTANT_MACROS",
-          "-I/home/maciek/openmw-oblivion/openmw-oblivion/.",
-          "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/DebugUtils/Include",
-          "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/Recast/Include",
-          "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/Detour/Include",
-          "-I/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/recastnavigation/DetourTileCache/Include",
-          "-I/home/maciek/openmw-oblivion/openmw-oblivion/extern/Base64/.",
+          "-I.",
+          "-Ibuild/extern/fetched/recastnavigation/DebugUtils/Include",
+          "-Ibuild/extern/fetched/recastnavigation/Recast/Include",
+          "-Ibuild/extern/fetched/recastnavigation/Detour/Include",
+          "-Ibuild/extern/fetched/recastnavigation/DetourTileCache/Include",
+          "-Iextern/Base64/.",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/extern/sol_config",
+          "extern/sol_config",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/extern/sol3",
+          "extern/sol3",
           "-isystem",
           "/usr/include/luajit-2.1",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/bullet/src",
+          "build/extern/fetched/bullet/src",
           "-isystem",
           "/usr/include/AL",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S3/mygui-runtime-source-01/mygui-MyGUI3.4.3/MyGUIEngine/include",
+          "build/oblivion-compat/m15/S3/mygui-runtime-source-01/mygui-MyGUI3.4.3/MyGUIEngine/include",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googletest/include",
+          "build/extern/fetched/googletest/googletest/include",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googletest",
+          "build/extern/fetched/googletest/googletest",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googlemock/include",
+          "build/extern/fetched/googletest/googlemock/include",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/extern/fetched/googletest/googlemock",
+          "build/extern/fetched/googletest/googlemock",
           "-isystem",
           "/usr/include/SDL2",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/extern/osg-ffmpeg-videoplayer/include",
+          "extern/osg-ffmpeg-videoplayer/include",
           "-isystem",
           "/usr/include/ffmpeg",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/extern/oics/include",
+          "extern/oics/include",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/extern/oics/tinyxml",
+          "extern/oics/tinyxml",
           "-isystem",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/extern/smhasher/include",
-          "-I/home/maciek/openmw-oblivion/openmw-oblivion/apps/openmw_tests/mwworld",
+          "extern/smhasher/include",
+          "-Iapps/openmw_tests/mwworld",
           "-O2",
           "-g",
           "-DNDEBUG",
@@ -836,11 +836,11 @@
           "-O0",
           "-g0",
           "-c",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-work-01/case-preflight.cpp",
+          "build/oblivion-compat/m15/S4/native-package-query-work-01/case-preflight.cpp",
           "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/case.o"
+          "build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/case.o"
         ],
-        "cwd": "/home/maciek/openmw-oblivion/openmw-oblivion",
+        "cwd": ".",
         "log": "compile.log",
         "returncode": 0,
         "seconds": 17.971968340920284
@@ -851,12 +851,12 @@
           "-O2",
           "-g",
           "-DNDEBUG",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/case.o",
+          "build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/case.o",
           "CMakeFiles/openmw-tests.dir/main.cpp.o",
           "CMakeFiles/openmw-tests.dir/mwworld/oblivionworldfixture.cpp.o",
           "-o",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/case",
-          "-Wl,-rpath,/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64:/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletDynamics:/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletCollision:/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/LinearMath",
+          "build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/case",
+          "-Wl,-rpath,build/_deps/mygui-build/lib64:build/_deps/bullet-build/src/BulletDynamics:build/_deps/bullet-build/src/BulletCollision:build/_deps/bullet-build/src/LinearMath",
           "../../lib/libgtest.a",
           "../../lib/libgmock.a",
           "../openmw/libopenmw-lib.a",
@@ -910,28 +910,28 @@
           "../../_deps/bullet-build/src/BulletCollision/libBulletCollision.so.3.17",
           "../../_deps/bullet-build/src/LinearMath/libLinearMath.so.3.17"
         ],
-        "cwd": "/home/maciek/openmw-oblivion/openmw-oblivion/build/apps/openmw_tests",
+        "cwd": "build/apps/openmw_tests",
         "log": "link.log",
         "returncode": 0,
         "seconds": 12.90469975094311
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/case",
+          "build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/case",
           "--gtest_list_tests"
         ],
-        "cwd": "/home/maciek/openmw-oblivion/openmw-oblivion",
+        "cwd": ".",
         "log": "inventory.txt",
         "returncode": 0,
         "seconds": 0.16520165500696748
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/case",
+          "build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/case",
           "--gtest_filter=*",
-          "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/test.xml"
+          "--gtest_output=xml:build/oblivion-compat/m15/S4/native-package-query-work-01/case-normal-03/test.xml"
         ],
-        "cwd": "/home/maciek/openmw-oblivion/openmw-oblivion",
+        "cwd": ".",
         "log": "run.log",
         "returncode": 0,
         "seconds": 0.16500599798746407
@@ -957,7 +957,7 @@
         "argv": [
           "cmake",
           "--build",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+          "build/m15-sanitize",
           "--target",
           "openmw",
           "openmw-tests",
@@ -971,7 +971,7 @@
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+          "build/m15-sanitize/openmw-tests",
           "--gtest_list_tests"
         ],
         "log": "engine-inventory.txt",
@@ -980,11 +980,11 @@
       },
       {
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+          "build/m15-sanitize/openmw-tests",
           "--gtest_filter=OblivionWorldTest.NativePackageQueriesDistinguishAuthoredProgressAndConstructedCombatGetUp",
           "--gtest_repeat=1",
           "--gtest_shuffle=0",
-          "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-package-query-checks-world-leaks-01/engine.xml"
+          "--gtest_output=xml:build/oblivion-compat/m15/S4/native-package-query-checks-world-leaks-01/engine.xml"
         ],
         "log": "engine.log",
         "returncode": 0,

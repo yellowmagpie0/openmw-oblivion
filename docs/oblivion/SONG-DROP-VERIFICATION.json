@@ -30,13 +30,13 @@
           "start_ticks": 21160524,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/pre-change-openmw",
+            "build/oblivion-compat/song-drop/pre-change-openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/normal-song-drop-baseline-01/config",
+            "build/oblivion-compat/song-drop/normal-song-drop-baseline-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/normal-song-take-07/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/song-drop/normal-song-take-07/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "d7f85cbf0ec1a407f363be129457c6604250bfa07aa10222ab685220720da7ac"
         },
@@ -264,13 +264,13 @@
           "start_ticks": 21178875,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/normal-song-native-drop-02/config",
+            "build/oblivion-compat/song-drop/normal-song-native-drop-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/normal-song-take-07/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/song-drop/normal-song-take-07/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "6ebd00798b7a52a84a3bd9dfa3cba42821e127b49c2340e9e5aad7f5e14a9c62"
         },
@@ -289,13 +289,13 @@
           "start_ticks": 21187557,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/normal-song-native-world-01/config",
+            "build/oblivion-compat/song-drop/normal-song-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/normal-song-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/song-drop/normal-song-native-drop-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "6ebd00798b7a52a84a3bd9dfa3cba42821e127b49c2340e9e5aad7f5e14a9c62"
         },
@@ -314,13 +314,13 @@
           "start_ticks": 21196054,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/normal-song-native-pickup-01/config",
+            "build/oblivion-compat/song-drop/normal-song-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/normal-song-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/song-drop/normal-song-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "6ebd00798b7a52a84a3bd9dfa3cba42821e127b49c2340e9e5aad7f5e14a9c62"
         },
@@ -339,13 +339,13 @@
           "start_ticks": 21204586,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/normal-song-native-inventory-01/config",
+            "build/oblivion-compat/song-drop/normal-song-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/normal-song-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/song-drop/normal-song-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "6ebd00798b7a52a84a3bd9dfa3cba42821e127b49c2340e9e5aad7f5e14a9c62"
         },
@@ -364,13 +364,13 @@
           "start_ticks": 21222842,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/sanitized-song-native-drop-01/config",
+            "build/oblivion-compat/song-drop/sanitized-song-native-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/normal-song-take-07/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/song-drop/normal-song-take-07/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "0c79ee069018691bd71860d388662d3004b3a4ac9c5e282b04780dd3e8040d1c"
         },
@@ -389,13 +389,13 @@
           "start_ticks": 21257565,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/sanitized-song-native-world-01/config",
+            "build/oblivion-compat/song-drop/sanitized-song-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/sanitized-song-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/song-drop/sanitized-song-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "0c79ee069018691bd71860d388662d3004b3a4ac9c5e282b04780dd3e8040d1c"
         },
@@ -414,13 +414,13 @@
           "start_ticks": 21292788,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/sanitized-song-native-pickup-01/config",
+            "build/oblivion-compat/song-drop/sanitized-song-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/sanitized-song-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/song-drop/sanitized-song-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "0c79ee069018691bd71860d388662d3004b3a4ac9c5e282b04780dd3e8040d1c"
         },
@@ -439,13 +439,13 @@
           "start_ticks": 21326869,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/sanitized-song-native-inventory-01/config",
+            "build/oblivion-compat/song-drop/sanitized-song-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/song-drop/sanitized-song-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/song-drop/sanitized-song-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "0c79ee069018691bd71860d388662d3004b3a4ac9c5e282b04780dd3e8040d1c"
         },

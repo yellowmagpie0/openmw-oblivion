@@ -263,13 +263,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-first-03/first/config",
+              "build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-first-03/first/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-first-03/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-first-03/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fc05e0b61ff569af6829d95c28764ba8b05ca7791d85135d7e511b82046d6a35"
           },
@@ -290,13 +290,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-first-03/second/config",
+              "build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-first-03/second/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-first-03/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-first-03/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fc05e0b61ff569af6829d95c28764ba8b05ca7791d85135d7e511b82046d6a35"
           },
@@ -341,13 +341,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-third-01/first/config",
+              "build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-third-01/first/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fc05e0b61ff569af6829d95c28764ba8b05ca7791d85135d7e511b82046d6a35"
           },
@@ -368,13 +368,13 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-third-01/second/config",
+              "build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-third-01/second/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-player-blocked-recoil-pilot-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "fc05e0b61ff569af6829d95c28764ba8b05ca7791d85135d7e511b82046d6a35"
           },

@@ -11,7 +11,7 @@
       {
         "duration_seconds": 900.0979,
         "passed": false,
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-03/process.log",
+        "path": "build/oblivion-compat/sewer-escape/full-escape-continuous-03/process.log",
         "pattern": "setstage quest=content:oblivion.esm:02466e stage=26",
         "poll_interval_seconds": 0.1,
         "start_offset": 0,
@@ -175,10 +175,10 @@
       "pid": 178210,
       "actual_executable_sha256": "ef71da25d612636f79b97bf50d2d17643aef49549d044483d5a1a0ad36b7292a",
       "proc_command_line": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "build/openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-04/config",
+        "build/oblivion-compat/sewer-escape/full-escape-continuous-04/config",
         "--no-sound=1",
         "--no-grab"
       ],
@@ -210,7 +210,7 @@
         "live": "live-3-19.json",
         "live_sha256": "210a2d9f35d5e281d2de45a1d0e0951695fee4300db44b3ab698cfbdd99cd24f",
         "result": "committed",
-        "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-04/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "save": "build/oblivion-compat/sewer-escape/full-escape-continuous-04/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "save_sha256": "05d3dee9b7a640e1ba3ee2e05886d5c03897980da992f96f301fb7ad1021bbea",
         "target": "dynamic:player:0000000000000001"
       },
@@ -231,7 +231,7 @@
           "live": "live-3-19.json",
           "live_sha256": "210a2d9f35d5e281d2de45a1d0e0951695fee4300db44b3ab698cfbdd99cd24f",
           "result": "committed",
-          "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-04/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+          "save": "build/oblivion-compat/sewer-escape/full-escape-continuous-04/userdata/saves/Bendu_Olo/Quicksave.omwsave",
           "save_sha256": "05d3dee9b7a640e1ba3ee2e05886d5c03897980da992f96f301fb7ad1021bbea",
           "target": "dynamic:player:0000000000000001"
         },
@@ -380,7 +380,7 @@
         "live": "live-3-20.json",
         "live_sha256": "bd345e2b1e200a5495e9e1fd35e70a75b3197ab342c5932b488255c1a8f07711",
         "result": "committed",
-        "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-04/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+        "save": "build/oblivion-compat/sewer-escape/full-escape-continuous-04/userdata/saves/Bendu_Olo/Quicksave.omwsave",
         "save_sha256": "524d03bd45b5aad5d0d6dabe33327d71913b72de3cf05b724173f9039418e5e1",
         "target": "dynamic:player:0000000000000001"
       },
@@ -428,7 +428,7 @@
         {
           "duration_seconds": 10.035956,
           "passed": false,
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-04/process.log",
+          "path": "build/oblivion-compat/sewer-escape/full-escape-continuous-04/process.log",
           "pattern": "Escape segment 3:\\s*(?:Joined wall rat facing)",
           "poll_interval_seconds": 0.1,
           "start_offset": 10799949,

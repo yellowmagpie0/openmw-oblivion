@@ -307,7 +307,7 @@
         "sha256": "827f5932ac140eb9d593f2707ba711c12137b1e6cbf109e810c1e777515a5bda"
       },
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "path": "build/openmw",
         "sha256": "1727d57e0b91d485cf4dbe8f6655fa41f07d4a8f7dee9550c69b969046779f47"
       },
       "result": {
@@ -316,17 +316,17 @@
         "saves": [
           {
             "phase": "first",
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-counter-tail-runtime-normal-04/first/snapshots/save-3.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-counter-tail-runtime-normal-04/first/snapshots/save-3.omwsave",
             "sha256": "5cc714d0e8cb15088fc9d2c9e0969fc178f8921557f6867c2d191787876c2a63"
           },
           {
             "phase": "first",
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-counter-tail-runtime-normal-04/first/snapshots/save-4.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-counter-tail-runtime-normal-04/first/snapshots/save-4.omwsave",
             "sha256": "f9248950de3fa155acbfe2abde49bf6dd264e5f9dad28d936a0f5ca5e7a23d67"
           },
           {
             "phase": "second",
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-counter-tail-runtime-normal-04/second/snapshots/save-3.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-counter-tail-runtime-normal-04/second/snapshots/save-3.omwsave",
             "sha256": "d3cd4cea77199d90897820da4e77ae5444f8c84ce1710e62e0c95eb59a6dc04b"
           }
         ],
@@ -420,7 +420,7 @@
         "sha256": "827f5932ac140eb9d593f2707ba711c12137b1e6cbf109e810c1e777515a5bda"
       },
       "binary": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "path": "build/m15-sanitize/openmw",
         "sha256": "3828e5724276ce04503505362924b593639efb05b5edd385b36284bfee3af445"
       },
       "result": {
@@ -429,17 +429,17 @@
         "saves": [
           {
             "phase": "first",
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-counter-tail-runtime-sanitized-02/first/snapshots/save-3.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-counter-tail-runtime-sanitized-02/first/snapshots/save-3.omwsave",
             "sha256": "43866b89abe35310b487fcb2c8840fb340a48616695e051a1cb7561d253d3128"
           },
           {
             "phase": "first",
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-counter-tail-runtime-sanitized-02/first/snapshots/save-4.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-counter-tail-runtime-sanitized-02/first/snapshots/save-4.omwsave",
             "sha256": "bb84fc70c03f363de2f8d90fc4ecf90ed5059841583951308d6646870d8e4259"
           },
           {
             "phase": "second",
-            "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-counter-tail-runtime-sanitized-02/second/snapshots/save-3.omwsave",
+            "save": "build/oblivion-compat/m15/S4/native-counter-tail-runtime-sanitized-02/second/snapshots/save-3.omwsave",
             "sha256": "b8a4af101822f284a5c0ca1eafa948c862ba15ad94acf9b765c1dfae8c8bd541"
           }
         ],

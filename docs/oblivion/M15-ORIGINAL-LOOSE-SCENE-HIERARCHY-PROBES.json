@@ -172,7 +172,7 @@
   "allocation_and_negative_controls": {
     "guard": {
       "config": {
-        "binary": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+        "binary": "build/openmw-tests",
         "binary_sha256": "e18a71aab1b6f0ce25cca473dbc8806742b758ac674ea19d0f809afbb1a77975",
         "main": 7930512,
         "guard": 40500192,
@@ -226,7 +226,7 @@
       "exit_code": 0,
       "config": {
         "mode": "factory",
-        "binary": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+        "binary": "build/openmw-tests",
         "binary_sha256": "e18a71aab1b6f0ce25cca473dbc8806742b758ac674ea19d0f809afbb1a77975",
         "symbols": {
           "main": {
@@ -259,7 +259,7 @@
     },
     "control": {
       "config": {
-        "binary": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/loose-scene-binding-allocation-01/control",
+        "binary": "build/oblivion-compat/m15/S4/loose-scene-binding-allocation-01/control",
         "binary_sha256": "857cb0faa147170b7b70499ec7ba14436a68ead14ae440d6613cf646b1ce343f",
         "main": 4195502,
         "guard": 4195446,

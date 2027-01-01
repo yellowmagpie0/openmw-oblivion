@@ -240,13 +240,13 @@
           "start_ticks": 199426850,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/normal-development-01-use/config",
+            "build/oblivion-compat/welkynd-stone/normal-development-01-use/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "b2b4f4f88fcfafbb1a5100418d820aa7443dec4914d43c5929c36792f727144a"
         },
@@ -254,23 +254,23 @@
           "driver_pid": 1065718,
           "command": [
             "/usr/bin/python3",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+            "scripts/oblivion_compat.py",
             "scenario",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_welkynd_use.json",
+            "scripts/data/oblivion_compat/oblivion_vilverin_welkynd_use.json",
             "--output",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/normal-development-01-use",
+            "build/oblivion-compat/welkynd-stone/normal-development-01-use",
             "--variable",
-            "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+            "source=.",
             "--variable",
-            "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "openmw=build/openmw",
             "--variable",
-            "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/welkynd-normal-resources-01",
+            "resources=build/oblivion-compat/welkynd-stone/welkynd-normal-resources-01",
             "--variable",
-            "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+            "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
             "--variable",
-            "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "input_save=build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
-          "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+          "input_save": "build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
           "input_sha256": "40057173bba971f15766bbd583c988ba7ca2f81e420a066bfc943027acbffb64",
           "input_unchanged": true,
           "captured": true,
@@ -287,13 +287,13 @@
           "start_ticks": 199437126,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/normal-development-01-restart/config",
+            "build/oblivion-compat/welkynd-stone/normal-development-01-restart/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/normal-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/welkynd-stone/normal-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "b2b4f4f88fcfafbb1a5100418d820aa7443dec4914d43c5929c36792f727144a"
         },
@@ -301,23 +301,23 @@
           "driver_pid": 1065890,
           "command": [
             "/usr/bin/python3",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+            "scripts/oblivion_compat.py",
             "scenario",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_welkynd_completed_restart.json",
+            "scripts/data/oblivion_compat/oblivion_vilverin_welkynd_completed_restart.json",
             "--output",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/normal-development-01-restart",
+            "build/oblivion-compat/welkynd-stone/normal-development-01-restart",
             "--variable",
-            "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+            "source=.",
             "--variable",
-            "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "openmw=build/openmw",
             "--variable",
-            "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/welkynd-normal-resources-01",
+            "resources=build/oblivion-compat/welkynd-stone/welkynd-normal-resources-01",
             "--variable",
-            "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+            "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
             "--variable",
-            "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/normal-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "input_save=build/oblivion-compat/welkynd-stone/normal-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
-          "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/normal-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+          "input_save": "build/oblivion-compat/welkynd-stone/normal-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave",
           "input_sha256": "4c94ef61b194beb7a0683dadc45d876142fff15d896b040cc78e8b12f38978a6",
           "input_unchanged": true,
           "captured": true,
@@ -408,13 +408,13 @@
           "start_ticks": 199503805,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/sanitized-development-01-use/config",
+            "build/oblivion-compat/welkynd-stone/sanitized-development-01-use/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "f2503e7b40d8ef302410612a4b590515fea3aa0dd4e39608d8ff5356c98a53a7"
         },
@@ -422,23 +422,23 @@
           "driver_pid": 1077555,
           "command": [
             "/usr/bin/python3",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+            "scripts/oblivion_compat.py",
             "scenario",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_welkynd_use_sanitized.json",
+            "scripts/data/oblivion_compat/oblivion_vilverin_welkynd_use_sanitized.json",
             "--output",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/sanitized-development-01-use",
+            "build/oblivion-compat/welkynd-stone/sanitized-development-01-use",
             "--variable",
-            "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+            "source=.",
             "--variable",
-            "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "openmw=build/m15-sanitize/openmw",
             "--variable",
-            "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/welkynd-sanitized-resources-01",
+            "resources=build/oblivion-compat/welkynd-stone/welkynd-sanitized-resources-01",
             "--variable",
-            "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+            "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
             "--variable",
-            "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "input_save=build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
-          "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+          "input_save": "build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave",
           "input_sha256": "40057173bba971f15766bbd583c988ba7ca2f81e420a066bfc943027acbffb64",
           "input_unchanged": true,
           "captured": true,
@@ -454,13 +454,13 @@
             "start_ticks": 199503805,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/sanitized-development-01-use/config",
+              "build/oblivion-compat/welkynd-stone/sanitized-development-01-use/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/welkynd-stone/welkynd-path-acquire-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "f2503e7b40d8ef302410612a4b590515fea3aa0dd4e39608d8ff5356c98a53a7"
           },
@@ -480,13 +480,13 @@
           "start_ticks": 199523763,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/sanitized-development-01-restart/config",
+            "build/oblivion-compat/welkynd-stone/sanitized-development-01-restart/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/sanitized-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/welkynd-stone/sanitized-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "f2503e7b40d8ef302410612a4b590515fea3aa0dd4e39608d8ff5356c98a53a7"
         },
@@ -494,23 +494,23 @@
           "driver_pid": 1077776,
           "command": [
             "/usr/bin/python3",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/oblivion_compat.py",
+            "scripts/oblivion_compat.py",
             "scenario",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_welkynd_completed_restart_sanitized.json",
+            "scripts/data/oblivion_compat/oblivion_vilverin_welkynd_completed_restart_sanitized.json",
             "--output",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/sanitized-development-01-restart",
+            "build/oblivion-compat/welkynd-stone/sanitized-development-01-restart",
             "--variable",
-            "source=/home/maciek/openmw-oblivion/openmw-oblivion",
+            "source=.",
             "--variable",
-            "openmw=/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "openmw=build/m15-sanitize/openmw",
             "--variable",
-            "resources=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/welkynd-sanitized-resources-01",
+            "resources=build/oblivion-compat/welkynd-stone/welkynd-sanitized-resources-01",
             "--variable",
-            "oblivion_data=/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data",
+            "oblivion_data=build/local/steam/steamapps/common/Oblivion/Data",
             "--variable",
-            "input_save=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/sanitized-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "input_save=build/oblivion-compat/welkynd-stone/sanitized-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
-          "input_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/sanitized-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+          "input_save": "build/oblivion-compat/welkynd-stone/sanitized-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave",
           "input_sha256": "88137fa3599c9b266043c5483a37943e1abd78a7e5e7ae483d10fbf5c7a32298",
           "input_unchanged": true,
           "captured": true,
@@ -526,13 +526,13 @@
             "start_ticks": 199523763,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/sanitized-development-01-restart/config",
+              "build/oblivion-compat/welkynd-stone/sanitized-development-01-restart/config",
               "--no-sound=1",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/welkynd-stone/sanitized-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/welkynd-stone/sanitized-development-01-use/userdata/saves/Bendu_Olo/Quicksave.omwsave"
             ],
             "exe_sha256": "f2503e7b40d8ef302410612a4b590515fea3aa0dd4e39608d8ff5356c98a53a7"
           },

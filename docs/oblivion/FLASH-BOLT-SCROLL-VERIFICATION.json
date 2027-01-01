@@ -155,7 +155,7 @@
         "/usr/lib64/libxeveb.so.0.5": "303ea475f088d3b4b4796b4787c0e5df64bbb5a5231cbce1264c251289b77361",
         "/usr/lib64/libhwy.so.1.3.0": "0d7fab9ac1ee7eab86c4ef4f7524944093261e9a90a29e865c7101ccce316b9b",
         "/usr/lib64/libdrm_intel.so.1.134.0": "38fa873e99c904bd072ff58e6dbbc8dfa08b8940010ff135a24b509fc7756ebb",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54",
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54",
         "/usr/lib64/libthai.so.0.3.2": "31d0a36694e1e8610b79c19dfbf274206da5e3cff0bb8dc8ada3625f5ebe16ad",
         "/usr/lib64/samba/libsamba-cluster-support-private-samba.so": "88fc5c0eb7a57c90444e29d5c388e25b241f125c05bcaece733bdd5560e699c1",
         "/usr/lib64/libxcb-render.so.0.0.0": "7f7098ad9a9a0e09f93c0e8b5ffefc810741035f29e6f96414d1921b9f3c934c",
@@ -198,12 +198,12 @@
         "/usr/lib64/samba/libsamba-security-trusts-private-samba.so": "e0197d951691d09cd7ea284e132723555ca6d45bcab9d2174bbf1221d25f4a9f",
         "/usr/lib64/libngtcp2.so.16.8.1": "7d935acd72beab8eb29ed905ea38c1e883c8971dde0393a2216dd75fd4ab2fd9",
         "/usr/lib64/libbrotlicommon.so.1.2.0": "e2ba6cb211c8fd041aa820af30f606e54a089fc6038a021f7a320033f8c7d77f",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/LinearMath/libLinearMath.so.3.17": "9596a5c8e8320b6db5a28d859df60c012480a6136a4f948c7ea5d41b6a51ac7c",
+        "build/_deps/bullet-build/src/LinearMath/libLinearMath.so.3.17": "9596a5c8e8320b6db5a28d859df60c012480a6136a4f948c7ea5d41b6a51ac7c",
         "/usr/lib64/libsamba-hostconfig.so.0.0.1": "8143df8bc82c4a799fea8a4acc5a265dba31f67b59a501e4cfd6f3779452aca7",
         "/usr/lib64/libidn2.so.0.4.0": "d7add4da68cc0f9f9d7436be69fdaecff6a19deaefaff6fcac770c19f0e3524b",
         "/usr/lib64/libvpl.so.2.17": "d4dd7de922db5a529bb3e6310b2728df4bb6ce21f370cb86800556dfe9ae4ee1",
         "/usr/lib64/samba/libcli-ldap-common-private-samba.so": "d460489a0332c1a6682f3ea0c8dfceafa7f961d13751b19827e0fe9c6c6881b1",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletDynamics/libBulletDynamics.so.3.17": "f2067dc7f0fa02fcc306acebd08862bacb4f2c46c356735554b2ffd6e9fa7171",
+        "build/_deps/bullet-build/src/BulletDynamics/libBulletDynamics.so.3.17": "f2067dc7f0fa02fcc306acebd08862bacb4f2c46c356735554b2ffd6e9fa7171",
         "/usr/lib64/libffi.so.8.2.0": "05bf4048cc0fd016140d7d880c4a4ec402096732f60463c8fb87b98d877d3628",
         "/usr/lib64/samba/libaddns-private-samba.so": "fc7ef9309e71df6b4e86551e13e70c8909a733810160d5fe9a823b65e351dc38",
         "/usr/lib64/samba/libCHARSET3-private-samba.so": "16859a98c57495bebd2e6ffbab7609d72fcc958565c336647a54974a48c6aaa4",
@@ -261,7 +261,7 @@
         "/usr/lib64/libshaderc_shared.so.1": "a5f5761e4200c4a35bdf853167522cc3a615106cb3efb76b951f457a91ca3d7b",
         "/usr/lib64/libkrb5support.so.0.1": "171e649fbbcc92fb05b83929ac15e9b073fb703d796800b02265cf2d2cf8689f",
         "/usr/lib64/libXtst.so.6.1.0": "ca5d87f0503ca9faa4d34819ddea655c53e72faf22a1343e18770d6e37ba3d8f",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/bullet-build/src/BulletCollision/libBulletCollision.so.3.17": "492e6641d1049800971122a26a16d772dd9cc7832728b1577d111c81ddcefae9",
+        "build/_deps/bullet-build/src/BulletCollision/libBulletCollision.so.3.17": "492e6641d1049800971122a26a16d772dd9cc7832728b1577d111c81ddcefae9",
         "/usr/lib64/libxcb.so.1.1.0": "15fd80f8917a44ec68c17a322648a5c576c3fc3bc7745c691573bd6d24ade7eb",
         "/usr/lib64/libsqlite3.so.3.51.2": "f5fc84b48c21889070e3f045fd3c984e51116ccc9765fb98c25a8b933bf3366f",
         "/usr/lib64/libva.so.2.2300.0": "5c0a73ba45d797aa4e608d2c9123047103da7470fbac8dd7350f3e9b3c851d5a",
@@ -390,20 +390,20 @@
       {
         "case": "flash-bolt-use-final-02",
         "scenario": "build/oblivion-compat/scroll-casting/flash-bolt-use-final-02/scenario.json",
-        "manifest": "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_use.json",
+        "manifest": "scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_use.json",
         "manifest_sha256": "f041adf1f00d3acefefdf68d411c100b10b54624923813de8e10e82d2e0a7534",
         "process_epoch": {
           "pid": 913177,
           "start_ticks": 196785040,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scroll-casting/flash-bolt-use-final-02/config",
+            "build/oblivion-compat/scroll-casting/flash-bolt-use-final-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ingredient-use/lettuce-completed-restart-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/ingredient-use/lettuce-completed-restart-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "08907fa02723e7b888334d846ce886444c6f275a188350e17855b7aaec64b95b"
         },
@@ -414,20 +414,20 @@
       {
         "case": "flash-bolt-pending-restart-final-02",
         "scenario": "build/oblivion-compat/scroll-casting/flash-bolt-pending-restart-final-02/scenario.json",
-        "manifest": "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_pending_restart.json",
+        "manifest": "scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_pending_restart.json",
         "manifest_sha256": "2e48ba6fd78c408226535ec877050b9c336b3131b140e517ec00387f17d1bea3",
         "process_epoch": {
           "pid": 913453,
           "start_ticks": 196797141,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scroll-casting/flash-bolt-pending-restart-final-02/config",
+            "build/oblivion-compat/scroll-casting/flash-bolt-pending-restart-final-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scroll-casting/flash-bolt-use-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scroll-casting/flash-bolt-use-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "08907fa02723e7b888334d846ce886444c6f275a188350e17855b7aaec64b95b"
         },
@@ -438,20 +438,20 @@
       {
         "case": "flash-bolt-completed-restart-final-02",
         "scenario": "build/oblivion-compat/scroll-casting/flash-bolt-completed-restart-final-02/scenario.json",
-        "manifest": "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_completed_restart.json",
+        "manifest": "scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_completed_restart.json",
         "manifest_sha256": "7a0e9c79b2bec73d77e5ae664b8c76c61d667e2bf39c5de4ada6249afafbd930",
         "process_epoch": {
           "pid": 916538,
           "start_ticks": 196809577,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scroll-casting/flash-bolt-completed-restart-final-02/config",
+            "build/oblivion-compat/scroll-casting/flash-bolt-completed-restart-final-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scroll-casting/flash-bolt-pending-restart-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scroll-casting/flash-bolt-pending-restart-final-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "08907fa02723e7b888334d846ce886444c6f275a188350e17855b7aaec64b95b"
         },
@@ -630,7 +630,7 @@
         "/usr/lib64/libunistring.so.5.0.0": "5de0c08a98e1bffa31f9e4dc22870a20f903248078602a194398cd7206e2d831",
         "/usr/lib64/libopus.so.0.11.0": "55120a299e24febcf853507bfbf8ddf9a5719891969cfa6e69a85a8330d76e01",
         "/usr/lib64/libsnappy.so.1.2.2": "949c4daa8b5fdee80b16b0b89069a4aba80fa9d8eb81a4dc6557bae69b4ab5eb",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
+        "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67",
         "/usr/lib64/samba/libsocket-blocking-private-samba.so": "f3b20131c46ab9e5089f24049483466b13b386356516ae53517d109463c807a2",
         "/usr/lib64/samba/libsamba-security-trusts-private-samba.so": "e0197d951691d09cd7ea284e132723555ca6d45bcab9d2174bbf1221d25f4a9f",
         "/usr/lib64/libblkid.so.1.1.0": "8d8d9fbb517a06c2c7bbf31a2993b5f2fb3b7b172b9008c2b90010ad7c6770fc",
@@ -832,20 +832,20 @@
       {
         "case": "flash-bolt-sanitized-use-final-04",
         "scenario": "build/oblivion-compat/scroll-casting/flash-bolt-sanitized-use-final-04/scenario.json",
-        "manifest": "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_use_sanitized.json",
+        "manifest": "scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_use_sanitized.json",
         "manifest_sha256": "eae99635b7707c181aee5432770c1c7bc49a71135a17b1482bf3eb18653852d4",
         "process_epoch": {
           "pid": 919145,
           "start_ticks": 196865316,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scroll-casting/flash-bolt-sanitized-use-final-04/config",
+            "build/oblivion-compat/scroll-casting/flash-bolt-sanitized-use-final-04/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/ingredient-use/lettuce-completed-restart-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/ingredient-use/lettuce-completed-restart-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "b3e88e86faa91d907c064f0b3e0c004af11cf018b2404b9eb2691c2e8f96c628"
         },
@@ -856,20 +856,20 @@
       {
         "case": "flash-bolt-sanitized-pending-restart-final-04",
         "scenario": "build/oblivion-compat/scroll-casting/flash-bolt-sanitized-pending-restart-final-04/scenario.json",
-        "manifest": "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_pending_restart_sanitized.json",
+        "manifest": "scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_pending_restart_sanitized.json",
         "manifest_sha256": "a112bf3ca2a94c33e4516371f7aaa316616239db7b3c225d425b34a7b36db5f0",
         "process_epoch": {
           "pid": 919484,
           "start_ticks": 196892642,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scroll-casting/flash-bolt-sanitized-pending-restart-final-04/config",
+            "build/oblivion-compat/scroll-casting/flash-bolt-sanitized-pending-restart-final-04/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scroll-casting/flash-bolt-sanitized-use-final-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scroll-casting/flash-bolt-sanitized-use-final-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "b3e88e86faa91d907c064f0b3e0c004af11cf018b2404b9eb2691c2e8f96c628"
         },
@@ -880,20 +880,20 @@
       {
         "case": "flash-bolt-sanitized-completed-restart-final-04",
         "scenario": "build/oblivion-compat/scroll-casting/flash-bolt-sanitized-completed-restart-final-04/scenario.json",
-        "manifest": "/home/maciek/openmw-oblivion/openmw-oblivion/scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_completed_restart_sanitized.json",
+        "manifest": "scripts/data/oblivion_compat/oblivion_vilverin_flash_bolt_completed_restart_sanitized.json",
         "manifest_sha256": "afea9bb893ac98511c43c7c4612628d410a00350c4a1fb716d49a666fb29886e",
         "process_epoch": {
           "pid": 919676,
           "start_ticks": 196913367,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scroll-casting/flash-bolt-sanitized-completed-restart-final-04/config",
+            "build/oblivion-compat/scroll-casting/flash-bolt-sanitized-completed-restart-final-04/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scroll-casting/flash-bolt-sanitized-pending-restart-final-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/scroll-casting/flash-bolt-sanitized-pending-restart-final-04/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "b3e88e86faa91d907c064f0b3e0c004af11cf018b2404b9eb2691c2e8f96c628"
         },

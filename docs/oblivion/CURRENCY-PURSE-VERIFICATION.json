@@ -485,7 +485,7 @@
         }
       },
       "loaded_mygui": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "8f3dd119f58d1513cbe68e15126fa89957f2cb5504647b043ceb9330de1980ca"
+        "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3": "8f3dd119f58d1513cbe68e15126fa89957f2cb5504647b043ceb9330de1980ca"
       }
     },
     "sanitized-01": {
@@ -503,7 +503,7 @@
         }
       },
       "loaded_mygui": {
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "796d2e34894e7f7163f0db8d2dc5fe1e64c0ce5cf9f68bf9d06377848dda2f9b"
+        "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3": "796d2e34894e7f7163f0db8d2dc5fe1e64c0ce5cf9f68bf9d06377848dda2f9b"
       }
     }
   },

@@ -69,20 +69,20 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/first/config",
+              "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "1336ce4db58bb8cf653055ecd32f0c0a45f3f2a3f9c0763817a6473d5b663a93"
           },
           "environment": {
             "OSG_THREADING": "DrawThreadPerContext",
             "OSG_NOTIFY_LEVEL": "INFO",
-            "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/first/sdl-input.so"
+            "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/first/sdl-input.so"
           },
           "launcher": {
             "path": "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/first/launcher.json",
@@ -101,20 +101,20 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/second/config",
+              "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "1336ce4db58bb8cf653055ecd32f0c0a45f3f2a3f9c0763817a6473d5b663a93"
           },
           "environment": {
             "OSG_THREADING": "DrawThreadPerContext",
             "OSG_NOTIFY_LEVEL": "INFO",
-            "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/second/sdl-input.so"
+            "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/second/sdl-input.so"
           },
           "launcher": {
             "path": "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-first-01/second/launcher.json",
@@ -184,20 +184,20 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/first/config",
+              "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "1336ce4db58bb8cf653055ecd32f0c0a45f3f2a3f9c0763817a6473d5b663a93"
           },
           "environment": {
             "OSG_THREADING": "DrawThreadPerContext",
             "OSG_NOTIFY_LEVEL": "INFO",
-            "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/first/sdl-input.so"
+            "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/first/sdl-input.so"
           },
           "launcher": {
             "path": "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/first/launcher.json",
@@ -216,20 +216,20 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+              "build/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/second/config",
+              "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "1336ce4db58bb8cf653055ecd32f0c0a45f3f2a3f9c0763817a6473d5b663a93"
           },
           "environment": {
             "OSG_THREADING": "DrawThreadPerContext",
             "OSG_NOTIFY_LEVEL": "INFO",
-            "LD_PRELOAD": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/second/sdl-input.so"
+            "LD_PRELOAD": "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/second/sdl-input.so"
           },
           "launcher": {
             "path": "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-normal-third-01/second/launcher.json",
@@ -299,18 +299,18 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/first/config",
+              "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "947b49c252449de8f352423324a8fbaa21f38f2262e19a6e0a1c0c52f46eecb1"
           },
           "environment": {
-            "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/first/sdl-input.so",
+            "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/first/sdl-input.so",
             "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
             "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
             "OSG_THREADING": "DrawThreadPerContext",
@@ -333,18 +333,18 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/second/config",
+              "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "947b49c252449de8f352423324a8fbaa21f38f2262e19a6e0a1c0c52f46eecb1"
           },
           "environment": {
-            "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/second/sdl-input.so",
+            "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-first-01/second/sdl-input.so",
             "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
             "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
             "OSG_THREADING": "DrawThreadPerContext",
@@ -418,18 +418,18 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/first/config",
+              "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/first/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/first/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "947b49c252449de8f352423324a8fbaa21f38f2262e19a6e0a1c0c52f46eecb1"
           },
           "environment": {
-            "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/first/sdl-input.so",
+            "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/first/sdl-input.so",
             "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
             "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
             "OSG_THREADING": "DrawThreadPerContext",
@@ -452,18 +452,18 @@
             "clock_ticks_per_second": 100,
             "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
             "command": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+              "build/m15-sanitize/openmw",
               "--no-sound=1",
               "--replace=config",
               "--config",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/second/config",
+              "build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/second/config",
               "--no-grab",
-              "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+              "--load-savegame=build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/second/userdata/saves/M15Review/Quicksave.omwsave"
             ],
             "executable_sha256": "947b49c252449de8f352423324a8fbaa21f38f2262e19a6e0a1c0c52f46eecb1"
           },
           "environment": {
-            "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/second/sdl-input.so",
+            "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/m15/S4/native-firstperson-torso-filter-sanitized-third-01/second/sdl-input.so",
             "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
             "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
             "OSG_THREADING": "DrawThreadPerContext",

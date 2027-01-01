@@ -166,13 +166,13 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-normal-01/first/config",
+          "build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-normal-01/first/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "18b00521fb381d4deb41b134c5734411c7aa75f6378628a076cdc30c1e8d75cd"
       },
@@ -195,13 +195,13 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-sanitized-01/first/config",
+          "build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-sanitized-01/first/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "d84273fe29691544afa1aa29990b25b7d45a10a4e667e40f06eb54830f2441b2"
       },
@@ -216,13 +216,13 @@
         "clock_ticks_per_second": 100,
         "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
         "command": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+          "build/m15-sanitize/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-sanitized-01/second/config",
+          "build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-sanitized-01/second/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
         ],
         "executable_sha256": "d84273fe29691544afa1aa29990b25b7d45a10a4e667e40f06eb54830f2441b2"
       },
@@ -249,7 +249,7 @@
         "power_phase": 1
       },
       "retained_failed_initial_verifier": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-sanitized-01/verify.py",
+        "path": "build/oblivion-compat/m15/S4/creature-hit-fatigue-player-regression-sanitized-01/verify.py",
         "sha256": "ccee1dd7b32674cab859c9bc70709c9d392253e9a6fa726102ec3dc7cfa2a7b9",
         "reason": "Incorrect assumption that the post-contact save had already completed playback. Failure retained; exact consumed recovery variant is verified separately."
       }

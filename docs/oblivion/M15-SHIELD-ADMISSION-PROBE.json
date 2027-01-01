@@ -24,7 +24,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "openmw",
               "openmw-tests",
@@ -38,7 +38,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -47,11 +47,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shield-admission-normal-04/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-shield-admission-normal-04/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -101,7 +101,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "openmw",
               "openmw-tests",
@@ -115,7 +115,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -124,11 +124,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-shield-admission-sanitized-04/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-shield-admission-sanitized-04/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -461,7 +461,7 @@
     },
     "editable_parser": "#include <components/nif/niffile.hpp>\n#include <components/nifbullet/actorragdoll.hpp>\n#include <fstream>\n#include <iostream>\n#include <iomanip>\n#include <stdexcept>\nint main(int argc,char**argv)\n{\n    if(argc!=2)return 2;\n    try\n    {\n        Nif::NIFFile file(VFS::Path::toNormalized(argv[1]));\n        Nif::Reader reader(file,nullptr);\n        reader.parse(std::make_unique<std::ifstream>(argv[1],std::ios::binary));\n        const auto carried=NifBullet::loadActorRagdollDefinition(Nif::FileView(file));\n        const auto ground=NifBullet::loadWeaponReferenceRagdollDefinition(Nif::FileView(file));\n        if (carried.mBodies.empty() || ground.mBodies.empty() || !ground.mReferenceRoot\n            || ground.mSourceHash.size()!=16 || carried.mSourceHash!=ground.mSourceHash)\n            throw std::runtime_error(\"shield has no identified carried/reference rigid body\");\n        std::cout << \"carried \" << carried.mBodies.size() << \" ground \" << ground.mBodies.size()\n                  << \" joints \" << ground.mJoints.size() << \" root \"\n                  << (ground.mReferenceRoot ? std::to_string(*ground.mReferenceRoot) : \"none\")\n                  << \" hash_bytes \" << ground.mSourceHash.size() << '\\n';\n        for(const auto& body:ground.mBodies)\n            std::cout << \"body \" << body.mRecord << \" node \" << body.mNodeRecord << \" mass \" << body.mMass\n                      << \" shape \" << body.mShape.index() << \" flags \" << body.mCollisionFlags << '\\n';\n    }\n    catch(const std::exception& e){std::cerr<<e.what()<<'\\n';return 1;}\n}\n",
     "editable_build": "from pathlib import Path\nimport subprocess,shlex,sys\nroot=Path.cwd();p=Path(__file__).resolve().parent;mode=sys.argv[1];config=root/('build/m15-sanitize' if mode=='sanitized' else 'build');cwd=config/'apps/components_tests'\nargs=shlex.split((cwd/'CMakeFiles/components-tests.dir/link.txt').read_text());libs=[s for s in args if s.endswith('.a') or '.so' in s or s.startswith('-l') or s.startswith('-L') or s=='-pthread' or s.startswith('-Wl,-rpath,')]\nflags=[]\nfor line in (cwd/'CMakeFiles/components-tests.dir/flags.make').read_text().splitlines():\n if line.startswith(('CXX_DEFINES =','CXX_FLAGS =','CXX_INCLUDES =')):flags+=shlex.split(line.split('=',1)[1])\ncmd=['c++',*flags,str(p/'asset-probe.cpp'),'-o',str(p/mode),*libs]\n(p/(mode+'-build-command.txt')).write_text(shlex.join(cmd)+'\\n');r=subprocess.run(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True);(p/(mode+'-build.log')).write_text(r.stdout);print(mode,'build',r.returncode);raise SystemExit(r.returncode)\n",
-    "editable_audit": "from pathlib import Path\nimport hashlib,json,subprocess\nold=Path('build/oblivion-compat/m15/S4/native-shield-binding-stock-audit-01');p=Path(__file__).resolve().parent\ninventory=old/'all-shields-report.json';d=json.loads(inventory.read_text());rows=[]\nmaster=Path('/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm');assert hashlib.sha256(master.read_bytes()).hexdigest()==d['master_sha256']\nfor m in d['models']:\n f=old/'all-shields'/m['model'];assert hashlib.sha256(f.read_bytes()).hexdigest()==m['sha256'];r=subprocess.run([str(p/'normal'),str(f)],capture_output=True,text=True)\n (p/(m['model'].replace('/','_')+'.txt')).write_text(r.stdout+r.stderr)\n rows.append(dict(model=m['model'],sha256=m['sha256'],registered_in_default_runtime=m['registered_in_default_runtime'],returncode=r.returncode,output=r.stdout,error=r.stderr))\nreport=dict(passed=all(r['returncode']==0 for r in rows),models=len(rows),default_runtime_models=sum(r['registered_in_default_runtime'] for r in rows),parser_executable_sha256=hashlib.sha256((p/'normal').read_bytes()).hexdigest(),source_inventory_sha256=hashlib.sha256(inventory.read_bytes()).hexdigest(),rows=rows,scope='Capability/content audit through existing generic NIF and NIFBullet loaders, not an independent physics oracle or gameplay acceptance. Checks carried and normalized reference body definitions. Five expansion models remain static-only under the default runtime archives.')\n(p/'havok-model-audit.json').write_text(json.dumps(report,indent=2)+'\\n');print('models',len(rows),'passed',report['passed'])\n"
+    "editable_audit": "from pathlib import Path\nimport hashlib,json,subprocess\nold=Path('build/oblivion-compat/m15/S4/native-shield-binding-stock-audit-01');p=Path(__file__).resolve().parent\ninventory=old/'all-shields-report.json';d=json.loads(inventory.read_text());rows=[]\nmaster=Path('build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm');assert hashlib.sha256(master.read_bytes()).hexdigest()==d['master_sha256']\nfor m in d['models']:\n f=old/'all-shields'/m['model'];assert hashlib.sha256(f.read_bytes()).hexdigest()==m['sha256'];r=subprocess.run([str(p/'normal'),str(f)],capture_output=True,text=True)\n (p/(m['model'].replace('/','_')+'.txt')).write_text(r.stdout+r.stderr)\n rows.append(dict(model=m['model'],sha256=m['sha256'],registered_in_default_runtime=m['registered_in_default_runtime'],returncode=r.returncode,output=r.stdout,error=r.stderr))\nreport=dict(passed=all(r['returncode']==0 for r in rows),models=len(rows),default_runtime_models=sum(r['registered_in_default_runtime'] for r in rows),parser_executable_sha256=hashlib.sha256((p/'normal').read_bytes()).hexdigest(),source_inventory_sha256=hashlib.sha256(inventory.read_bytes()).hexdigest(),rows=rows,scope='Capability/content audit through existing generic NIF and NIFBullet loaders, not an independent physics oracle or gameplay acceptance. Checks carried and normalized reference body definitions. Five expansion models remain static-only under the default runtime archives.')\n(p/'havok-model-audit.json').write_text(json.dumps(report,indent=2)+'\\n');print('models',len(rows),'passed',report['passed'])\n"
   },
   "model_roles": {
     "receipt": {
@@ -477,7 +477,7 @@
       "different_ground_carried": [],
       "scope": "Independent raw installed-master role inventory, including MOD4 omitted by the older three-field audit: carried MODL/MOD3 and world MOD2/MOD4. Empty female world role falls back to male world role, checked independently by world-model-probe.py. This content enumeration is not runtime acceptance."
     },
-    "editable_audit": "from pathlib import Path\nimport hashlib,json,struct,zlib\np=Path(__file__).resolve().parent;inventory=p.parent/'native-shield-binding-stock-audit-01/all-shields-report.json';prior=json.loads(inventory.read_text())\nmaster=Path('/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm');data=master.read_bytes();assert hashlib.sha256(data).hexdigest()==prior['master_sha256']\nrecords=[]\ndef walk(start,end):\n while start<end:\n  tag=data[start:start+4];size=struct.unpack_from('<I',data,start+4)[0]\n  if tag==b'GRUP':walk(start+20,start+size);start+=size;continue\n  flags,fid=struct.unpack_from('<II',data,start+8)\n  if tag==b'ARMO' and not flags&0x20:\n   body=data[start+20:start+20+size]\n   if flags&0x40000:\n    expected=struct.unpack_from('<I',body)[0];body=zlib.decompress(body[4:]);assert len(body)==expected\n   at=0;fields={};extended=None\n   while at<len(body):\n    sub=body[at:at+4];n=struct.unpack_from('<H',body,at+4)[0];at+=6\n    if sub==b'XXXX':extended=struct.unpack_from('<I',body,at)[0];at+=n;continue\n    if extended is not None:n=extended;extended=None\n    assert at+n<=len(body);fields[sub]=body[at:at+n];at+=n\n   if struct.unpack_from('<H',fields.get(b'BMDT',b'\\0\\0'))[0]&0x2000:\n    models={s.decode():fields[s].rstrip(b'\\0').decode().replace('\\\\','/').lower() for s in (b'MODL',b'MOD2',b'MOD3',b'MOD4') if fields.get(s,b'').rstrip(b'\\0')}\n    records.append(dict(form=hex(fid),editor_id=fields.get(b'EDID',b'').rstrip(b'\\0').decode(),models=models))\n  start+=20+size\n assert start==end\nwalk(0,len(data));assert len(records)==prior['armor_records']==206\nold={r['form']:r for r in prior['records']}\nrows=[]\nfor r in records:\n m=r['models'];assert {k:v for k,v in m.items() if k!='MOD4'}==old[r['form']]['models']\n ground=m.get('MOD2','');male=m.get('MODL','');female=m.get('MOD3') or male;female_ground=m.get('MOD4') or ground\n if male!=ground or female!=ground or female_ground!=ground:rows.append(dict(form=r['form'],editor_id=r['editor_id'],ground=ground,male=male,female=female,female_ground=female_ground))\nreport=dict(passed=True,master_sha256=prior['master_sha256'],source_inventory_sha256=hashlib.sha256(inventory.read_bytes()).hexdigest(),records=len(records),female_world_MOD4_present=sum('MOD4' in r['models'] for r in records),different_ground_carried=rows,scope='Independent raw installed-master role inventory, including MOD4 omitted by the older three-field audit: carried MODL/MOD3 and world MOD2/MOD4. Empty female world role falls back to male world role, checked independently by world-model-probe.py. This content enumeration is not runtime acceptance.')\n(p/'model-role-audit.json').write_text(json.dumps(report,indent=2)+'\\n');print('Shield records',report['records'],'ground/carried differences',len(rows),'female MOD4 fields',report['female_world_MOD4_present'])\n"
+    "editable_audit": "from pathlib import Path\nimport hashlib,json,struct,zlib\np=Path(__file__).resolve().parent;inventory=p.parent/'native-shield-binding-stock-audit-01/all-shields-report.json';prior=json.loads(inventory.read_text())\nmaster=Path('build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm');data=master.read_bytes();assert hashlib.sha256(data).hexdigest()==prior['master_sha256']\nrecords=[]\ndef walk(start,end):\n while start<end:\n  tag=data[start:start+4];size=struct.unpack_from('<I',data,start+4)[0]\n  if tag==b'GRUP':walk(start+20,start+size);start+=size;continue\n  flags,fid=struct.unpack_from('<II',data,start+8)\n  if tag==b'ARMO' and not flags&0x20:\n   body=data[start+20:start+20+size]\n   if flags&0x40000:\n    expected=struct.unpack_from('<I',body)[0];body=zlib.decompress(body[4:]);assert len(body)==expected\n   at=0;fields={};extended=None\n   while at<len(body):\n    sub=body[at:at+4];n=struct.unpack_from('<H',body,at+4)[0];at+=6\n    if sub==b'XXXX':extended=struct.unpack_from('<I',body,at)[0];at+=n;continue\n    if extended is not None:n=extended;extended=None\n    assert at+n<=len(body);fields[sub]=body[at:at+n];at+=n\n   if struct.unpack_from('<H',fields.get(b'BMDT',b'\\0\\0'))[0]&0x2000:\n    models={s.decode():fields[s].rstrip(b'\\0').decode().replace('\\\\','/').lower() for s in (b'MODL',b'MOD2',b'MOD3',b'MOD4') if fields.get(s,b'').rstrip(b'\\0')}\n    records.append(dict(form=hex(fid),editor_id=fields.get(b'EDID',b'').rstrip(b'\\0').decode(),models=models))\n  start+=20+size\n assert start==end\nwalk(0,len(data));assert len(records)==prior['armor_records']==206\nold={r['form']:r for r in prior['records']}\nrows=[]\nfor r in records:\n m=r['models'];assert {k:v for k,v in m.items() if k!='MOD4'}==old[r['form']]['models']\n ground=m.get('MOD2','');male=m.get('MODL','');female=m.get('MOD3') or male;female_ground=m.get('MOD4') or ground\n if male!=ground or female!=ground or female_ground!=ground:rows.append(dict(form=r['form'],editor_id=r['editor_id'],ground=ground,male=male,female=female,female_ground=female_ground))\nreport=dict(passed=True,master_sha256=prior['master_sha256'],source_inventory_sha256=hashlib.sha256(inventory.read_bytes()).hexdigest(),records=len(records),female_world_MOD4_present=sum('MOD4' in r['models'] for r in records),different_ground_carried=rows,scope='Independent raw installed-master role inventory, including MOD4 omitted by the older three-field audit: carried MODL/MOD3 and world MOD2/MOD4. Empty female world role falls back to male world role, checked independently by world-model-probe.py. This content enumeration is not runtime acceptance.')\n(p/'model-role-audit.json').write_text(json.dumps(report,indent=2)+'\\n');print('Shield records',report['records'],'ground/carried differences',len(rows),'female MOD4 fields',report['female_world_MOD4_present'])\n"
   },
   "native_world_model_selector": {
     "receipt": {

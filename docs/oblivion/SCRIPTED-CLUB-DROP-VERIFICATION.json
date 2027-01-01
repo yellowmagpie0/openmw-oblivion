@@ -27,13 +27,13 @@
       "start_ticks": 22474822,
       "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
       "argv": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scripted-club-drop/pre-change-openmw",
+        "build/oblivion-compat/scripted-club-drop/pre-change-openmw",
         "--replace=config",
         "--config",
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/scripted-club-drop/normal-club-baseline-01/config",
+        "build/oblivion-compat/scripted-club-drop/normal-club-baseline-01/config",
         "--no-sound=1",
         "--no-grab",
-        "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/book-whole-stack/normal-book-whole-stack-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+        "--load-savegame=build/oblivion-compat/book-whole-stack/normal-book-whole-stack-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
       ],
       "exe_sha256": "b11c30817289977e5a8e3e681f9103d9dad038a75f1bad8f5b7ff95b9a9a8e14"
     },

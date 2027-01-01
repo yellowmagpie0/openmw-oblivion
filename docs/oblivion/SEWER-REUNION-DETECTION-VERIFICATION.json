@@ -108,7 +108,7 @@
     "reunion-native-detection-02": {
       "passed": true,
       "scope": "Normal original6-action passive reunion from actual38 save to original40/42; full escape remains incomplete",
-      "save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-native-detection-02/retained-saves/3-0003-Quicksave.omwsave",
+      "save": "build/oblivion-compat/sewer-escape/reunion-native-detection-02/retained-saves/3-0003-Quicksave.omwsave",
       "save_sha256": "7e5e00502a2e1d8fe4f5b22a53f8a34f0b6fa3f2bd749bd4a05a9321c45e68b6",
       "parsed_save_equals_native_snapshot": true,
       "health": 80,
@@ -128,7 +128,7 @@
       },
       "entry": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-after-subterrane-01/retained-saves/3-0009-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/remaining-after-subterrane-01/retained-saves/3-0009-Quicksave.omwsave",
         "source_save_sha256": "08c5e72d95f71855363a49d0e239956f5af2d483087a770ef3903b5621e8b8a8",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -158,7 +158,7 @@
       },
       "entry": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/remaining-after-subterrane-01/retained-saves/3-0009-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/remaining-after-subterrane-01/retained-saves/3-0009-Quicksave.omwsave",
         "source_save_sha256": "08c5e72d95f71855363a49d0e239956f5af2d483087a770ef3903b5621e8b8a8",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",
@@ -169,7 +169,7 @@
         "pid": 296551,
         "libraries": [
           {
-            "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3",
+            "path": "build/m15-sanitize/_deps/mygui-build/lib64/libMyGUIEngine_d.so.3.4.3",
             "sha256": "978656d3272be4647e87fd781b2fbc82ab8beebc25ad82af8a053bddc3bfcd67"
           },
           {
@@ -181,7 +181,7 @@
       "sanitizer_environment": {
         "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
         "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
-        "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-native-detection-sanitized-01/sdl-input.so",
+        "LD_PRELOAD": "/usr/lib64/libasan.so.8.0.0:build/oblivion-compat/sewer-escape/reunion-native-detection-sanitized-01/sdl-input.so",
         "LD_LIBRARY_PATH": null
       }
     },
@@ -192,7 +192,7 @@
       "native_save_equals_receipt_snapshot": true,
       "entry": {
         "passed": true,
-        "source_save": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/reunion-native-detection-02/retained-saves/3-0003-Quicksave.omwsave",
+        "source_save": "build/oblivion-compat/sewer-escape/reunion-native-detection-02/retained-saves/3-0003-Quicksave.omwsave",
         "source_save_sha256": "7e5e00502a2e1d8fe4f5b22a53f8a34f0b6fa3f2bd749bd4a05a9321c45e68b6",
         "whole_state_restore": true,
         "allowed_difference_scope": "Animated body world linear velocity projection only, absolute1e-5",

@@ -194,13 +194,13 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/first/config",
+            "build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/first/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "8d14a7881c92cf920b81112e9459ea0f8fb52c1f00ffa50aa575f02e564e7035"
         },
@@ -210,13 +210,13 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/second-miss-02/config",
+            "build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/second-miss-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/second-miss-02/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/second-miss-02/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "8d14a7881c92cf920b81112e9459ea0f8fb52c1f00ffa50aa575f02e564e7035"
         },
@@ -226,32 +226,32 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/third/config",
+            "build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/third/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/third/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/third/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "8d14a7881c92cf920b81112e9459ea0f8fb52c1f00ffa50aa575f02e564e7035"
         }
       ],
       "saves": [
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/staged-input.omwsave",
+          "path": "build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/staged-input.omwsave",
           "sha256": "464dfdb5bd67552d30474ffb270f4d5f83ccf424edd767ef71145f629fb1028c"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave",
+          "path": "build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave",
           "sha256": "0fe10ed2688d88b1feb096aa7d508525d5c0534b764441643c16b8101a5354c6"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/second-miss-02/userdata/saves/M15Review/Quicksave.omwsave",
+          "path": "build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/second-miss-02/userdata/saves/M15Review/Quicksave.omwsave",
           "sha256": "3874e103654812d76455a8c899dccbe93c0de2fadadabf8fcb2f9b2b2671d1fc"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/third/userdata/saves/M15Review/Quicksave.omwsave",
+          "path": "build/oblivion-compat/m15/S4/depleted-power-expenditure-normal-01/third/userdata/saves/M15Review/Quicksave.omwsave",
           "sha256": "6e41a133f4f6d16b2b5284d878ec7b9e76f3f9b823b5d8b5e6a93719e2987c71"
         }
       ]
@@ -269,13 +269,13 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/first/config",
+            "build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/first/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "67d800376b2d2a5468e3ed059d62992458719ee84d42af4f5106900129c0b532"
         },
@@ -285,13 +285,13 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/second-miss-03/config",
+            "build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/second-miss-03/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/second-miss-03/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/second-miss-03/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "67d800376b2d2a5468e3ed059d62992458719ee84d42af4f5106900129c0b532"
         },
@@ -301,32 +301,32 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a0a4c69-8c9c-4729-98e0-f170a5c2be5c",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/third/config",
+            "build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/third/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/third/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/third/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "67d800376b2d2a5468e3ed059d62992458719ee84d42af4f5106900129c0b532"
         }
       ],
       "saves": [
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/staged-input.omwsave",
+          "path": "build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/staged-input.omwsave",
           "sha256": "464dfdb5bd67552d30474ffb270f4d5f83ccf424edd767ef71145f629fb1028c"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave",
+          "path": "build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave",
           "sha256": "d26c533fc2837bf2d7924224f7e0148c0d233078fda18084bc8933f162527778"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/second-miss-03/userdata/saves/M15Review/Quicksave.omwsave",
+          "path": "build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/second-miss-03/userdata/saves/M15Review/Quicksave.omwsave",
           "sha256": "9f8fd16cb2027c6c0606178bc346864ff69fdb8cb0cd3d1593a4f1d9a5c80a8e"
         },
         {
-          "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/third/userdata/saves/M15Review/Quicksave.omwsave",
+          "path": "build/oblivion-compat/m15/S4/depleted-power-expenditure-sanitized-01/third/userdata/saves/M15Review/Quicksave.omwsave",
           "sha256": "ab71708cba1d06c6fea3c453cff17b99456b397ed6159d940b439313f5295b28"
         }
       ]

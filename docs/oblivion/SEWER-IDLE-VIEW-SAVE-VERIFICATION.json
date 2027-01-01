@@ -83,7 +83,7 @@
       "patterns": [
         "\\sE\\]"
       ],
-      "text": "[19:01:23.267 E] Resources dir /home/maciek/openmw-oblivion/openmw-oblivion/build/resources doesn't match OpenMW binary, the game may work incorrectly."
+      "text": "[19:01:23.267 E] Resources dir build/resources doesn't match OpenMW binary, the game may work incorrectly."
     }
   },
   "runtime": {

@@ -35,7 +35,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+              "build",
               "--target",
               "openmw",
               "openmw-tests",
@@ -49,7 +49,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -58,11 +58,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+              "build/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -110,7 +110,7 @@
             "argv": [
               "cmake",
               "--build",
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+              "build/m15-sanitize",
               "--target",
               "openmw",
               "openmw-tests",
@@ -124,7 +124,7 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_list_tests"
             ],
             "log": "engine-inventory.txt",
@@ -133,11 +133,11 @@
           },
           {
             "argv": [
-              "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+              "build/m15-sanitize/openmw-tests",
               "--gtest_filter=*",
               "--gtest_repeat=1",
               "--gtest_shuffle=0",
-              "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-sanitized-01/engine.xml"
+              "--gtest_output=xml:build/oblivion-compat/m15/S4/native-initially-broken-sanitized-01/engine.xml"
             ],
             "log": "engine.log",
             "returncode": 0,
@@ -190,12 +190,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-normal-01/first/config",
+                "build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-normal-01/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "bfd0916d32e962247e0dc4aade90d6206b967682d674001d51ae2b4692f882fa"
             },
@@ -205,12 +205,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-normal-01/second/config",
+                "build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-normal-01/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "bfd0916d32e962247e0dc4aade90d6206b967682d674001d51ae2b4692f882fa"
             }
@@ -603,7 +603,7 @@
         }
       },
       "application": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "path": "build/openmw",
         "sha256": "bfd0916d32e962247e0dc4aade90d6206b967682d674001d51ae2b4692f882fa"
       },
       "preregistered_pin": {
@@ -644,7 +644,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                      "build",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -658,7 +658,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -667,11 +667,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -719,7 +719,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+                      "build/m15-sanitize",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -733,7 +733,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                      "build/m15-sanitize/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -742,11 +742,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                      "build/m15-sanitize/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-sanitized-01/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-initially-broken-sanitized-01/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -815,7 +815,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                      "build",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -829,7 +829,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -838,11 +838,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -898,12 +898,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-sanitized-01/first/config",
+                "build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-sanitized-01/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-sanitized-01/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "c3daa6809da7f870f5d7a2baa330b8d2f0686d57f02ce6bcf01f2daaff9feec3"
             },
@@ -913,12 +913,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+                "build/m15-sanitize/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-sanitized-01/second/config",
+                "build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-sanitized-01/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-initially-broken-shield-runtime-sanitized-01/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "c3daa6809da7f870f5d7a2baa330b8d2f0686d57f02ce6bcf01f2daaff9feec3"
             }
@@ -1209,7 +1209,7 @@
         }
       },
       "application": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+        "path": "build/m15-sanitize/openmw",
         "sha256": "c3daa6809da7f870f5d7a2baa330b8d2f0686d57f02ce6bcf01f2daaff9feec3"
       },
       "preregistered_pin": {
@@ -1250,7 +1250,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                      "build",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -1264,7 +1264,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -1273,11 +1273,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -1325,7 +1325,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+                      "build/m15-sanitize",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -1339,7 +1339,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                      "build/m15-sanitize/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -1348,11 +1348,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                      "build/m15-sanitize/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-sanitized-01/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-initially-broken-sanitized-01/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -1408,12 +1408,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-weapon-runtime-normal-01/first/config",
+                "build/oblivion-compat/m15/S4/native-initially-broken-weapon-runtime-normal-01/first/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-weapon-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-initially-broken-weapon-runtime-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "bfd0916d32e962247e0dc4aade90d6206b967682d674001d51ae2b4692f882fa"
             },
@@ -1423,12 +1423,12 @@
               "clock_ticks_per_second": 100,
               "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
               "command": [
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+                "build/openmw",
                 "--replace=config",
                 "--config",
-                "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-weapon-runtime-normal-01/second/config",
+                "build/oblivion-compat/m15/S4/native-initially-broken-weapon-runtime-normal-01/second/config",
                 "--no-grab",
-                "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-weapon-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
+                "--load-savegame=build/oblivion-compat/m15/S4/native-initially-broken-weapon-runtime-normal-01/second/userdata/saves/M15Review/Quicksave.omwsave"
               ],
               "executable_sha256": "bfd0916d32e962247e0dc4aade90d6206b967682d674001d51ae2b4692f882fa"
             }
@@ -1820,7 +1820,7 @@
         }
       },
       "application": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+        "path": "build/openmw",
         "sha256": "bfd0916d32e962247e0dc4aade90d6206b967682d674001d51ae2b4692f882fa"
       },
       "preregistered_pin": {
@@ -1861,7 +1861,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                      "build",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -1875,7 +1875,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -1884,11 +1884,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -1936,7 +1936,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize",
+                      "build/m15-sanitize",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -1950,7 +1950,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                      "build/m15-sanitize/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -1959,11 +1959,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+                      "build/m15-sanitize/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-sanitized-01/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-initially-broken-sanitized-01/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -2032,7 +2032,7 @@
                     "argv": [
                       "cmake",
                       "--build",
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build",
+                      "build",
                       "--target",
                       "openmw",
                       "openmw-tests",
@@ -2046,7 +2046,7 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_list_tests"
                     ],
                     "log": "engine-inventory.txt",
@@ -2055,11 +2055,11 @@
                   },
                   {
                     "argv": [
-                      "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw-tests",
+                      "build/openmw-tests",
                       "--gtest_filter=*",
                       "--gtest_repeat=1",
                       "--gtest_shuffle=0",
-                      "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
+                      "--gtest_output=xml:build/oblivion-compat/m15/S4/native-initially-broken-normal-01/engine.xml"
                     ],
                     "log": "engine.log",
                     "returncode": 0,
@@ -2403,12 +2403,12 @@
           "clock_ticks_per_second": 100,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "command": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-shield-floor-visual-normal-01/first/config",
+            "build/oblivion-compat/m15/S4/native-initially-broken-shield-floor-visual-normal-01/first/config",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S4/native-initially-broken-shield-floor-visual-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/m15/S4/native-initially-broken-shield-floor-visual-normal-01/first/userdata/saves/M15Review/Quicksave.omwsave"
           ],
           "executable_sha256": "bfd0916d32e962247e0dc4aade90d6206b967682d674001d51ae2b4692f882fa"
         },

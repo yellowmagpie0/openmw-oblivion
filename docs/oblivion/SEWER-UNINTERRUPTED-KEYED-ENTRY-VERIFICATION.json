@@ -11,7 +11,7 @@
   "supplemental_inputs_delivered": false,
   "actual_checkpoints": {
     "rats_and_wall": {
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-10/retained-saves/3-0022-Quicksave.omwsave",
+      "archive": "build/oblivion-compat/sewer-escape/full-escape-continuous-10/retained-saves/3-0022-Quicksave.omwsave",
       "save_sha256": "7eba1de48ad454adc4776c641e14ff3dfd23e597d2cf18c5895200fe5d03b5fd",
       "native_snapshot_sha256": "58cde9c1640e20de6cb7d745a3e7e69e2cfb86e6e305b6d1fcbde4682d2e51be",
       "parsed_save_equals_native_snapshot": true,
@@ -56,7 +56,7 @@
       }
     },
     "healing": {
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-10/retained-saves/3-0023-Quicksave.omwsave",
+      "archive": "build/oblivion-compat/sewer-escape/full-escape-continuous-10/retained-saves/3-0023-Quicksave.omwsave",
       "save_sha256": "49e39810d824d845a8d3340aad620f4b3fc5c3791c96d4221cbd38c2affe2057",
       "native_snapshot_sha256": "1f54a650d5ca12540043fe3b1a3b9065219b12c139b4bcf78dd424e67ea0a229",
       "parsed_save_equals_native_snapshot": true,
@@ -76,7 +76,7 @@
     "room_before_loot": {
       "scope": "Actual full10 room traversal/pre-loot checkpoint only. Key/Club loot, equipment, door and full escape still unproven.",
       "game_pid": 254562,
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-10/retained-saves/3-0024-Quicksave.omwsave",
+      "archive": "build/oblivion-compat/sewer-escape/full-escape-continuous-10/retained-saves/3-0024-Quicksave.omwsave",
       "save_sha256": "43dfd05b64f6087d26dc93ce8f1f8a24537be0edafe1fc2bb9d400a03df2fbf4",
       "native_snapshot_sha256": "04d1d5b65166914c26fd3f498e8f8ec0783b84792a38f8d6c16f9fabd750712d",
       "parsed_save_equals_native_snapshot": true,
@@ -98,7 +98,7 @@
       "scope": "Uninterrupted original new-game10 through three Player rat kills, real healing, corpse loot, Club equipment and original keyed door. Full sewer escape remains incomplete.",
       "full_escape_complete": false,
       "game_pid": 254562,
-      "archive": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/sewer-escape/full-escape-continuous-10/retained-saves/3-0025-Quicksave.omwsave",
+      "archive": "build/oblivion-compat/sewer-escape/full-escape-continuous-10/retained-saves/3-0025-Quicksave.omwsave",
       "save_sha256": "8d118bf60141354ee4ebeebce47b37e3e6a06014bf412748687ffee759db34d6",
       "native_snapshot_sha256": "aa021d3fb60752dbd9e3a8f4482f300716120cbbb4d47730c6366edb492a3bb3",
       "parsed_save_equals_native_snapshot": true,

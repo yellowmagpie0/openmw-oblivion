@@ -23,7 +23,7 @@
     }
   },
   "source": {
-    "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave",
+    "path": "build/oblivion-compat/tutorial-melee/player-combat-restart-departure-04/userdata/saves/Bendu_Olo/Quicksave.omwsave",
     "sha256": "e4f009a4536399cf294c953922e509577e9fe2fb69d8c709072a8d20d53832f9",
     "provenance": "Original normal-input tutorial combat continuation, CharacterGen27, Renault genuinely dead with eight original stacks and five equipped armor parts. Separate from accepted Wellspring inventory."
   },

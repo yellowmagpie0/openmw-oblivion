@@ -309,7 +309,7 @@
         "log_sha256": "760f89f44b32586230664996cd79f1c0cc866522553246185cdab7cee800e076"
       },
       "sanitized_components": {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-harrada-contact/sanitized-components-01",
+        "path": "build/oblivion-compat/kvatch-harrada-contact/sanitized-components-01",
         "mode": "components",
         "count": 3314,
         "sha256": "149be2b806c371a1f67701e239e1dba7a014c35ad828bccc6e0a72740b999dae"
@@ -320,14 +320,14 @@
       "start_ticks": 42240824,
       "observed_utc": "2026-11-17T10:11:46.453035+00:00",
       "cmdline": [
-        "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+        "build/m15-sanitize/openmw-tests",
         "--gtest_filter=*-WorkerCounts/*",
         "--gtest_repeat=1",
         "--gtest_shuffle=0",
-        "--gtest_output=xml:/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/kvatch-follower-door/sanitized-engine-rest-final-01/engine.xml",
+        "--gtest_output=xml:build/oblivion-compat/kvatch-follower-door/sanitized-engine-rest-final-01/engine.xml",
         ""
       ],
-      "executable": "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw-tests",
+      "executable": "build/m15-sanitize/openmw-tests",
       "binary_sha256": "5d1f5f14a985dd57886408d80bcc95967c35520b35bf12a5a299990f1e63dda8",
       "environment": {
         "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",

@@ -308,13 +308,13 @@
           "start_ticks": 19966064,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-retort-native-drop-01/config",
+            "build/oblivion-compat/retort-drop/normal-retort-native-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-retort-inventory-survey-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/retort-drop/normal-retort-inventory-survey-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "cb52af0f285cd41643346c0d85d302688ae4be76eeed7fa0d2eb58bbb501b5af"
         },
@@ -331,13 +331,13 @@
           "start_ticks": 19993543,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-retort-native-world-01/config",
+            "build/oblivion-compat/retort-drop/normal-retort-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-retort-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/retort-drop/normal-retort-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "cb52af0f285cd41643346c0d85d302688ae4be76eeed7fa0d2eb58bbb501b5af"
         },
@@ -354,13 +354,13 @@
           "start_ticks": 20001784,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-retort-native-pickup-01/config",
+            "build/oblivion-compat/retort-drop/normal-retort-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-retort-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/retort-drop/normal-retort-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "cb52af0f285cd41643346c0d85d302688ae4be76eeed7fa0d2eb58bbb501b5af"
         },
@@ -377,13 +377,13 @@
           "start_ticks": 20010316,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-retort-native-inventory-01/config",
+            "build/oblivion-compat/retort-drop/normal-retort-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-retort-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/retort-drop/normal-retort-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "cb52af0f285cd41643346c0d85d302688ae4be76eeed7fa0d2eb58bbb501b5af"
         },
@@ -400,13 +400,13 @@
           "start_ticks": 20027883,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/sanitized-retort-native-drop-01/config",
+            "build/oblivion-compat/retort-drop/sanitized-retort-native-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-retort-inventory-survey-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/retort-drop/normal-retort-inventory-survey-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "8f2ed1637528823fc2a2eda0deb6a57420cffea6ecbb455549a46b5694e6dd8d"
         },
@@ -423,13 +423,13 @@
           "start_ticks": 20062333,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/sanitized-retort-native-world-01/config",
+            "build/oblivion-compat/retort-drop/sanitized-retort-native-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/sanitized-retort-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/retort-drop/sanitized-retort-native-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "8f2ed1637528823fc2a2eda0deb6a57420cffea6ecbb455549a46b5694e6dd8d"
         },
@@ -446,13 +446,13 @@
           "start_ticks": 20095336,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/sanitized-retort-native-pickup-01/config",
+            "build/oblivion-compat/retort-drop/sanitized-retort-native-pickup-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/sanitized-retort-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/retort-drop/sanitized-retort-native-world-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "8f2ed1637528823fc2a2eda0deb6a57420cffea6ecbb455549a46b5694e6dd8d"
         },
@@ -469,13 +469,13 @@
           "start_ticks": 20130096,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/sanitized-retort-native-inventory-01/config",
+            "build/oblivion-compat/retort-drop/sanitized-retort-native-inventory-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/sanitized-retort-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/retort-drop/sanitized-retort-native-pickup-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "8f2ed1637528823fc2a2eda0deb6a57420cffea6ecbb455549a46b5694e6dd8d"
         },
@@ -494,13 +494,13 @@
           "start_ticks": 20108051,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-spent-torch-regression-drop-01/config",
+            "build/oblivion-compat/retort-drop/normal-spent-torch-regression-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/spent-torch-drop/normal-spent-torch-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/spent-torch-drop/normal-spent-torch-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "cb52af0f285cd41643346c0d85d302688ae4be76eeed7fa0d2eb58bbb501b5af"
         },
@@ -514,13 +514,13 @@
           "start_ticks": 20116483,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-spent-torch-regression-world-01/config",
+            "build/oblivion-compat/retort-drop/normal-spent-torch-regression-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/normal-spent-torch-regression-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/retort-drop/normal-spent-torch-regression-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "cb52af0f285cd41643346c0d85d302688ae4be76eeed7fa0d2eb58bbb501b5af"
         },
@@ -534,13 +534,13 @@
           "start_ticks": 20122219,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/sanitized-spent-torch-regression-drop-01/config",
+            "build/oblivion-compat/retort-drop/sanitized-spent-torch-regression-drop-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/spent-torch-drop/normal-spent-torch-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/spent-torch-drop/normal-spent-torch-inventory-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "8f2ed1637528823fc2a2eda0deb6a57420cffea6ecbb455549a46b5694e6dd8d"
         },
@@ -554,13 +554,13 @@
           "start_ticks": 20157586,
           "boot_id": "712320da-040d-4ff1-bd7c-bba4567f5842",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/m15-sanitize/openmw",
+            "build/m15-sanitize/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/sanitized-spent-torch-regression-world-01/config",
+            "build/oblivion-compat/retort-drop/sanitized-spent-torch-regression-world-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/retort-drop/sanitized-spent-torch-regression-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/retort-drop/sanitized-spent-torch-regression-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ],
           "exe_sha256": "8f2ed1637528823fc2a2eda0deb6a57420cffea6ecbb455549a46b5694e6dd8d"
         },

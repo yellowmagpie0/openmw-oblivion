@@ -2,7 +2,7 @@
   "kind": "Original-game script-state diagnostic, not earned campaign evidence",
   "question": "Do the original unlinked Citadel Hall animated door scripts finish GameMode initialization without PGRL links?",
   "source": {
-    "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/m15/S2/original-06/compat/pfx/drive_c/users/steamuser/Documents/My Games/Oblivion/Saves/quicksave.ess",
+    "path": "build/oblivion-compat/m15/S2/original-06/compat/pfx/drive_c/users/steamuser/Documents/My Games/Oblivion/Saves/quicksave.ess",
     "sha256": "67d927cad4a370131882da58b04a25a330c5defe288b9b6ca21f7768815c4d66",
     "reason": "Isolated original script-state diagnostic. Pristine prison source; COC to original Rending Halls is declared Player staging. Combat AI off; ordinary AI, script execution and collision enabled. No stats, quest variables, target-reference edits, collision changes or F5.",
     "plugins": [

@@ -4,11 +4,11 @@
   "scope": "Original inn/cavern entry and restart, one original hostile prison guard defeated by ordinary unarmed combat and dead across fresh process. Explicit-topic Player entry path passes engine checks; actual escape conversation, rescue/escort/return/reward remain open.",
   "prior_engine_provenance": "docs/oblivion/HACKDIRT-PACKAGE-DOORS-VERIFICATION.json",
   "original_executable": {
-    "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Oblivion.exe",
+    "path": "build/local/steam/steamapps/common/Oblivion/Oblivion.exe",
     "sha256": "a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6"
   },
   "master": {
-    "path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+    "path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
     "sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70"
   },
   "runtime_binary": {
@@ -425,13 +425,13 @@
           "start_ticks": 187697906,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-route-01/config",
+            "build/oblivion-compat/hackdirt/inn-route-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/jiv-meeting-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/hackdirt/jiv-meeting-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ]
         },
         "harness_passed": false,
@@ -571,13 +571,13 @@
           "start_ticks": 187762598,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-route-02/config",
+            "build/oblivion-compat/hackdirt/inn-route-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-route-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/hackdirt/inn-route-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ]
         },
         "harness_passed": true,
@@ -627,13 +627,13 @@
           "start_ticks": 187762598,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-route-02/config",
+            "build/oblivion-compat/hackdirt/inn-route-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-route-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/hackdirt/inn-route-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ]
         },
         "console": {
@@ -677,13 +677,13 @@
           "start_ticks": 187812261,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-trapdoor-01/config",
+            "build/oblivion-compat/hackdirt/inn-trapdoor-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-route-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/hackdirt/inn-route-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ]
         },
         "console": {
@@ -728,13 +728,13 @@
           "start_ticks": 187862381,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-trapdoor-02/config",
+            "build/oblivion-compat/hackdirt/inn-trapdoor-02/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-trapdoor-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/hackdirt/inn-trapdoor-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ]
         },
         "console": {
@@ -781,13 +781,13 @@
           "start_ticks": 187880628,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-entry-reload-01/config",
+            "build/oblivion-compat/hackdirt/cavern-entry-reload-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-trapdoor-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/hackdirt/inn-trapdoor-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ]
         },
         "console": {
@@ -865,13 +865,13 @@
         "start_ticks": 187697906,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-route-01/config",
+          "build/oblivion-compat/hackdirt/inn-route-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/jiv-meeting-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/jiv-meeting-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -887,13 +887,13 @@
         "start_ticks": 187762598,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-route-02/config",
+          "build/oblivion-compat/hackdirt/inn-route-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-route-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/inn-route-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -909,13 +909,13 @@
         "start_ticks": 187812261,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-trapdoor-01/config",
+          "build/oblivion-compat/hackdirt/inn-trapdoor-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-route-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/inn-route-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -931,13 +931,13 @@
         "start_ticks": 187862381,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-trapdoor-02/config",
+          "build/oblivion-compat/hackdirt/inn-trapdoor-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-trapdoor-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/inn-trapdoor-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -953,13 +953,13 @@
         "start_ticks": 187899206,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-patrol-fight-01/config",
+          "build/oblivion-compat/hackdirt/cavern-patrol-fight-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-entry-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/cavern-entry-reload-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -975,13 +975,13 @@
         "start_ticks": 187937913,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/weapon-crate-01/config",
+          "build/oblivion-compat/hackdirt/weapon-crate-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -997,13 +997,13 @@
         "start_ticks": 187951424,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/weapon-crate-02/config",
+          "build/oblivion-compat/hackdirt/weapon-crate-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -1019,13 +1019,13 @@
         "start_ticks": 187880628,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-entry-reload-01/config",
+          "build/oblivion-compat/hackdirt/cavern-entry-reload-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/inn-trapdoor-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/inn-trapdoor-02/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -1041,13 +1041,13 @@
         "start_ticks": 187976077,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-guard-fight-01/config",
+          "build/oblivion-compat/hackdirt/cavern-guard-fight-01/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -1063,13 +1063,13 @@
         "start_ticks": 188013952,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-guard-fight-02/config",
+          "build/oblivion-compat/hackdirt/cavern-guard-fight-02/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     },
@@ -1085,13 +1085,13 @@
         "start_ticks": 188039723,
         "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
         "argv": [
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+          "build/openmw",
           "--replace=config",
           "--config",
-          "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-guard-fight-03/config",
+          "build/oblivion-compat/hackdirt/cavern-guard-fight-03/config",
           "--no-sound=1",
           "--no-grab",
-          "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+          "--load-savegame=build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
         ]
       }
     }
@@ -1187,13 +1187,13 @@
           "start_ticks": 188039723,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-guard-fight-03/config",
+            "build/oblivion-compat/hackdirt/cavern-guard-fight-03/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/hackdirt/cavern-patrol-fight-01/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ]
         },
         "player_position": [
@@ -1224,13 +1224,13 @@
           "start_ticks": 188079012,
           "boot_id": "0a3e2fa2-1a1d-4902-b250-808ced4138b5",
           "argv": [
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/openmw",
+            "build/openmw",
             "--replace=config",
             "--config",
-            "/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-guard-reload-01/config",
+            "build/oblivion-compat/hackdirt/cavern-guard-reload-01/config",
             "--no-sound=1",
             "--no-grab",
-            "--load-savegame=/home/maciek/openmw-oblivion/openmw-oblivion/build/oblivion-compat/hackdirt/cavern-guard-fight-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
+            "--load-savegame=build/oblivion-compat/hackdirt/cavern-guard-fight-03/userdata/saves/Bendu_Olo/Quicksave.omwsave"
           ]
         },
         "player_position": [

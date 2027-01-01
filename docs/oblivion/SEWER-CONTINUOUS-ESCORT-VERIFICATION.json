@@ -177,7 +177,7 @@
     "pid": 67281,
     "libraries": [
       {
-        "path": "/home/maciek/openmw-oblivion/openmw-oblivion/build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3",
+        "path": "build/_deps/mygui-build/lib64/libMyGUIEngine.so.3.4.3",
         "sha256": "40d101437cf7a7ba68df21f3d5d691bf363e7f269fa8be9658e588599047ed54"
       }
     ]

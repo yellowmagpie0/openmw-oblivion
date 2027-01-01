@@ -210,7 +210,7 @@
     "Full S5/M15, campaign and expedition return remain open. Original content is unchanged. Runtime observers are read-only; ordinary UI controls, no grants, synthetic actors/items, forced deficits or teleports."
   ],
   "original_content_identity": {
-    "master_path": "/home/maciek/.local/share/Steam/steamapps/common/Oblivion/Data/Oblivion.esm",
+    "master_path": "build/local/steam/steamapps/common/Oblivion/Data/Oblivion.esm",
     "master_sha256": "a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70",
     "script_audit_sha256": "9852d8f905c1f7f0c7c53e52abfeb20f1bb41594cfa16a7293e27498ef83d5e9"
   }
