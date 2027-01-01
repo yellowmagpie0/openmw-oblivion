@@ -4,10 +4,12 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is the Milestone E review and integration.**
-Review stock skills, effects, perks and equipment against retained
-play evidence. Identify class and progression gaps, run the broad
-checks and record the review before resuming F1.
+**Current assignment is F1, the Prophet's Anvil schedule.**
+Resume `d023/KnightsPenitentAcceptedCold` (`abadf627588b`) with
+Knights installed and normal difficulty. Compare the daytime sermon
+and the 21:00 shift with the player in the portico and away in a
+nearby interior. The baseline script error is in `d022/process.log`
+under `build/evidence/b-01b1e0a2d8`.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -646,3 +648,38 @@ The third calendar change interrupted normal sleep with the dream
 and replaced the Dark Gift disease with first-stage vampirism.
 `e012/VampireAwakenedCold` retained Vampirism 25, the accompanying
 bonuses, Hunter's Sight and vampire faction rank 0.
+
+## Milestone E review
+
+The installed official load order contains all 21 skills and 145 effect
+definitions. The inventory records 1,401 weapons across six weapon types,
+1,112 armor records (564 heavy and 548 light), 636 clothing records and 134 ammunition records.
+These are winning record counts and include internal and leveled variants.
+The record keys, plugin hashes, type counts and reviewed save hashes are in
+`milestone-e-inventory.json` under `build/evidence/b-01b1e0a2d8`.
+
+| Area | Evidence and remaining coverage |
+| --- | --- |
+| Skills and progression | [M12](M12-PLAYER-MECHANICS.md#formula-and-data-verification) maps all 21 skills and verifies starting values, movement and save state. E4 advances Alchemy through a brewed dose and E5 checks a full level-up. Training and attribute caps remain open. |
+| Perks | [M15 S4](M15-S4-DELIVERY-AUDIT.md) inventories the 29 mastery behaviors, including the two Acrobatics rows, and links focused and runtime evidence by behavior. Upper-rank timing, listening and the remaining combat acceptance still have open requirements there. |
+| Magic effects | The [Milestone A audit](MILESTONE-A-GAPS.md) retains 150 used effect codes and 96 effect rows with unknown runtime evidence at that revision. D4, E3, E6 and E7 add ordinary-input evidence for the weather power, one scripted staff, an Imperial racial power and first-stage vampirism. E3 leaves other staffs, reflection, absorption and additional summon rolls open. |
+| Equipment | [M13](M13-ITEMS-INVENTORY-ECONOMY.md) covers equipment and instance state. E1 verifies two-handed blade, heavy armor and wear. E3 covers a staff and charge, and E4 retains the mortar after use. Earlier [bow and ammunition](DARK-BROTHERHOOD-PLAYTHROUGH.md#shadowhunt-and-the-rose-of-sithis) and S4 shield evidence keep their recorded scope. Light raiment and unsupported delivery profiles remain open. |
+
+| Build | Early play | Middle play | Late course |
+| --- | --- | --- | --- |
+| Warrior | [Arena entry and first bout](ARENA-PLAYTHROUGH.md#first-bout), normal, level 2 | [Bout 14](ARENA-PLAYTHROUGH.md#bout-14-blade-and-block-review), normal, level 4 | [Champion](ARENA-PLAYTHROUGH.md#champion), normal at level 4. [Sanguine Rose](DAEDRIC-SHRINES.md#firing-the-sanguine-rose) read back at level 8 on an isolated branch. A higher-level encounter comparison remains open. |
+| Mage | [Mage class review and Bruma spell](MAGES-GUILD-PLAYTHROUGH.md#learning-minor-latch-crack), difficulty −100 | [University staff and field work](MAGES-GUILD-PLAYTHROUGH.md#university-admission-and-a-mages-staff), difficulty −100 | [Confront the King](MAGES-GUILD-PLAYTHROUGH.md#confront-the-king), difficulty −100. Normal-difficulty Mage coverage across the course remains open. |
+| Thief | [Thief class review and the first diary theft](THIEVES-GUILD-PLAYTHROUGH.md#finding-the-thieves-guild-and-may-the-best-thief-win), difficulty −100 | [Blind Eye and detection](THIEVES-GUILD-PLAYTHROUGH.md#turning-a-blind-eye-and-the-monks-detection), difficulty −100 | [Ultimate Heist and guildmaster handoff](THIEVES-GUILD-PLAYTHROUGH.md#the-guildmaster-handoff), difficulty −100. Normal-difficulty Thief coverage across the course remains open. |
+
+Early, middle and late describe positions in the documented courses. The
+Mage and Thief rows use prior playthrough evidence. The replay directories
+for their final saves were empty during this review.
+
+The broad gate at `6eb3de643d` (source fingerprint `06bac44fe49f`)
+passed 3,592 component, 2,671 engine with the installed official data,
+1,235 ESM4 component tests under ASan/UBSan, and 1,218 Python tests.
+The inventories matched the executed cases. The sanitizer run had
+leak checks disabled. The integration runtime hash is `e70e37ad6372`.
+See `milestone-e-integration-01/verification.json` under the same
+evidence root. The representative cases E1 through E7 passed within
+their recorded scope. The build and progression gaps above remain open.
