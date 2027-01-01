@@ -4,7 +4,7 @@ FURN	registered	P2	F1	campaign	THIEVES-GUILD-PLAYTHROUGH.md#the-library-switch-a
 NPC_	registered	P2	F2	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#pinaruss-escort	Pinarus greeting and package change. Check sleeping, crime, feeding and corpse branches.
 CREA	registered	P2	F6	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Mount and dismount observed. Check hostile, speech and corpse alternatives.
 LVLC	partial	P1	F8	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#the-knights-of-order-ambush	Three Knights resumed combat after reload. Placed wilderness, road, bandit camp and herd list failures in bases.tsv.
-CONT	partial	P1	F5	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#xeddefen-reset-at-the-start-of-retaking-the-fringe	Scripted interior reset supports flagged containers. Elapsed natural reset not established.
+CONT	partial	P1	F5	campaign	M13-ITEMS-INVENTORY-ECONOMY.md#f5-fallen-rock-cave-container-reset	Flagged Fallen Rock Cave chest restocked after 96 hours away and restart. Scripted interior reset also covered. Exterior, actor and flora resets remain open.
 DOOR	partial	P1	D6	observed	M13-ITEMS-INVENTORY-ECONOMY.md#automated-and-end-to-end-verification	Imperial Prison keyed transition. ForceCloseOblivionGate missing on gate scripts. Check after crisis.
 FLOR	partial	P2	F5	observed	M19-UI-EVIDENCE.md#quest-selection-horse-travel-and-lock-controls	Nirnroot harvested. Check ordinary flora regeneration and changing season.
 KEYM	registered	P2	F8	observed	M13-ITEMS-INVENTORY-ECONOMY.md#automated-and-end-to-end-verification	Imperial Prison key looted and used. Check taking a loose placed key.

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <map>
 #include <memory>
+#include <optional>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -424,6 +425,9 @@ namespace MWWorld
 
         void saveState(ESM::CellState& state) const;
 
+        std::optional<TimeStamp> getOblivionInteriorDeparture() const { return mOblivionInteriorDeparture; }
+        void setOblivionInteriorDeparture(std::optional<TimeStamp> departure);
+
         void writeFog(ESM::ESMWriter& writer) const;
 
         void readFog(ESM::ESMReader& reader);
@@ -467,6 +471,7 @@ namespace MWWorld
         float mWaterLevel;
 
         MWWorld::TimeStamp mLastRespawn;
+        std::optional<TimeStamp> mOblivionInteriorDeparture;
 
         template <typename T>
         static constexpr std::size_t getTypeIndex()

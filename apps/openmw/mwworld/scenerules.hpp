@@ -34,6 +34,7 @@ namespace MWWorld
             const VFS::Path::Normalized&, const osg::Quat&) = nullptr;
         void (*mAfterInsert)(const World&, const Ptr&) = nullptr;
         void (*mRetain)(World&) = nullptr;
+        void (*mRecordCellDeparture)(World&, CellStore&) = nullptr;
         void (*mResetCell)(World&, CellStore&) = nullptr;
         void (*mBeforeInsertCell)(World&, CellStore&) = nullptr;
         void (*mLoadPathgrid)(World&, DetourNavigator::Navigator&, const ESM4::Cell&) = nullptr;

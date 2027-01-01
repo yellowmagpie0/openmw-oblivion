@@ -15,6 +15,7 @@
 #include <apps/openmw/mwclass/repair.hpp>
 #include <apps/openmw/mwclass/weapon.hpp>
 #include <apps/openmw/mwworld/manualref.hpp>
+#include <components/esm3/cellstate.hpp>
 #include <components/esm3/loadench.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/esmreader.hpp>
@@ -1148,6 +1149,26 @@ TEST(OblivionOwnership, ScriptedInteriorResetRestocksOnlyRespawningContainersOnL
     respawning.getClass().getContainerStore(respawning).clear();
     MWWorld::Game::applyInteriorReset(world, room);
     EXPECT_EQ(respawning.getClass().getContainerStore(respawning).count(token), 0);
+
+    const MWWorld::GlobalVariableName days(std::string_view("GameDaysPassed"));
+    world.setGlobalInt(days, 10);
+    room.setOblivionInteriorDeparture(world.getTimeStamp());
+    ESM::CellState detached{};
+    room.saveState(detached);
+    ASSERT_TRUE(detached.mOblivionInteriorDeparture.has_value());
+    room.setOblivionInteriorDeparture(std::nullopt);
+    room.loadState(detached);
+    world.setGlobalInt(days, 13);
+    MWWorld::Game::applyInteriorReset(world, room);
+    EXPECT_EQ(respawning.getClass().getContainerStore(respawning).count(token), 0);
+    EXPECT_FALSE(room.getOblivionInteriorDeparture().has_value());
+
+    room.loadState(detached);
+    world.setGlobalInt(days, 14);
+    MWWorld::Game::applyInteriorReset(world, room);
+    EXPECT_EQ(respawning.getClass().getContainerStore(respawning).count(token), 2);
+    EXPECT_EQ(ordinary.getClass().getContainerStore(ordinary).count(token), 0);
+    EXPECT_FALSE(room.getOblivionInteriorDeparture().has_value());
 }
 
 TEST(OblivionOwnership, ScriptedRaceQueryUsesPlayerRaceAndRejectsNonActors)

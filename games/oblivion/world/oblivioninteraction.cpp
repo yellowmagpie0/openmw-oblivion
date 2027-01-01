@@ -1780,8 +1780,22 @@ namespace MWWorld
             return;
         const auto& key = cell.getCell()->getEsm4().mFormKey;
         auto& resets = activeSnapshot(gameWorld)->mPendingInteriorResets;
-        if (!resets.contains(key))
+        const bool scripted = resets.contains(key);
+        const auto departure = cell.getOblivionInteriorDeparture();
+        bool elapsed = false;
+        if (departure)
+        {
+            const auto setting = gameWorld.mStore.findEsm4FormKey("iHoursToRespawnCell");
+            const auto* record = setting ? gameWorld.mStore.search<ESM4::GameSetting>(*setting) : nullptr;
+            const auto* hours = record ? std::get_if<std::int32_t>(&record->mData) : nullptr;
+            constexpr int defaultHours = 72;
+            elapsed = gameWorld.getTimeStamp() - *departure > (hours && *hours > 0 ? *hours : defaultHours);
+        }
+        if (!scripted && !elapsed)
+        {
+            cell.setOblivionInteriorDeparture(std::nullopt);
             return;
+        }
 
         struct ContainerReset
         {
@@ -1835,11 +1849,12 @@ namespace MWWorld
             change.mSaved->mCustomState.erase("opened");
         }
         resets.erase(key);
+        cell.setOblivionInteriorDeparture(std::nullopt);
         if (MWWorld::scriptHost(gameWorld))
             for (const auto& owner : discardedScripts)
                 MWWorld::scriptHost(gameWorld)->retireConsumedInventoryOwner(owner);
         Log(Debug::Info) << "M7 ObScript: interior reset applied cell=" << key.serialize()
-                         << " containers=" << containers.size();
+                         << " containers=" << containers.size() << " reason=" << (scripted ? "script" : "elapsed");
     }
 
     std::unique_ptr<InventoryStore> World::Game::prepareContainerInventory(World& gameWorld, const Ptr& container)

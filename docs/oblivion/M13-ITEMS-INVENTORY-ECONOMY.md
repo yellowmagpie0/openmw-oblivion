@@ -227,3 +227,37 @@ balance, repaired condition and ownership after a full restart.
 `rohssan-repair-focused-01/verification.json` are under
 `build/evidence/b-01b1e0a2d8`. The transaction exercises a service;
 merchant replenishment remains open.
+
+## F5 Fallen Rock Cave container reset
+
+From `f015/RustyCuirassRepairedCold`, Bendu travelled at normal
+difficulty to Fallen Rock Cave (02A576) and took 16 gold from the
+entrance chest 053B3E. Its installed container base 037678 has the
+respawn flag. On a diagnostic branch, Bendu deposited one spare
+Rusty Iron Greaves as a marker. The old runtime still showed just
+that item after 96 in-game hours outside, a full restart and
+reentry in `f021/FallenRockChestReopened`.
+
+The fix records interior departure in the save and refreshes
+flagged containers on return after the configured interval. It
+reuses the [scripted container reset](SHIVERING-ISLES-PLAYTHROUGH.md#xeddefen-reset-at-the-start-of-retaking-the-fringe).
+The default interval is 72 hours. [Construction Set Cell Reset](https://cs.uesp.net/w/index.php?mobileaction=toggle_view_mobile&title=Cell_Reset)
+
+The replay started from the same `f016/FallenRockChestMarked`
+save, left the cave, waited four days and quit. The cold entry in
+`f019/FallenRockChestReopened` (`9cd3512406c1`) rolled nine
+Iron Arrows, a Jade Amulet and 12 gold. The greaves were gone
+from the chest. Bendu kept 539 gold and the repaired cuirass.
+The saved departure time persisted while away and cleared on
+return. Original-executable gameplay was unavailable because
+of the Steam startup failure.
+
+Find the matched live and save checks in
+`fallen-rock-reset-review.jsonl` and the 116 focused engine
+checks in `fallen-rock-reset-focused-03/verification.json`.
+The 37 focused serialization checks are in
+`fallen-rock-reset-focused-01/components.log`. All are under
+`build/evidence/b-01b1e0a2d8`. The focused regression also
+checks that short visits preserve stock and a container without
+the respawn flag stays empty. Exterior, actor and flora resets
+remain open.

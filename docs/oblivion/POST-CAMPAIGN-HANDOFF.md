@@ -4,13 +4,12 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is F5, elapsed reset of a dungeon container.**
-Resume `f015/RustyCuirassRepairedCold` (`753e543529b4`) at normal
-difficulty. Reach Fallen Rock Cave from Skingrad and empty a
-respawning chest. Leave the cave, advance more than three days
-away and check that chest on return after a restart. Prefer the
-entrance chest 053B3E if the deeper 053B47 requires another combat
-course. Keep the emptied and elapsed saves as the minimal case.
+**Current assignment is F6, an Adoring Fan travel transition.**
+Resume `b238/Rejoined` (`d7193b138486`) at normal difficulty
+with the Fan (0AED41) in Follow package 0AED47. Use the world map
+to travel from the Arena District to another destination. Check
+the Fan’s identity, location and package on arrival and after a
+full restart.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -712,3 +711,11 @@ Rohssan charged 36 gold for the broken Rusty Iron Cuirass and
 restored 250 condition. The greaves, other items and ownership
 matched. `f015/RustyCuirassRepairedCold` retains the item and 523
 gold after a restart.
+
+**F5 [Fallen Rock Cave elapsed reset](M13-ITEMS-INVENTORY-ECONOMY.md#f5-fallen-rock-cave-container-reset).**
+The old runtime kept the deposited greaves through 96 hours away
+and a restart. The fix persists the departure time and restocks
+the flagged chest on reentry. Keep `f016/FallenRockChestMarked`
+for replay and `f018/FallenRockAfter96HoursAway` for the cold entry.
+`f019/FallenRockChestReopened` records the new stock. Actor,
+exterior and flora resets remain open.

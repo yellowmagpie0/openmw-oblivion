@@ -160,6 +160,10 @@ namespace Oblivion
             },
             .mAfterInsert = [](const World& world, const Ptr& ptr) { MWWorld::Game::restoreAnimatedReferenceScene(world, ptr); },
             .mRetain = [](World& world) { MWWorld::Game::retainPhysicalState(world); },
+            .mRecordCellDeparture = [](World& world, CellStore& cell) {
+                if (cell.getCell()->isEsm4() && !cell.getCell()->isExterior())
+                    cell.setOblivionInteriorDeparture(world.getTimeStamp());
+            },
             .mResetCell = [](World& world, CellStore& cell) { MWWorld::Game::applyInteriorReset(world, cell); },
             .mBeforeInsertCell = [](World& world, CellStore& cell) { MWWorld::Game::synchronizeEnableParents(world, &cell); },
             .mLoadPathgrid = &loadPathgrid,

@@ -1319,6 +1319,9 @@ namespace MWWorld
         }
 
         mLastRespawn = MWWorld::TimeStamp(state.mLastRespawn);
+        mOblivionInteriorDeparture.reset();
+        if (mCellVariant.isEsm4() && !mCellVariant.isExterior() && state.mOblivionInteriorDeparture)
+            mOblivionInteriorDeparture.emplace(*state.mOblivionInteriorDeparture);
     }
 
     void CellStore::saveState(ESM::CellState& state) const
@@ -1330,6 +1333,16 @@ namespace MWWorld
         state.mIsInterior = !mCellVariant.isExterior();
         state.mHasFogOfWar = (mFogState.get() ? 1 : 0);
         state.mLastRespawn = mLastRespawn.toEsm();
+        state.mOblivionInteriorDeparture.reset();
+        if (mOblivionInteriorDeparture)
+            state.mOblivionInteriorDeparture = mOblivionInteriorDeparture->toEsm();
+    }
+
+    void CellStore::setOblivionInteriorDeparture(std::optional<TimeStamp> departure)
+    {
+        mOblivionInteriorDeparture = departure;
+        if (departure)
+            mHasState = true;
     }
 
     void CellStore::writeFog(ESM::ESMWriter& writer) const

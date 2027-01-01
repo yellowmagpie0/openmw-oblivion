@@ -453,6 +453,8 @@ namespace MWWorld
 
         MWBase::Environment::get().getSoundManager()->stopSound(cell);
         mActiveCells.erase(cell);
+        if (retainPhysicalState && cell == mCurrentCell && mRules && mRules->mRecordCellDeparture)
+            mRules->mRecordCellDeparture(mWorld, *cell);
         // Clean up any effects that may have been spawned while unloading all cells
         if (mActiveCells.empty())
             mRendering.notifyWorldSpaceChanged();
