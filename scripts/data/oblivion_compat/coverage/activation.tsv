@@ -10,7 +10,8 @@ FLOR	partial	P2	F5	observed	M19-UI-EVIDENCE.md#quest-selection-horse-travel-and-
 KEYM	registered	P2	F8	observed	M13-ITEMS-INVENTORY-ECONOMY.md#automated-and-end-to-end-verification	Imperial Prison key looted and used. Check taking a loose placed key.
 ALCH	registered	P2	F8	campaign	M15-COMBAT-STEALTH-CRIME.md#f2-gilded-carafe-theft	Owned loose potion taken with and without witnesses. Ownership, report and cold retention checked. Other loose potions remain open.
 ARMO	registered	P2	F7	campaign	M13-ITEMS-INVENTORY-ECONOMY.md#f7-moving-dropped-armor-at-a-fighting-chance	A dropped armor instance moved by Grab and kept its position, condition and dropper across restart. Loose pickup branches remain open.
-AMMO APPA CLOT INGR LIGH MISC SGST SLGM WEAP	registered	P2	F8	related	M13-ITEMS-INVENTORY-ECONOMY.md#item-and-operation-matrix	Market and tutorial transfer matrix. Loose pickup by type and ownership still need direct checks. SGST has no static placements.
+WEAP	registered	P2	F8	campaign	M13-ITEMS-INVENTORY-ECONOMY.md#f8-fort-nikel-outing-and-sale	Fort Nikel Steel Dagger transferred from a corpse to the player and then to a merchant with its condition preserved across restart. Loose pickup branches remain open.
+AMMO APPA CLOT INGR LIGH MISC SGST SLGM	registered	P2	F8	related	M13-ITEMS-INVENTORY-ECONOMY.md#item-and-operation-matrix	Market and tutorial transfer matrix. Loose pickup by type and ownership still need direct checks. SGST has no static placements.
 BOOK	registered	P2	F8	campaign	THIEVES-GUILD-PLAYTHROUGH.md#taking-the-elder-scroll	Check ordinary reading and taking, no-take and scroll exceptions separately from the scripted heist.
 STAT TREE	scene	P3	G5	unknown	-	Scenery. No ordinary activation expected. Map markers and scripted changes use other systems.
 SOUN	scene	P2	G6	unknown	-	Ambient emitter with no ordinary activation expected. Verify positional playback.

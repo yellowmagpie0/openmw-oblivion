@@ -4,11 +4,13 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is F8, a Fort Nikel outing without quest guidance.**
-Start from `f015/RustyCuirassRepairedCold` (`753e543529b4`) at
-A Fighting Chance at normal difficulty. Take the road west from
-the Imperial City, explore Fort Nikel, and bring any loot back
-to the shop to sell. Check the result after a full restart.
+**Current assignment is the Milestone F review.**
+Review city, wilderness, dungeon and expansion loops. Use the
+Fort Nikel outing and Fallen Rock Cave reset for the wilderness
+and dungeon, the Market District return for city services, and
+repeat the Isles timed weather effect from `d018/IslesWeatherActive`
+on the integration build. Run the full component, engine, ESM4
+sanitizer and Python gates before G1.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -729,3 +731,10 @@ Bendu walked down the street. Keep `f023/FanMarketFollowCold`.
 The same dropped Imperial Dragon Greaves moved 33.5 units and
 retained condition and dropper identity. `f025/GrabGreavesReleasedCold`
 preserves the release position after restart.
+
+**F8 [Fort Nikel outing and sale](M13-ITEMS-INVENTORY-ECONOMY.md#f8-fort-nikel-outing-and-sale).**
+Bendu crossed the bridge through Weye, discovered Fort Nikel
+and looted a Steel Dagger from the first Marauder at normal
+difficulty. Rohssan paid four gold on return. Keep
+`f026/FortNikelFirstPassage` before the fight and
+`f027/FortNikelDaggerSoldCold` after the sale and restart.

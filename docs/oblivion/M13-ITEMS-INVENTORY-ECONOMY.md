@@ -285,3 +285,32 @@ four focused loose-item and drop checks in
 `build/evidence/b-01b1e0a2d8`. The trial covered ordinary
 grab and release on one surface. Telekinesis and collisions
 while carrying remain separate.
+
+## F8 Fort Nikel outing and sale
+
+From `f015/RustyCuirassRepairedCold`, Bendu left A Fighting
+Chance at normal difficulty and used the map to reach Chestnut
+Handy Stables. He crossed the bridge through Weye on foot,
+discovered Fort Nikel (017510) and entered by door 058A2D.
+The first interior door was ajar. Bendu closed it on the first
+activation and passed after reopening it.
+
+Bendu defeated the first Marauder (058A10) with the Iron
+Claymore and left with 123.81 Health and one Steel Dagger
+(0229B9) from the body. He returned to the Market District,
+waited seven hours until the shop was open and sold the dagger
+to Rohssan for four gold. Bendu’s balance rose from 523 to 527.
+The same dagger moved to Rohssan’s stock chest (037CD2) at
+109.27 condition and gained her ownership. A full restart
+retained the sale and the Marauder’s death in
+`f027/FortNikelDaggerSoldCold` (`121df4ab83b9`). The route used
+no quest guidance.
+
+The saves before the first fight and after the sale are
+`f026/FortNikelFirstPassage` and `f026/FortNikelDaggerSold`.
+Find the matched live and save checks in
+`fort-nikel-outing-review.jsonl`, with the sale prompt and
+receipt in `f026/FortNikelDaggerSaleQuote.png` and
+`f026/FortNikelDaggerSalePaid.png` under
+`build/evidence/b-01b1e0a2d8`. Deeper rooms of Fort Nikel
+were outside this outing.
