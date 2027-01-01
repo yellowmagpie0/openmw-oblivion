@@ -13,7 +13,7 @@ CHRM	special	P2	E3	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Touch an
 OPEN	partial	P1	C2	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Scrolls, Tower Key and The Unwelcome Guest. Fenrik's Escape combined spell outside ordinary delivery.
 SEFF	partial	P1	E3	observed	DAEDRIC-SHRINES.md#firing-the-sanguine-rose	Sanguine Rose has live instant staff impact and summon expiry. Haskill and Manipulate Weather have timed self-cast evidence. Other source and target profiles remain open.
 STMA	partial	P2	E6	unknown	-	Passive value and player ability paths. Check apparel and disease separately.
-VAMP	special	P2	E7	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Seeded disease, dreams and separate feeding exercise. Natural infection and cure unverified here.
+VAMP	special	P2	E7	progress	DARK-BROTHERHOOD-PLAYTHROUGH.md#becoming-a-vampire	Natural Dark Gift incubation replaced disease with Vampirism 25 and bonuses, retained cold. Later stages and cure remain.
 SUDG	partial	P1	C2	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Vampire sun damage paused in menus. Four Spell Tomes spells with this effect had no generic delivery.
 Z002	special	P2	E6	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Ancestor Guardian summoned a ghost with time remaining on reload.
 Z004	special	P2	D4	unknown	-	Accession summon checks a leveled list in a separate resolver. Test the earned power.

@@ -499,9 +499,7 @@ timed out. The save after closing it and the fresh-process resave both
 succeeded. The receipt comparison is `dark-gift-review.jsonl` under
 `build/evidence/b-01b1e0a2d8`.
 
-The result covers the gift and initial disease. E7 owns incubation
-and transformation. Vicente's death and stages 115 and 116 remain
-open.
+Vicente's death and stages 115 and 116 remain open.
 
 ### Level two during the first sleep
 
@@ -524,6 +522,28 @@ and the same advancement counters. Evidence is in
 `build/evidence/b-01b1e0a2d8/dark-gift-level-review.jsonl`
 and `d024/DarkGiftFirstWake.png` under that evidence root.
 Training limits and the attribute cap remain separate.
+
+### Becoming a vampire
+
+E7 resumed `d025/DarkGiftFirstSleepCold` at normal difficulty and
+used the same Sanctuary bed. Two 24-hour sleeps moved the original
+Vampire quest's day counter to 1 and 2. The third sleep stopped
+after six hours, 54 added sleep hours in all. When the calendar
+moved from day 21 to 22, the vampire dream appeared and the quest
+removed Porphyric Hemophilia.
+
+The script set PCVampire to 1 and vampire faction rank to 0. The
+active effects menu showed Vampirism 25 and Weakness to Fire 20,
+and the spellbook showed Hunter's Sight. The first vampire
+attribute and skill bonuses were active. The independent comparison
+confirmed the day counter, disease removal, bonuses, power and
+faction rank in `e011/VampireAwakened` (`9ffc4705a6f0`) and
+`e012/VampireAwakenedCold` (`b8d4d5d79240`) after a full restart.
+The receipt and dream screenshot are `vampire-incubation-review.jsonl`
+and `e011/AfterIncubationDayThree.png` under `build/evidence/b-01b1e0a2d8`.
+Natural sunlight exposure, higher stages and the cure quest remain
+open. The separate [Deepscorn feeding case](POST-CAMPAIGN-HANDOFF.md)
+retains its earlier scope.
 
 ## The Lonely Wanderer
 
