@@ -387,6 +387,24 @@ matched live state in a separate process. See
 This checks difficulty for this matchup. Encounter level ranges,
 enemy spell use and other difficulty-dependent outcomes remain open.
 
+#### Star of the West
+
+E6 returned to `e001/Arena14BeforeGate` at normal difficulty.
+The installed Imperial race record grants Star of the West
+(047ADE), a zero-cost touch power. Bendu selected the racial
+power from the Magic menu. The first attempt after a claymore
+recoil started no cast. After he re-aimed at the warrior, the
+release took her Fatigue from 138.66 to 38.66. Bendu was already
+at his Fatigue cap of 181. His Magicka stayed at 80.
+
+`e009/ImperialStarUsed` (`38606bcb0e17`) recorded one use.
+`e010/ImperialStarRefusedCold` (`d787aa28c908`) kept exactly the
+same timestamp after a full quit and load. The same-day Cast
+press was refused and the HUD displayed 0 / 1 uses. Evidence
+is in `build/evidence/b-01b1e0a2d8/imperial-star-review.jsonl`
+and `e010/ImperialStarRefused.png` under that evidence root.
+Caster recovery below the cap and the next day's reset remain open.
+
 ### Glass warhammer
 
 The losses matter for interpreting the final result. Each run kept

@@ -4,12 +4,12 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is E6, the Imperial power Star of the West.**
-Load `e001/Arena14BeforeGate` (`3bdcfb1e9249`) under
+**Current assignment is E7, natural vampirism after the Dark Gift.**
+Load `d025/DarkGiftFirstSleepCold` (`b5e2ed03472b`) under
 `build/evidence/b-01b1e0a2d8` at normal difficulty. Use the
-racial power at touch range against the Yellow Team Warrior.
-Check Fatigue transfer, the daily-use record and refusal after
-a full quit and load.
+Sanctuary bed through three day changes. Check the dream,
+the first vampirism abilities and the disease replacement.
+Save and cold-load the result.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -636,3 +636,9 @@ The original D6 sleep reached level 2 and applied +5 each to
 Willpower, Speed and Endurance. Health rose from 110 to 126.
 The major-skill counter went from 17 to 7, and the level,
 attributes, Health and counters matched after the full restart.
+
+**E6 [Star of the West](ARENA-PLAYTHROUGH.md#star-of-the-west).**
+The Imperial racial power removed 100 Fatigue from the Yellow
+Team Warrior and left Bendu's full Fatigue and Magicka intact.
+`e010/ImperialStarRefusedCold` retained one use, and the
+same-day recast was refused after a full restart.
