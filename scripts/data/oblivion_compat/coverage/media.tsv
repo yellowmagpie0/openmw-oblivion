@@ -7,7 +7,7 @@ fx	partial	P2	G6	observed	M10-ENVIRONMENT-MEDIA.md#automated-and-runtime-verific
 lip	partial	P2	G2	observed	M11-ACTORS-ANIMATION.md#g2-rohssans-shop-greeting	Installed Rohssan greeting paired with speech-driven lip movement and a return to rest. Authored phoneme timing remains unverified.
 menus	partial	P2	G7	observed	M19-UI-EVIDENCE.md#menu-and-title-replays	Menu XML, includes and ancillary files. See menus.tsv and states.tsv for the 51 layouts and open cases.
 model	loaded	P2	G5	observed	M8-STATIC-RENDERING.md#official-content-audit	All 9600 NIF scene graphs built historically. Missing stock paths, collision and runtime fidelity separate.
-music	branch	P2	G6	observed	M10-ENVIRONMENT-MEDIA.md#automated-and-runtime-verification	Explore, public, dungeon, battle and special resources. Check transitions in actual play.
+music	branch	P2	G6	observed	M10-ENVIRONMENT-MEDIA.md#g6-fort-nikel-combat-music	Fort Nikel dungeon, battle and returning dungeon tracks matched the actual mixer output. Explore, public and special transitions remain open.
 other	unknown	P3	G8	unknown	-	Ancillary files including text, authoring leftovers and controller metadata. No blanket exclusion.
 shaders	partial	P2	G4	observed	M10-ENVIRONMENT-MEDIA.md#g4-hunters-sight-onset-and-expiry	Night-Eye tint and Detect Life highlight appeared on cast and cleared at expiry, including after restart. General stock shader execution remains unverified.
 texture	partial	P2	G4	observed	M8-STATIC-RENDERING.md#automated-and-runtime-verification	Aliases and reduced menu paths. Compare visual fallbacks, particles and portals independently.

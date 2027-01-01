@@ -178,3 +178,25 @@ neither effect. The same first-person view is captured at
 in `f038` and `f039` and the matched saves and color samples
 in `hunters-sight-visual-review.jsonl` under
 `build/evidence/b-01b1e0a2d8`.
+
+## G6 Fort Nikel combat music
+
+Run `f045` cold-loaded the earned `f026/FortNikelFirstPassage`
+(`937e5fd334bb`) with the installed official base data at normal
+difficulty. The player approached the first Marauder (058A10) and
+fought with ordinary movement and melee input. The music went from
+`dungeon_01_v2.mp3` to `battle_05.mp3` in combat and returned to
+`dungeon_01_v2.mp3` after the Marauder died. Both transitions
+started the new track about one second after the state changed.
+
+The isolated session used the OpenAL Wave File Writer to capture
+the actual mix. Two-second windows matched the locally installed
+tracks with normalized correlations of 1.000, 0.400 and 0.999
+in order. The battle window also contains combat sounds. Logs
+identify all three requests and starts. The process quit cleanly
+after saving `f045/FortNikelAudioAfterFight` (`d7fdf3fc75a0`).
+
+See `build/evidence/b-01b1e0a2d8/fort-nikel-audio-review.jsonl`
+for numeric results and hashes. The mix stays in private evidence.
+This run covers the first fight in one dungeon. Explore, public,
+special cues and physical audio output remain open.

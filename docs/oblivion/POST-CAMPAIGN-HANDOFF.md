@@ -4,11 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is G6, dungeon and battle audio.**
-Cold-load `f026/FortNikelFirstPassage` at normal difficulty and
-fight the first Marauder through ordinary input. Check the
-dungeon-to-battle-to-dungeon transition against the installed
-music resources and the runtime mixer output.
+**Current assignment is G7, the quick-key assignment wheel.**
+Follow the active [M19 wheel checkpoint](M19-UI-COMPLETION-PLAN.md#1-match-the-assignment-wheel).
+Use separate keyboard and controller captures and record
+the wheel bounds, focus, assignment and dismissal. Retain
+the original PC reference and its provenance.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -790,3 +790,8 @@ wooded hills at two draw distances. `f041/WeyeWesternRise`
 reproduces dark composite terrain mipmaps. `f044` cold-loads
 that save with normal filtering and streams the next cell
 with the repair. A Morrowind Balmora quicksave also cold-loads.
+
+**G6 [Fort Nikel combat music](M10-ENVIRONMENT-MEDIA.md#g6-fort-nikel-combat-music).**
+`f045` replays the first Marauder from the earned passage save
+at normal difficulty. The installed dungeon, battle and
+returning dungeon tracks each matched the runtime mixer.
