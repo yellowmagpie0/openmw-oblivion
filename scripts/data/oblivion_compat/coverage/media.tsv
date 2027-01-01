@@ -1,6 +1,6 @@
 features	implementation	priority	next	evidence	reference	note
 animation	catalog	P2	G1	observed	M11-ACTORS-ANIMATION.md#automated-and-end-to-end-verification	Bindings sampled. See groups.tsv for distinct names and per-family gaps.
-distantlod	alternative	P2	G5	observed	M9-EXTERIOR-WORLD.md#g5-weye-road-and-composite-terrain	Paired Weye traversal and cold composite mipmap regression. Native distant references and paging. Direct LOD/CMP consumption remains open.
+distantlod	alternative	P2	G5	observed	M9-EXTERIOR-WORLD.md#g8-weye-exterior-scene-catalog	Daytime Weye catalog and two cold composite mipmap rechecks. Native distant references and paging. Direct LOD/CMP consumption remains open.
 face	partial	P2	G2	observed	M11-ACTORS-ANIMATION.md#november-2026-portrait-survey	FaceGen companions, age and morphs sampled. Validate the equipped head and speech together.
 fonts	registered	P2	G7	observed	M19-UI-EVIDENCE.md#menu-and-title-replays	Five bitmap pairs mapped by boot/session.cpp. Text diagnostics cannot verify line breaks in every state.
 fx	partial	P2	G6	observed	M10-ENVIRONMENT-MEDIA.md#automated-and-runtime-verification	Random directory variants and spatial sound. AMBWindRumbleLP absent despite two placements. Check Fort Cuptor.

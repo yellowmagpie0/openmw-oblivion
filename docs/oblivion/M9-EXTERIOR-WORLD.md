@@ -136,3 +136,24 @@ The evidence root `build/evidence/b-01b1e0a2d8` contains
 `weye-landscape-review.jsonl`, `weye-composite-repair-review.jsonl`,
 `f041/WeyeHillsBoundary.mp4`, the screenshots and logs in `f040`–`f044`,
 and the legacy recheck in `weye-composite-morrowind-02`.
+
+## G8 Weye exterior scene catalog
+
+The scope is a first-person daytime route through Weye at normal
+difficulty, 1280×720 and UI scale 1. The evidence root
+`build/evidence/b-01b1e0a2d8` contains the five reviewed
+`weye-catalog-pair-*.png` comparisons and the original captures.
+
+| View | Assessment | Paired evidence |
+| --- | --- | --- |
+| Bridge approach | Accepted in the fork. The stone road, parapets and gateway remained readable at both distances. | `f040/WeyeBridgeShore`, `f041/WeyeBridgeShore` |
+| Village road | Accepted in the fork. The inn facade and sign stay in place, with more hillside and trees visible at the longer distance. | `f040/WeyeVillageRoad`, `f041/WeyeVillageRoad` |
+| Western rise | Visibly wrong on the earlier build at the longer distance. Accepted after the exact cold replay removed the dark texture patches. The near grass, water and distant shoreline remain visible. | `f041/WeyeWesternRise`, `f044/WeyeWesternRiseFixed` |
+| Wooded road | Visibly wrong on the earlier build at the longer distance. Accepted after a second exact cold replay on the repaired build. Near vegetation, rock, path texture and distant hills remain visible. | `f041/WeyeWoodedRoad`, `f046/WeyeWoodedRoadFixed` |
+| Matched original-game views, other weather and nighttime | Unverified. | No matching captures in this review. |
+
+The wooded-road cold replay loaded the same `b9179b804e80` save,
+kept distant terrain and regular mipmap sampling enabled, and quit
+cleanly. `weye-catalog-review.jsonl` identifies the 7,587 previously
+dark pixels in the hillside sample. Their mean RGB intensity rose
+from 75.13 to 154.46 on a 0–255 scale.

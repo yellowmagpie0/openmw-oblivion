@@ -4,10 +4,10 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is G8, the Weye exterior scene family.**
-Review the paired forks of the bridge-to-hills route and the
-cold composite regression together. Record visual approvals,
-failures and missing original-game comparisons before the G review.
+**Current assignment is the Milestone G integration review.**
+Run the broad checks on the candidate and replay the voiced
+New through Continue course with ordinary input. Reconcile
+the visual coverage against the roadmap before H1.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -801,3 +801,10 @@ Inventory assignment, controller reassignment and removal,
 Pause cancellation and spell persistence passed. The wide
 held-key wheel remains about 318 pixels right of the archived
 original held-key wheel.
+
+**G8 [Weye exterior scene catalog](M9-EXTERIOR-WORLD.md#g8-weye-exterior-scene-catalog).**
+Accepted the reviewed fork views of the bridge, village and
+repaired daytime hills. Archived extended views show the old
+dark terrain at both the western rise and wooded road. A
+second exact cold replay in `f046` cleared it at the wooded road.
+Matched original-game views and other weather remain unverified.
