@@ -4,10 +4,10 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is H9, clean-build integration.**
-Run the complete component, engine and Python inventories in the
-isolated Linux checkout. Supply the installed official data to the
-native tests and retain the source, binaries, and verified inventories.
+**Current assignment is H10, release review.**
+Reconcile the M20–M27 acceptance requirements against the completed
+checks and the retained gameplay, visual, and integration gaps.
+Record the release decision and next runnable reproduction.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -869,3 +869,11 @@ install and respected an existing Morrowind configuration. The private
 package started from Oblivion alone, discovered Miriel's older save,
 and loaded the updated Quicksave in a fresh process. Windows and
 nonstandard installs remain open.
+
+**H9 clean Linux integration passed.** The isolated GCC
+RelWithDebInfo build at `8647741a96` passed all 3,592 component,
+2,672 engine, and 1,216 Python tests with installed official data
+available. The inventories matched and the source fingerprint
+remained `5ec456b7784c`. No filters or skips. See
+`build/evidence/b-01b1e0a2d8/h9-linux-integration-01/verification.json`.
+The relinked game hash begins `ea87dff34f94`.
