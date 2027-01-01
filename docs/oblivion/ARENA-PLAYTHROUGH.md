@@ -307,6 +307,41 @@ playable melee encounter. The expected native cast frequency is unknown.
 After the Basin, 0176b8 paid another 250 to 1,320 and raised fame
 to 32. 018290 booked 18ae5e with the glass warhammer 0977cb.
 
+### Bout 14 blade and block review
+
+The E1 replay `e001` loaded the earned `b122/Booked14` at normal
+difficulty with the installed master. Bendu was a level 4 Warrior
+with Blade 41, Block 30 and Heavy Armor 51. He carried the iron
+claymore, heavy Arena raiment and Imperial Dragon Helmet. The
+Warrior birthsign, Greenspore, Droops and Rust Chancre were active.
+The save `Arena14BeforeGate` (`3bdcfb1e9249`) retains this setup
+with 146 Health.
+
+The Yellow Team Warrior 18AE5F used her silver longsword for normal
+and power attacks. A held claymore block reduced the first power
+hit by 15%, with 3.47 Health damage. The player's block hit and the
+opponent's recoil both recovered, and subsequent contacts landed
+after the block was released. A short Attack press landed one
+normal hit. A 1.2-second hold began a normal swing, then replaced
+it with a power swing before the normal swing made contact in this
+trial. The power swing hit the opponent's block and Bendu recovered
+from his own recoil. The sample had no ordinary damage-roll stagger.
+See the scoped [stagger and recovery evidence](M15-S4-DELIVERY-AUDIT.md#remaining-acceptance-to-planned-runs).
+
+Bendu won with 118.98 Health after 12 outgoing and 14 incoming
+contacts. The claymore fell from 147.84 to 138.59 condition, and
+the raiment fell from 1,865.05 to 1,849.43. After the Basin,
+0176B8 paid 250 gold. The before-gate, victory and payment saves
+matched their live snapshots. Evidence is in
+`build/evidence/b-01b1e0a2d8/arena-bout14-review.jsonl` and
+`e001/Arena14Block.png` under the same evidence root.
+
+The opponent again used no aimed spell. The installed record gives
+her Entropic Bolt and Corrode Weapon, which remain an open combat
+delivery gap. This replay resolves the melee matchup. Allied
+retaliation and held input across other weapons and frame rates
+remain open.
+
 ### Glass warhammer
 
 The losses matter for interpreting the final result. Each run kept

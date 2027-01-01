@@ -4,12 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is E1, Arena bout 14 at normal difficulty.**
-Load `b122/Booked14` (`2ff7c8302808`) under
-`build/evidence/b-01b1e0a2d8`. Walk from the Bloodworks to the
-Yellow Team Warrior 18AE5F. Check blade contact, held block,
-recovery and equipment condition. Keep the matching save for E2.
-The opponent's authored aimed spells remain a separate combat gap.
+**Current assignment is E2, Arena bout 14 difficulty comparison.**
+Load `e001/Arena14BeforeGate` (`3bdcfb1e9249`) under
+`build/evidence/b-01b1e0a2d8`. Use a lower difficulty with the
+same equipment and opponent. Compare contact damage, survival and
+Owyn's payment against the normal replay.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -601,3 +600,10 @@ The sanitizer run disabled leak checks. See
 `build/evidence/b-01b1e0a2d8/milestone-d-integration-01/verification.json`
 for the tested checkout and exact inventories. D1 through D7 cover
 their recorded boundaries. The remaining M21–M25 routes are open.
+
+**E1 [Arena bout 14](ARENA-PLAYTHROUGH.md#bout-14-blade-and-block-review).**
+Normal difficulty from `b122/Booked14`. Ordinary input produced a
+blocked power hit, recovery on both actors, blade and armor wear,
+and a win with 118.98 Health. Owyn paid 250, and all three saves
+matched the live state. Keep `e001/Arena14BeforeGate` for E2.
+Humanoid aimed casting and allied melee retaliation remain open.
