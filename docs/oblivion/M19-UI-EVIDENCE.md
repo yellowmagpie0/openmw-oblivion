@@ -2326,6 +2326,16 @@ and the route entered section 66 at difficulty 0 with 89.59 Health.
 Keep the second run's `course/process.log`, `course/west-landing-restored.png`,
 and `resume65.json`. The first run was stopped after retaining the smaller save.
 
+### Section 66 lower-bank recovery
+
+The route after the western rat sent the player straight into a raised
+bank at (−599.40, 1030.14, 6433.00). An ordinary F5 retained
+`milestone-g-sewer-step-recovery-02/lower-bank/Quicksave.omwsave`
+(`d220ceb2f2b8`). A fresh load in `milestone-g-sewer-step-recovery-03`
+used the navigator's 11-node route to find the slope back onto the bank.
+Ordinary input reached the recorded route near (−460, 244, 6526) with
+89.59 Health. `course/process.log` records the nodes and movement.
+
 The current candidate has no completed New through Continue replay.
 The prior pc68 success remains historical evidence. The bridge recovery
 covers the earlier stall at the step. The exit and full visual contract

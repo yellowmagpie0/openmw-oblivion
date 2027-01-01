@@ -171,11 +171,24 @@ def exit_route(parts):
     text = change(text, marker, marker + "\n  print('UI bridge stop')")
     marker = "local x,y=aim(util.vector3(p.x,p.y,self.position.z+100))"
     parts[65] = change(text, marker, marker + "\n  x,y=ui.bridge(step,x,y,aim)")
-    text = change(parts[66], "local step=1", "points=ui.returnBank(points)\nlocal step=1")
+    text = change(parts[66], "local step=1", "local step=1\nlocal bankSteps=nil")
+    text = change(text, " frame=frame+1", """ frame=frame+1
+ if not bankSteps and (frame==5 or frame%30==0) then
+  local route,count=ui.returnBank(points)
+  if route then
+   points=route
+   bankSteps=count
+   print('Adaptive route ready')
+  end
+ end
+ if not bankSteps then return end""")
+    text = change(text, " if frame==5 then print('Adaptive route ready') end\n", "")
+    text = change(text, "math.sqrt(d.x*d.x+d.y*d.y)<25",
+                  "math.sqrt(d.x*d.x+d.y*d.y)<25 and (step>bankSteps or math.abs(d.z)<60)")
     marker = "print('Adaptive route complete')"
     text = change(text, marker, marker + "\n  print('UI bank align')")
     marker = "print(string.format('Adaptive route aim x=%d y=%d point=%d',x,y,step))"
-    parts[66] = change(text, marker, marker + "\n  print('UI bank '..ui.bankAction(foe,p,x,true))")
+    parts[66] = change(text, marker, marker + "\n  print('UI bank '..ui.bankAction(foe,p,x,step>bankSteps))")
     text = change(parts[67], "local p=points[step]", "local p=ui.upperTunnel(step,points[step])")
     index = text.index("local step=1")
     marker = "frame=frame+1"

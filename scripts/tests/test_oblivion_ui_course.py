@@ -719,6 +719,25 @@ local west = ui.returnBank({finish})
 assert(#west == 8 and west[1].x < -990 and west[8] == finish)
 player.position = finish
 assert(#ui.returnBank({finish}) == 1)
+player.position = vec(-599, 1030, 6433)
+local slope = vec(-611, 605, 6514)
+local actorBounds = {}
+package.loaded['openmw.types'].Actor.getPathfindingAgentBounds = function(actor)
+    assert(actor == player)
+    return actorBounds
+end
+nearby.NAVIGATOR_FLAGS = {Walk=1, Swim=2}
+nearby.FIND_PATH_STATUS = {Success=0}
+nearby.findPath = function(from, to, options)
+    assert(from == player.position and to == finish)
+    assert(options.agentBounds == actorBounds and options.includeFlags == 3)
+    return 0, {from, slope, to}
+end
+local lower, prefix = ui.returnBank({finish})
+assert(prefix == 2 and #lower == 3 and lower[1] == slope and lower[3] == finish)
+nearby.findPath = function() return 1, {} end
+assert(ui.returnBank({finish}) == nil)
+player.position = finish
 assert(ui.bankAction(nil, west[1], 0) == 'walk')
 assert(ui.bankAction(nil, finish, 0) == 'step')
 assert(ui.bankAction(true, finish, 0) == 'strike')

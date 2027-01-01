@@ -543,6 +543,24 @@ end
 
 function ui.returnBank(points)
     local p = self.position
+    if p.z < points[1].z - 32 then
+        -- The channel lies below the stone rim. Take the navigable slope
+        -- back to the recorded route when the player has dropped down.
+        local status, path = nearby.findPath(p, points[1], {
+            agentBounds = Actor.getPathfindingAgentBounds(self),
+            includeFlags = nearby.NAVIGATOR_FLAGS.Walk + nearby.NAVIGATOR_FLAGS.Swim,
+            destinationTolerance = 16,
+        })
+        print('UI lower bank route status ' .. tostring(status) .. ' points=' .. #path)
+        if status ~= nearby.FIND_PATH_STATUS.Success or #path < 2 then return nil end
+        local route = {}
+        for _, point in ipairs(path) do
+            if (point - p):length() > 24 then table.insert(route, point) end
+        end
+        local count = #route
+        for _, point in ipairs(points) do table.insert(route, point) end
+        return route, count
+    end
     local route
     if p.x < -905 and p.y > 428 then
         route = {vec(-997,510,6542), vec(-997,360,6542), vec(-892,354,6582),
@@ -554,10 +572,10 @@ function ui.returnBank(points)
         route = {vec(-509,1030,6543), vec(-519,867,6543)}
         if p.y > 1340 then table.insert(route, 1, vec(-495,1295,6543)) end
     else
-        return points
+        return points, 0
     end
     for _, point in ipairs(points) do table.insert(route, point) end
-    return route
+    return route, 0
 end
 
 function ui.bankAction(foe, point, x, bank)
