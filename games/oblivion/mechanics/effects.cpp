@@ -1237,6 +1237,21 @@ namespace MWWorld
                 && effect.mScriptEffect->mFlags == 0 ? &effect : nullptr;
     }
 
+    const ESM4::SpellEffect* resolveOblivionInstantScriptedStaff(const ESM4::Enchantment& enchantment)
+    {
+        if ((enchantment.mFlags & ESM4::Rec_Deleted) || !enchantment.mData
+            || static_cast<OblivionEnchantmentType>(enchantment.mData->mType) != OblivionEnchantmentType::Staff
+            || enchantment.mEffects.size() != 1)
+            return nullptr;
+        const auto& effect = enchantment.mEffects.front();
+        // Sanguine Rose uses the hostile Destruction visual on a zero-duration actor hit.
+        return effect.mId == ESM::fourCC("SEFF") && effect.mRange == ESM4::SpellEffect::Target
+                && !effect.mArea && !effect.mDuration && !effect.mMagnitude && effect.mScriptEffect
+                && effect.mScriptEffect->mScript.isContent()
+                && effect.mScriptEffect->mVisualEffect == ESM::fourCC("DGAT")
+                && effect.mScriptEffect->mFlags == 1 ? &effect : nullptr;
+    }
+
     bool SpellRules::isTimedShockStaff(const ESM4::Enchantment& enchantment)
     {
         if (enchantment.mEffects.size() != 2 || !enchantment.mData
@@ -1264,11 +1279,16 @@ namespace MWWorld
                 return {};
             return resolveUtilityProjectile(*definition, trap, ESM4::AV::ResistMagic);
         }
-        if (const auto* effect = resolveOblivionVoiceOfSheogorath(enchantment))
+        const auto* scripted = resolveOblivionVoiceOfSheogorath(enchantment);
+        if (!scripted)
+            scripted = resolveOblivionInstantScriptedStaff(enchantment);
+        if (scripted)
         {
-            const auto* visual = ingredientEffectDefinition(store, *effect->mScriptEffect->mVisualEffect);
-            if (visual && scripts && scripts->supportsStartFinishEffect(effect->mScriptEffect->mScript))
-                return resolveUtilityProjectile(*visual, *effect, 0);
+            const auto* visual = ingredientEffectDefinition(store, *scripted->mScriptEffect->mVisualEffect);
+            const auto& script = scripted->mScriptEffect->mScript;
+            if (visual && scripts && (scripts->supportsStartFinishEffect(script)
+                    || (!scripted->mDuration && scripts->supportsStartEffect(script))))
+                return resolveUtilityProjectile(*visual, *scripted, 0);
             return {};
         }
         if (isTimedShockStaff(enchantment))

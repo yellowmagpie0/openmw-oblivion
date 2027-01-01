@@ -4,11 +4,13 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is E3, Sanguine Rose staff delivery.**
-Load `b251/RecoveredCold` (`a6cf424fd00a`) under
-`build/evidence/b-01b1e0a2d8` at normal difficulty. Equip the
-awarded staff and fire it through ordinary attack input. Check
-projectile release and charge before testing the authored summon.
+**Current assignment is E4, craft and use a Restore Health potion.**
+Load `b121/Purchased` (`a9b7df08aed9`) under
+`build/evidence/b-01b1e0a2d8`.
+Return to the Market District shops for a mortar and two
+ingredients with Restore Health. Brew and use one dose on a
+wounded continuation. Check both ingredient debits, recovery and
+the remaining inventory after a cold load.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -614,3 +616,11 @@ matching blocked power hit against 3.47 at normal. Bendu won
 with 135.26 instead of 118.98 Health and received the same 250
 gold. The victory and payment matched live state in the fresh
 process. Enemy level ranges remain a separate gap.
+
+**E3 [Sanguine Rose](DAEDRIC-SHRINES.md#firing-the-sanguine-rose).**
+The original awarded staff now spends 300 charge on release and
+its authored script summons one Frost Atronach. `e005` retained
+the same actor, target and timer on cold load. `e006` observed the
+21-second dismissal and saved the cleared quest flag and 2,700
+charge. The 72 focused engine cases passed. Recast, reflection,
+absorption and other list rolls remain open.

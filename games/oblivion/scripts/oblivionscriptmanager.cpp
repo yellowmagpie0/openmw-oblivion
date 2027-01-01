@@ -2669,6 +2669,26 @@ namespace MWWorld
         return true;
     }
 
+    bool OblivionScriptManager::dispatchInstantStaffEffect(
+        const ESM::FormKey& script, const Ptr& target, const Ptr& caster)
+    {
+        requireMutableRuntime();
+        if (!mWorld.getScriptsEnabled() || target.isEmpty() || !target.getRefData().isEnabled()
+            || !target.getClass().isActor() || target.getClass().getCreatureStats(target).isDead())
+            return false;
+        const bool finish = supportsStartFinishEffect(script);
+        if (!finish && !supportsStartEffect(script))
+            return false;
+        const auto program = mScripts.at(script);
+        auto locals = ObScript::VirtualMachine::makeLocals(*program);
+        const auto recipient = keyFor(target);
+        const auto source = keyFor(caster);
+        execute(program, recipient, recipient, sScriptEffectStart, source, {}, &locals);
+        if (finish)
+            execute(program, recipient, recipient, sScriptEffectFinish, source, {}, &locals);
+        return true;
+    }
+
     void OblivionScriptManager::dispatchAbilityEffect(const ESM::FormKey& script, std::string_view event)
     {
         const auto& program = mScripts.at(script);

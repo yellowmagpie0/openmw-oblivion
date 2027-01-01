@@ -200,6 +200,7 @@ namespace MWWorld
         bool dispatchTimedEffect(const ESM::FormKey& source, const ESM::FormKey& caster,
             const ESM4::SpellEffect& effect, const Ptr& target);
         bool dispatchVoiceOfSheogorath(const ESM::FormKey& source, const ESM4::SpellEffect& effect, const Ptr& target);
+        bool dispatchInstantStaffEffect(const ESM::FormKey& script, const Ptr& target, const Ptr& caster);
         void updateCreatureWaterHealing(const Ptr& actor, bool alive);
         bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const;
         void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster);

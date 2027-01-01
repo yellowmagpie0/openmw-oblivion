@@ -1284,8 +1284,44 @@ count is five. See returned_sanguine.py, b250/roseEarned.png,
 b251/restoredInventory.png and both process logs.
 
 The level override remains isolated to diagnostics.
-No arrest or stage-105 outcome was observed. The staff's
-summon belongs to E3.
+No arrest or stage-105 outcome was observed.
+
+### Firing the Sanguine Rose
+
+E3 loaded `b251/RecoveredCold` at normal difficulty and equipped
+the awarded Rose. In `e003/SanguineRoseBeforeShot` (`4ad2692ade8a`),
+ordinary Attack input produced no projectile, no effect script and
+no debit from the staff's 3,000 charge. Both baseline saves matched
+their live snapshots.
+
+The repaired staff releases the authored instant, aimed script
+through the native staff controller. From the same save in `e004`,
+Bendu moved closer and fired at Engorm (097009) on a separate test
+branch. The shot cost 300 charge. The authored script placed one
+Frost Atronach (01FF22) from list 07BAB7, directed it at Engorm and
+held the quest's one-summon flag. The Atronach hit Engorm and later
+killed him on the cold continuation. The original earned save
+remains the branch point before this attack.
+
+`e004/SanguineRoseActive` (`47cfe3184b90`) and the fresh
+`e005/SanguineRoseActiveCold` retain the same actor, target,
+running timer and 2,700 charge. The first expiry attempt waited
+26 wall-clock seconds and saved with the timer at 9.29 simulation
+seconds. `e006` loaded that save and waited for the authored
+Disable event at 21 seconds. `SanguineRoseDismissed`
+(`a46bef681e54`) has the same charge and a cleared one-summon flag.
+There was no second placement on either reload.
+
+The focused gate passed 72 engine cases with installed content,
+including the original staff's effect and rejection of unsupported
+duration and flags. The focused receipt, installed record
+inspection and save comparisons are under
+`build/evidence/b-01b1e0a2d8` in `sanguine-rose-focused-01`,
+`sanguine-rose-installed.json` and `sanguine-rose-review.jsonl`.
+The gameplay executable is `1768445e3106`. This compares installed
+records with live OpenMW behavior. Spell
+reflection, absorption, recast during the summon and other list
+rolls remain open.
 
 ### Earned level seven
 

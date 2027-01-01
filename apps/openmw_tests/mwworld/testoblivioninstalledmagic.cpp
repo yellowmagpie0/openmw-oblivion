@@ -110,6 +110,27 @@ namespace
         EXPECT_EQ(ESM4::reflectedMeleeDamage(12.f, 110.f), 12.f);
     }
 
+    TEST_P(InstalledOblivionMagic, SanguineRoseHasAnInstantHostileStaffEffect)
+    {
+        const auto* staff = store.search<ESM4::Weapon>(ESM::FormKey::content("Oblivion.esm", 0x0228EF));
+        ASSERT_NE(staff, nullptr);
+        const auto* enchantment = store.get<ESM4::Enchantment>().search(staff->mEnchantment);
+        ASSERT_NE(enchantment, nullptr);
+        EXPECT_EQ(enchantment->mFormKey, ESM::FormKey::content("Oblivion.esm", 0x07BABD));
+        ASSERT_TRUE(enchantment->mData);
+        EXPECT_EQ(enchantment->mData->mCost, 300u);
+        const auto* effect = MWWorld::resolveOblivionInstantScriptedStaff(*enchantment);
+        ASSERT_NE(effect, nullptr);
+        EXPECT_EQ(effect->mScriptEffect->mScript, ESM::FormKey::content("Oblivion.esm", 0x07BAB8));
+        EXPECT_FALSE(MWWorld::resolveOblivionStaffCastInputs(store, *staff));
+        auto invalid = *enchantment;
+        invalid.mEffects.front().mDuration = 1;
+        EXPECT_EQ(MWWorld::resolveOblivionInstantScriptedStaff(invalid), nullptr);
+        invalid = *enchantment;
+        invalid.mEffects.front().mScriptEffect->mFlags = 0;
+        EXPECT_EQ(MWWorld::resolveOblivionInstantScriptedStaff(invalid), nullptr);
+    }
+
     TEST_P(InstalledOblivionMagic, MixedStrikeRefreshesOnlyTheWieldersLight)
     {
         const auto key = ESM::FormKey::content("Oblivion.esm", 0x977BA);

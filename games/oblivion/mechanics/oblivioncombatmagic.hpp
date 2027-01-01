@@ -205,6 +205,7 @@ namespace MWWorld
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
         const ESMStore& store, const ESM4::Weapon& weapon, const OblivionScriptManager* scripts = nullptr);
     const ESM4::SpellEffect* resolveOblivionVoiceOfSheogorath(const ESM4::Enchantment& enchantment);
+    const ESM4::SpellEffect* resolveOblivionInstantScriptedStaff(const ESM4::Enchantment& enchantment);
 
     // Audited single-use BOOK/ENCH effects. Item selection is
     // independent of learned spells; the admitted cast owns its spent source.

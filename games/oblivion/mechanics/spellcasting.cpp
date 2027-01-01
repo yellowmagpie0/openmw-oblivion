@@ -1975,16 +1975,37 @@ namespace MWWorld
             {
                 const auto serial = it->first;
                 const auto cell = projectile.mCell;
+                const auto& target = hit.mHitObject;
                 const auto* enchantment = gameWorld.mStore.get<ESM4::Enchantment>().search(projectile.mSource);
-                const auto* effect = enchantment ? resolveOblivionVoiceOfSheogorath(*enchantment) : nullptr;
                 it = projectiles.erase(it);
-                if (effect && scriptHost(gameWorld) && caster == player)
+                auto* scripts = scriptHost(gameWorld);
+                if (!enchantment || !scripts || caster != player)
+                    continue;
+                if (const auto* effect = resolveOblivionVoiceOfSheogorath(*enchantment))
+                {
                     for (const auto& recipient : areaRecipients(gameWorld.mStore, cell, hit.mHitPos,
                              gameWorld.feetToGameUnits(static_cast<float>(effect->mArea)), hit.mHitObject, caster))
-                        if (recipient != player && scriptHost(gameWorld)->dispatchVoiceOfSheogorath(
-                            enchantment->mFormKey, *effect, recipient))
+                        if (recipient != player && scripts->dispatchVoiceOfSheogorath(enchantment->mFormKey, *effect, recipient))
                             Log(Debug::Info) << "TES4 Voice of Sheogorath impact: id=" << serial
                                              << " target=" << actorKey(recipient).serialize();
+                }
+                else if (const auto* instant = resolveOblivionInstantScriptedStaff(*enchantment);
+                    instant && !target.isEmpty() && target != caster && target.getClass().isActor()
+                    && !target.getClass().getCreatureStats(target).isDead())
+                {
+                    const bool reflected = reflects(target, caster, enchantment->mFormKey);
+                    if (reflected || !absorbs(target, enchantment->mFormKey))
+                    {
+                        const auto recipient = reflected ? caster : target;
+                        if (scripts->dispatchInstantStaffEffect(instant->mScriptEffect->mScript, recipient,
+                                reflected ? target : caster))
+                        {
+                            hostileHits.push_back({caster, target, reflected});
+                            Log(Debug::Info) << "TES4 instant staff impact: id=" << serial
+                                             << " target=" << actorKey(recipient).serialize();
+                        }
+                    }
+                }
                 continue;
             }
             if (projectile.mEffectCode == ESM::fourCC("FOHE") && hit.mHit)
