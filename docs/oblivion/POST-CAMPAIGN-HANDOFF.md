@@ -4,12 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is F6, an Adoring Fan travel transition.**
-Resume `b238/Rejoined` (`d7193b138486`) at normal difficulty
-with the Fan (0AED41) in Follow package 0AED47. Use the world map
-to travel from the Arena District to another destination. Check
-the Fan’s identity, location and package on arrival and after a
-full restart.
+**Current assignment is F7, moving a loose item by grabbing.**
+Start from the normal `f015/RustyCuirassRepairedCold`
+(`753e543529b4`) branch at A Fighting Chance. Use the Grab
+binding with a loose item and compare its original position,
+release position and placement after a full restart.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -719,3 +718,9 @@ the flagged chest on reentry. Keep `f016/FallenRockChestMarked`
 for replay and `f018/FallenRockAfter96HoursAway` for the cold entry.
 `f019/FallenRockChestReopened` records the new stock. Actor,
 exterior and flora resets remain open.
+
+**F6 [Adoring Fan fast travel](ARENA-PLAYTHROUGH.md#f6-fast-travel-to-the-market-district).**
+The same Fan and Follow package travelled from the Arena to
+the Market District in `f022/FanAfterFastTravel`. A cold load
+restored both actors’ positions. The Fan resumed following as
+Bendu walked down the street. Keep `f023/FanMarketFollowCold`.

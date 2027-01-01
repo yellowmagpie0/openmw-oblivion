@@ -1075,6 +1075,25 @@ See `b238/replay.log`. Focused gate `arena-fan-ai-01`
 passed 64 engine tests. B4 follow, wait and resume
 verified. The separate dismissal branch stays open.
 
+#### F6 Fast travel to the Market District
+
+From the earned `b238/Rejoined` save (`d7193b138486`), Bendu used
+the world map at normal difficulty to travel from the Arena
+District (01BD49) to the Market District (01BD1E). The same Fan
+reference 0AED41 arrived 92 units away, still in Follow package
+0AED47 with Bendu as leader and target. Keep
+`f022/FanAfterFastTravel` for the restart case.
+
+The fresh process restored the Fan at his saved position. Bendu
+walked south along the Market District street and the Fan closed
+to within about 125 units. `f023/FanMarketFollowCold` retains the
+same actor, package and companion group. Find the matched live
+and save observations in `fan-fast-travel-review.jsonl` and the
+18 focused AI and map checks in
+`fan-fast-travel-focused-01/verification.json` under
+`build/evidence/b-01b1e0a2d8`. Waiting followers, long separation
+and horse transitions were outside this trial.
+
 ### Two Trolls contact
 
 At earned level seven after the weekly reset, Ysabel offered the
