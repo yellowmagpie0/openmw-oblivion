@@ -4,13 +4,10 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is H6, eight-hour soak.**
-Use H2's earned `FourthBrother` (`b9ef5d081e62`) from
-`h2-last-brethren-05` under `build/evidence/b-01b1e0a2d8`.
-The first verified loop reached the shrine and saved the Star.
-Confirm the in-process menu reset in `h6-azura-pilot-06`, then
-run `h6-run-soak.sh h6-azura-soak-01` from the checkout.
-Measure comparable post-warm-up memory and verify the final cold load.
+**Current assignment is H7, reference-host benchmark.**
+Locate the fixed 1080p High route and its settings. Measure median
+FPS and 1% low on the GTX 1080 Ti, with raw frame timings and
+the executable, seed and settings retained.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -852,3 +849,9 @@ matched the save. Keep `f052/cycle-saves/100.omwsave` (`f94e361b11ab`).
 passed.** The private profile named the omitted official plugin and
 copied it to the clipboard, with zero committed loads or new saves.
 Restoring the plugin loaded the same copy. The earned save is unchanged.
+
+**H6 [eight-hour Azura soak](CAMPAIGN-AUTOMATION.md#eight-hour-azura-soak)
+passed.** One process completed 106 verified sentry, travel and
+quest cycles in 8 hours, 3 minutes and 2 seconds. Comparable PSS
+rose 1.63%. The final Star save (`7b878ab6ffcf`) loaded in a fresh
+process and matched the checked gameplay state.

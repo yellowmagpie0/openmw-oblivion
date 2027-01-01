@@ -1939,6 +1939,32 @@ from H2's earned `FourthBrother` (`b9ef5d081e62`) at the established
 −100 difficulty and still includes the combat against 098208,
 travel out of the mine and the quest reward.
 
+### Eight-hour Azura soak
+
+The two-loop pilot `h6-azura-pilot-06` verified selecting the oldest
+slot in the in-game Load screen and explicitly confirming Yes.
+The measured run used the same route, installed `Oblivion.esm`,
+and release executable `facb804a8f44` at `3f77b37a88`.
+One process completed 106 loops in 8 hours, 3 minutes and 2 seconds.
+Each loop recorded the sentry's death, Azura stage 30, the mine exit,
+the shrine journey, and a verified stage-100 reward save. It recorded
+zero crashes, stalls, player deaths, load or save failures, or engine
+error lines. The source hash was unchanged.
+
+The sampler took 694 readings, including 99 at the same restored
+cave position after the 30-minute warm-up. Comparing the medians
+of the first and last five comparable readings, RSS rose 1.66%,
+PSS rose 1.63%, and private dirty memory rose 1.72%. All were
+below the 5% investigation threshold. The executable quit cleanly.
+A fresh process loaded `FinalStar.omwsave` (`7b878ab6ffcf`) and
+matched the saved player, quests, actor life and death counts,
+factions, crime, and clock.
+
+The journal, samples, memory maps, account readings, logs and save
+are under `build/evidence/b-01b1e0a2d8/h6-azura-soak-01`.
+See the adjacent `h6-azura-soak-01-verified.json` and
+`h6-azura-soak-01-cold/verified.json`.
+
 ## H3 main campaign invocation and map driver
 
 The original Bendu Shore file was absent. Aya's archived earned
