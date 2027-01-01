@@ -4,13 +4,12 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is G1, the Arena claymore power swing.**
-Use `e001/Arena14BeforeGate` (`3bdcfb1e9249`) at normal
-difficulty on the F integration runtime. Capture the same
-standing two-handed power attack in first and third person
-before opening the gate. Inspect grip, motion and recovery
-from matching views and playback logs. E1 holds the separate
-contact and damage evidence.
+**Current assignment is G2, Rohssan’s greeting and lip motion.**
+Use `f027/FortNikelDaggerSoldCold` (`121df4ab83b9`) at
+A Fighting Chance at normal difficulty. Activate Rohssan
+(01D15A) and match the greeting’s INFO and installed voice
+to the close-up mouth motion. Record the timing of the
+visible motion and return to rest.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -763,3 +762,9 @@ left one daily-use record. The same-day recast was refused.
 Keep `f028/IslesWeatherRefusedCold` (`526d7162b3b4`) and
 `milestone-f-isles-review.jsonl`. The original Steam executable
 remains unavailable. F1 through F8 pass within the scope above.
+
+**G1 [Arena claymore swing](M11-ACTORS-ANIMATION.md#g1-arena-claymore-swing-in-both-camera-modes).**
+Both views showed the raised two-handed grip and similar
+power-swing timing. Keep `f031` and `f030` for the
+matched first- and third-person clips, and `f032` for
+the reframed third-person follow-through.

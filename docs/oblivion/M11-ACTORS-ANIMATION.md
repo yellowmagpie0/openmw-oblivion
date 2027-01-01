@@ -232,3 +232,39 @@ and camera semantics; M13 owns mutable inventory and equip/unequip state; M14
 owns navigation and actor AI; and M15 owns combat and newly simulated dynamic
 death/ragdoll physics. Those later gameplay systems are not used as substitutes
 for the M11 visual and animation acceptance gates.
+
+## G1 Arena claymore swing in both camera modes
+
+Two fresh processes loaded `e001/Arena14BeforeGate` at normal
+difficulty on runtime `fa5d61e9a5eb`. Bendu held Attack with
+the Iron Claymore (01C6CD) before opening the gate. The
+starting position was (2054.8, −550.7, 5313.6) in ArenaMatchCell
+at about 16:28. The Arena environment used DefaultClimate.
+Both captures used the installed assets, 1280×720 at a 30 fps
+cap, field of view 75 and UI scale 1.
+
+The ordinary left strike on press led into the standing power
+swing after the hold. Both views bound their stock
+`twohandattackpower.kf` and showed the hands together at the
+raised grip. The power swing reached its no-target contact
+frame at 0.94 seconds in first person and 0.96 in third
+person, then finished at 2.70 and 2.68 seconds respectively.
+The blade returned to ready in both views. The [earlier
+input review](M15-NATIVE-RULE-PROVENANCE.md#original-ordinaryhold-and-queued-attack-input-checkpoint53)
+documents the ordinary strike and subsequent held-input branch.
+
+First-person arms leave the lower frame during follow-through.
+The default third-person framing beside the rear wall also
+clips most of Bendu during the dip. Walking up the ramp
+and looking lower kept his body in view through recovery.
+The capture establishes the grip at the raised pose and the
+timing of both views. The original game’s live framing remains
+unverified.
+
+The matched clips and filmstrips are in `f031` (first person)
+and `f030` (third person), with the reframed view in `f032`
+and source and timing checks in
+`arena-claymore-visual-review.jsonl` under
+`build/evidence/b-01b1e0a2d8`. The first take in `f029`
+retains the idle vanity camera transition. Damage against an
+opponent is covered in the [Arena bout 14 replay](ARENA-PLAYTHROUGH.md#bout-14-blade-and-block-review).
