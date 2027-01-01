@@ -122,3 +122,32 @@ Magenta actor/HUD/crosshair placeholders visible in some world captures belong
 to later actor and UI milestones. They are not M10 sky, weather, water, audio,
 or video resource failures and are excluded only by narrowly scoped M10
 resource assertions. No original executable, Wine, or Proton was run.
+
+## G3 Anvil Chapel daylight to night
+
+The fixed view in `f036` looks west from the chapel cloister
+in Anvil Castle Gate (006104) at runtime `fa5d61e9a5eb`.
+Bendu loaded `f002/ProphetDay` with Knights at normal
+difficulty. Ordinary Wait advanced the same scene by eight
+hours and then four more. The capture observer disabled
+idle vanity rotation and held first person. The earlier
+`f035` take shows why the camera needed to be held for this
+comparison.
+
+The shots taken around 10:31, 18:32 and 22:33 have the same
+saved position, orientation and clear-weather record
+038EEE. The morning facade is pale and brightly lit.
+At dusk, the brightest directional light is orange and the
+facade is already in shade. At night, cooler light and a
+star field replace the sunset. The chapel stone sample
+falls from 0.844 to 0.047 to 0.027 in normalized linear
+image luminance. The sky sample falls from 0.450 to
+0.106 to 0.004.
+
+The 1280×720 captures, field of view 75 and UI scale 1,
+are `f036/AnvilChapelDay.png`, `f036/AnvilChapelDusk.png` and
+`f036/AnvilChapelNight.png`. Matched live and save state,
+weather keys, image hashes and sample regions are in
+`anvil-chapel-lighting-review.jsonl` under
+`build/evidence/b-01b1e0a2d8`. Individual lamp behavior
+and original-executable exposure remain open.

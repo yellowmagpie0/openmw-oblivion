@@ -4,12 +4,12 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is G3, daylight and night lighting at Anvil Chapel.**
-Use the earned `f002/ProphetDay` save at normal difficulty
-with Knights loaded. Keep the camera fixed on the chapel
-facade and use ordinary Wait to advance to night. Record
-the weather and game time with both captures. Compare the
-facade, sky and local lights in the same framing.
+**Current assignment is G4, Hunter’s Sight in the Sanctuary.**
+Use `e012/VampireAwakenedCold` (`b8d4d5d79240`) at normal
+difficulty in the Cheydinhal Sanctuary quarters. Cast Hunter’s
+Sight through ordinary input. Compare the same dim view before,
+during and after the spell, and check the visual and timed-effect
+cleanup.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -773,3 +773,8 @@ the reframed third-person follow-through.
 `f034` matched greeting 047653 to the installed voice and LIP.
 The close-up shows mouth motion during the line and return
 to rest. Authored phoneme timing remains open.
+
+**G3 [Anvil Chapel daylight to night](M10-ENVIRONMENT-MEDIA.md#g3-anvil-chapel-daylight-to-night).**
+`f036` shows daylight, orange sunset and cool starlit night
+from the same camera and weather record. The two ordinary
+waits covered 12 hours. Individual lamp behavior remains open.
