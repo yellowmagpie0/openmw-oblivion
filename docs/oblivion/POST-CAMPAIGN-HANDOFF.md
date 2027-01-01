@@ -4,13 +4,13 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is the Milestone F review.**
-Review city, wilderness, dungeon and expansion loops. Use the
-Fort Nikel outing and Fallen Rock Cave reset for the wilderness
-and dungeon, the Market District return for city services, and
-repeat the Isles timed weather effect from `d018/IslesWeatherActive`
-on the integration build. Run the full component, engine, ESM4
-sanitizer and Python gates before G1.
+**Current assignment is G1, the Arena claymore power swing.**
+Use `e001/Arena14BeforeGate` (`3bdcfb1e9249`) at normal
+difficulty on the F integration runtime. Capture the same
+standing two-handed power attack in first and third person
+before opening the gate. Inspect grip, motion and recovery
+from matching views and playback logs. E1 holds the separate
+contact and damage evidence.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -738,3 +738,28 @@ and looted a Steel Dagger from the first Marauder at normal
 difficulty. Rohssan paid four gold on return. Keep
 `f026/FortNikelFirstPassage` before the fight and
 `f027/FortNikelDaggerSoldCold` after the sale and restart.
+
+### Milestone F review
+
+| Setting | Verified loop | Remaining gameplay gaps |
+| --- | --- | --- |
+| City | [Theft and fine](M15-COMBAT-STEALTH-CRIME.md#f2-gilded-carafe-theft) preserve attribution, bounty and confiscation. [Paid repair](M13-ITEMS-INVENTORY-ECONOMY.md#f4-rohssans-single-cuirass-repair), [grabbing](M13-ITEMS-INVENTORY-ECONOMY.md#f7-moving-dropped-armor-at-a-fighting-chance) and [companion travel](ARENA-PLAYTHROUGH.md#f6-fast-travel-to-the-market-district) survive restart. | Absent-owner witness cases, jail and escape, merchant replenishment, long companion separation and horse transitions. |
+| Wilderness | The [Fort Nikel outing](M13-ITEMS-INVENTORY-ECONOMY.md#f8-fort-nikel-outing-and-sale) followed the road west at normal difficulty, discovered the fort without quest guidance and returned to the city to sell loot. | Other placed road encounters and long offscreen actor schedules. |
+| Dungeon | The [Fallen Rock Cave](M13-ITEMS-INVENTORY-ECONOMY.md#f5-fallen-rock-cave-container-reset) chest restocked on reentry after 96 hours away and a restart. Bendu kept the gold he had taken. | Natural actor, exterior and flora resets, and other dungeon interaction branches. |
+| Expansions | [The Prophet](KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#the-prophets-daytime-sermon-and-evening-schedule) gave his sermon and changed to his evening package with Bendu present and away. The [Isles weather effect](SHIVERING-ISLES-PLAYTHROUGH.md#manipulate-weather-after-the-succession) restored and expired on the integration runtime. | Actual bed use, next morning’s sermon, and the remaining weather rolls and refusal branches. |
+
+The full gate at `8b9f44f9f7` (source fingerprint
+`88439a92e6cc`) passed 3,592 component, 2,672 engine with
+installed official data, 1,235 ESM4 component tests under
+ASan/UBSan and 1,218 Python tests. The inventories matched the
+executed cases. Leak checks were disabled for the sanitizer run.
+See `milestone-f-integration-01/verification.json` under
+`build/evidence/b-01b1e0a2d8`.
+
+Runtime `fa5d61e9a5eb` loaded `d018/IslesWeatherActive`.
+Healing Rain had 13.994 seconds left at the first saved
+observation. It expired, released the weather override and
+left one daily-use record. The same-day recast was refused.
+Keep `f028/IslesWeatherRefusedCold` (`526d7162b3b4`) and
+`milestone-f-isles-review.jsonl`. The original Steam executable
+remains unavailable. F1 through F8 pass within the scope above.
