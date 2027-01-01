@@ -5737,6 +5737,13 @@ namespace MWWorld
         {
             return std::int64_t(hasActorBase(objectKey()) && hasTalkedToPlayer(objectKey()));
         }
+        if (name == "istalking")
+        {
+            const Ptr speaker = objectPtr();
+            return std::int64_t(!speaker.isEmpty() && speaker.getClass().isActor()
+                && (mNativeSpeech.contains(keyFor(speaker))
+                    || MWBase::Environment::get().getSoundManager()->sayActive(speaker)));
+        }
         if (name == "getarmorrating")
         {
             const Ptr actor = objectPtr();

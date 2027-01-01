@@ -90,9 +90,41 @@ wait. The runtime wrote the save and recorded its hash before exiting.
 The two process receipts and `knights-penitent-review.jsonl` are in
 `build/evidence/b-01b1e0a2d8`. The runtime is `213686d9d177`.
 The Prophet's preaching script (000DA2) repeatedly deferred
-`IsTalking` during the approach. F1 owns a preaching replay. The
-Hero of Kvatch choice, pilgrimage prayers and relic restrictions are
-separate branches.
+`IsTalking` during the approach. The F1 replay below covers the
+repair. The Hero of Kvatch choice, pilgrimage prayers and relic
+restrictions are separate branches.
+
+### The Prophet's daytime sermon and evening schedule
+
+F1 resumed `d023/KnightsPenitentAcceptedCold` (`abadf627588b`)
+with installed Knights at normal difficulty. The `f001` baseline
+logged 241 unsupported `IsTalking` queries and no sermon. The
+native script now checks whether the referenced actor is speaking
+using the existing script response and voice state. A conversation
+partner's voice leaves the queried actor free. [IsTalking reference](https://cs.uesp.net/wiki/IsTalking)
+
+In `f002`, the Prophet spoke the original response 002A72 in the
+Anvil portico and continued through 002A6D and 002A6B. The subtitle is visible in
+`f002/ProphetPreaching.png`. The authored preaching package 002E5B
+ends at 21:00. The first save after waiting retained the old package
+briefly, and the trace then recorded sleep package 002DE2 starting.
+`f005/ProphetActiveNightCold` repeated the switch from that save
+and retained the running sleep action.
+
+The ordinary Activate binding brought Bendu inside the Chapel of
+Dibella in `f003`. The offscreen Prophet went from 002E5B to 002DE2
+while the player waited indoors. The first return approach timed
+out at the door. A fresh process opened the earned indoor save and
+left through the same door in first person. `f004/ProphetAfterChapelReturn`
+retains the same Prophet, now active with the sleep package selected.
+Pilgrimage stayed at stage 10 throughout. Bed selection and the
+next morning's sermon remain open.
+
+The 73 focused AI and conversation tests passed in
+`prophet-speech-focused-02/verification.json` (runtime `52b2797441f7`,
+source fingerprint `04c3c9afbf7a`). All eight named saves matched their
+live runtime snapshots. The comparison is
+`prophet-comparison.jsonl` under `build/evidence/b-01b1e0a2d8`.
 
 ## Pilgrimage
 

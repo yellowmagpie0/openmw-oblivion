@@ -57,6 +57,7 @@
 #include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwworld/globals.hpp"
 #include "apps/openmw/mwstate/statemanagerimp.hpp"
+#include "apps/openmw/mwsound/soundmanagerimp.hpp"
 #include <components/settings/values.hpp>
 #include <components/esm3/dialoguestate.hpp>
 #include <components/esm3/esmreader.hpp>
@@ -6247,6 +6248,41 @@ TEST(OblivionConversation, ExplicitTopicRunsLinkedSpeechWithTheSpeakerAsListener
     EXPECT_EQ(quest->mCompletedStages, (std::vector<std::int32_t>{10, 20, 30}));
     for (unsigned id : {0xd21u, 0xd41u, 0xd51u})
         EXPECT_TRUE(scripts->hasSpokenDialogueInfo(key(id)));
+}
+
+TEST(OblivionConversation, IsTalkingQueriesIndividualSpeaker)
+{
+    SwitchFixture f(false, false, conversationRecords(0), 9);
+    const auto listener = conversationPartner(f);
+    struct SpeechSoundManager : MWSound::SoundManager
+    {
+        using MWSound::SoundManager::SoundManager;
+        MWWorld::ConstPtr mSpeaker;
+
+        bool sayActive(const MWWorld::ConstPtr& actor) const override
+        {
+            return actor == mSpeaker;
+        }
+    } sound(&f.mFixture.mVfs, false);
+    f.mFixture.mEnvironment.setSoundManager(sound);
+    auto* scripts = MWWorld::scriptHost(f.mFixture.mWorld);
+    ObScript::RuntimeContext context;
+    context.mSelf = f.mActor.getCellRef().getFormKey();
+    const ObScript::ReferenceValue other{listener.getCellRef().getFormKey(), {}};
+    const auto query = [&](const std::optional<ObScript::Value>& target = {}) {
+        return ObScript::asInteger(scripts->call("IsTalking", target, {}, context, {}));
+    };
+
+    EXPECT_EQ(query(), 0);
+    sound.mSpeaker = f.mActor;
+    EXPECT_EQ(query(), 1);
+    EXPECT_EQ(query(other), 0);
+    sound.mSpeaker = listener;
+    EXPECT_EQ(query(), 0);
+    EXPECT_EQ(query(other), 1);
+    EXPECT_EQ(query(ObScript::ReferenceValue{key(0xeeee), {}}), 0);
+
+    f.mFixture.mEnvironment.setSoundManager(*f.mFixture.mSoundManager);
 }
 
 TEST(OblivionConversation, FindNpcActionWaitsForResidentLineOfSightAcrossRestore)

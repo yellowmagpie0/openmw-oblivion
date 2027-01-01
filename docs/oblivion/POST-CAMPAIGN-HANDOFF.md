@@ -4,12 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is F1, the Prophet's Anvil schedule.**
-Resume `d023/KnightsPenitentAcceptedCold` (`abadf627588b`) with
-Knights installed and normal difficulty. Compare the daytime sermon
-and the 21:00 shift with the player in the portico and away in a
-nearby interior. The baseline script error is in `d022/process.log`
-under `build/evidence/b-01b1e0a2d8`.
+**Current assignment is F2, witnessed and unwitnessed theft.**
+Resume `b121/Purchased` (`a9b7df08aed9`) at normal difficulty.
+Use the Gilded Carafe's owned stock for a matched pickup comparison.
+Keep a save before taking the item and record detection, ownership,
+bounty and any guard response under `build/evidence/b-01b1e0a2d8`.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -573,8 +572,9 @@ executable stopped at Steam error P:0000065432.
 The earned Bravil save carried 7 Fame and 16 Infamy. After the fame
 greeting, the humble answer selected the penitent reply and opened
 Pilgrimage. `d023/KnightsPenitentAcceptedCold` keeps stage 10 and one
-map. Keep `d022/KnightsBeforePenitentChoice` at stage 5. F1 owns the
-Prophet’s deferred `IsTalking` preaching query in `d022/process.log`.
+map. Keep `d022/KnightsBeforePenitentChoice` at stage 5. The
+[F1 replay](KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#the-prophets-daytime-sermon-and-evening-schedule)
+covers the Prophet’s deferred `IsTalking` preaching query.
 Relic restrictions, companion outcomes and other alternatives remain open.
 
 **D6 [Vicente’s Dark Gift](DARK-BROTHERHOOD-PLAYTHROUGH.md#accepting-the-dark-gift).**
@@ -583,8 +583,9 @@ difficulty. Keep `d024/DarkGiftAccepted` at stage 20.
 One hour in Sanctuary bed 04BBD5 and completion of the level-up menu
 advanced to stage 100 with Porphyric Hemophilia.
 `d025/DarkGiftFirstSleepCold` retains the disease and all three stages.
-E7 owns incubation and transformation. Martin’s alternate artifact
-sacrifice and other guild alternatives remain open.
+[E7](DARK-BROTHERHOOD-PLAYTHROUGH.md#becoming-a-vampire) covers
+incubation and transformation. Martin’s alternate artifact sacrifice
+and other guild alternatives remain open.
 
 **D7 [Shivering Isles coverage review](SHIVERING-ISLES-PLAYTHROUGH.md#milestone-d-coverage-review).**
 Both archived cold endings retain `SE11a` with its own stage-100
@@ -683,3 +684,10 @@ leak checks disabled. The integration runtime hash is `e70e37ad6372`.
 See `milestone-e-integration-01/verification.json` under the same
 evidence root. The representative cases E1 through E7 passed within
 their recorded scope. The build and progression gaps above remain open.
+
+**F1 [Prophet’s sermon and schedule](KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#the-prophets-daytime-sermon-and-evening-schedule).**
+The fixed runtime spoke the authored sermon on the earned Knights
+save. The 21:00 switch to sleep package 002DE2 occurred with the
+player present and away. `f004/ProphetAfterChapelReturn` and
+`f005/ProphetActiveNightCold` preserve the sleep package after a
+restart. Bed selection and next morning's sermon remain open.
