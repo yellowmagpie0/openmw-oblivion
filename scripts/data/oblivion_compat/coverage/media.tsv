@@ -9,7 +9,7 @@ menus	partial	P2	G7	observed	M19-UI-EVIDENCE.md#menu-and-title-replays	Menu XML,
 model	loaded	P2	G5	observed	M8-STATIC-RENDERING.md#official-content-audit	All 9600 NIF scene graphs built historically. Missing stock paths, collision and runtime fidelity separate.
 music	branch	P2	G6	observed	M10-ENVIRONMENT-MEDIA.md#automated-and-runtime-verification	Explore, public, dungeon, battle and special resources. Check transitions in actual play.
 other	unknown	P3	G8	unknown	-	Ancillary files including text, authoring leftovers and controller metadata. No blanket exclusion.
-shaders	partial	P2	G4	unknown	../../games/oblivion/ui/nightvision.hpp	Night Eye tint read from shader package. No general stock shader execution assumed.
+shaders	partial	P2	G4	observed	M10-ENVIRONMENT-MEDIA.md#g4-hunters-sight-onset-and-expiry	Night-Eye tint and Detect Life highlight appeared on cast and cleared at expiry, including after restart. General stock shader execution remains unverified.
 texture	partial	P2	G4	observed	M8-STATIC-RENDERING.md#automated-and-runtime-verification	Aliases and reduced menu paths. Compare visual fallbacks, particles and portals independently.
 trees	alternative	P2	G5	observed	M9-EXTERIOR-WORLD.md#runtime-and-visual-verification	Procedural tree models use stock paths and leaf textures. Verify silhouettes and transitions.
 video	branch	P2	G6	observed	M10-ENVIRONMENT-MEDIA.md#automated-and-runtime-verification	Title, logo and script media evidence. Verify transitions, audio and cancellation.

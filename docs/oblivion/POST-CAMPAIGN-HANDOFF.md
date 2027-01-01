@@ -4,12 +4,12 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is G4, Hunter’s Sight in the Sanctuary.**
-Use `e012/VampireAwakenedCold` (`b8d4d5d79240`) at normal
-difficulty in the Cheydinhal Sanctuary quarters. Cast Hunter’s
-Sight through ordinary input. Compare the same dim view before,
-during and after the spell, and check the visual and timed-effect
-cleanup.
+**Current assignment is G5, landscape streaming on the Weye road.**
+Use `f026/FortNikelOutingAtWeye` at normal difficulty. Record
+the bridge and shore, take the west road into the wooded hills
+and capture the approach across cell boundaries. Compare
+terrain, vegetation, placed objects and distant detail along
+the same route.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -778,3 +778,9 @@ to rest. Authored phoneme timing remains open.
 `f036` shows daylight, orange sunset and cool starlit night
 from the same camera and weather record. The two ordinary
 waits covered 12 hours. Individual lamp behavior remains open.
+
+**G4 [Hunter’s Sight onset and expiry](M10-ENVIRONMENT-MEDIA.md#g4-hunters-sight-onset-and-expiry).**
+Night-Eye and Detect Life appeared on cast and cleared on
+expiry. `f038/HuntersSightActive` restores both timers and
+visuals. `f039/HuntersSightExpiredCold` records cleanup
+after that restart.

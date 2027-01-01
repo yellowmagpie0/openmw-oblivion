@@ -151,3 +151,30 @@ weather keys, image hashes and sample regions are in
 `anvil-chapel-lighting-review.jsonl` under
 `build/evidence/b-01b1e0a2d8`. Individual lamp behavior
 and original-executable exposure remain open.
+
+## G4 Hunter’s Sight onset and expiry
+
+Bendu used the Hunter’s Sight earned in the [vampirism
+course](DARK-BROTHERHOOD-PLAYTHROUGH.md#becoming-a-vampire).
+He selected the lesser power in the spellbook and used
+Cast in the Cheydinhal Sanctuary quarters at normal difficulty.
+The exact pre-cast save is `f037/HuntersSightBefore`.
+Runtime `fa5d61e9a5eb` charged five Magicka (84 to 79)
+and applied Night-Eye and Detect Life for 30 seconds each.
+
+At onset the dim stone room brightened blue and Telaendril
+began to glow. Both remained visible in the active frame.
+After expiry the room returned to its original lighting and
+the highlight disappeared. In the fixed wall sample, the
+mean blue channel went from 13 to 110 and back to 13.
+The matching save records carried both effects during the
+cast and removed both at expiry.
+
+A fresh process loaded `f038/HuntersSightActive` and restored
+the visuals and remaining timers without another cast.
+`f039/HuntersSightExpiredCold` (`7d8030523a77`) retained
+neither effect. The same first-person view is captured at
+1280×720, field of view 75 and UI scale 1. Find the frames
+in `f038` and `f039` and the matched saves and color samples
+in `hunters-sight-visual-review.jsonl` under
+`build/evidence/b-01b1e0a2d8`.
