@@ -193,3 +193,25 @@ simulation and scripts on this route before changing visual settings.
 See `build/evidence/b-01b1e0a2d8/h7-weye-results.json`, both
 `h7-weye-01` and `h7-weye-02` directories, and
 `h7-weye-high.cfg` for the raw frames, host samples, route, and settings.
+
+### Saved-world update profiling
+
+The development runs used the same normal-difficulty save, settings, and
+20 waypoints. They collected subsystem timings and sampled the main
+thread with `eu-stack`, which can interrupt frame timing.
+
+| Candidate | Median FPS | 1% low FPS | Median world / mechanics / scripts |
+| --- | ---: | ---: | ---: |
+| Index the levelled placements and streaming lookups (`h7-perf-index-01`) | 12.54 | 3.28 | 4.92 / 24.43 / 23.30 ms |
+| Share live reference queries and clear tracked spell-hit markers (`h7-perf-index-02`) | 20.79 | 3.77 | 0.28 / 14.42 / 6.95 ms |
+
+The second candidate passed 31 focused engine cases, including restored
+spell-hit cleanup, enable parents, levelled actors, merchant item scripts,
+reference indexing, and breath transactions. The user requested at least
+30 FPS on this route at the same settings. The median reached 20.79 FPS
+and the worst frame took 1.19 seconds. Samples still identified offscreen
+AI, merchant stock, arrow updates, and streamed geometry.
+
+The candidate logs, main-thread samples, and raw frame statistics are in
+the run directories above under `build/evidence/b-01b1e0a2d8`. The focused
+test log is `h7-perf-index-tests-02.log` in the same evidence root.

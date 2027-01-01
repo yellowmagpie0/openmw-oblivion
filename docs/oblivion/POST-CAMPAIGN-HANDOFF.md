@@ -857,12 +857,13 @@ quest cycles in 8 hours, 3 minutes and 2 seconds. Comparable PSS
 rose 1.63%. The final Star save (`7b878ab6ffcf`) loaded in a fresh
 process and matched the checked gameplay state.
 
-**H7 [Weye benchmark](M9-EXTERIOR-WORLD.md#h7-weye-reference-host-benchmark)
-missed the M27 targets.** The fixed replacement route on the GTX 1080 Ti
-at 1080p High measured 8.26 FPS median and 2.17 FPS 1% low. A repeat
-with subsystem timing gave 8.23 and 2.17 FPS. Retain the route and
-trace under `h7-weye-02` and profile exterior world, mechanics, and
-script time there.
+**H7 [Weye performance](M9-EXTERIOR-WORLD.md#saved-world-update-profiling)
+is in progress.** The fixed GTX 1080 Ti route at 1080p High measured
+8.26 FPS median and 2.17 FPS 1% low at baseline. The profiled shared
+reference-index candidate reached 20.79 and 3.77 FPS and passed 31
+focused cases. Keep `f041/WeyeBridgeShore`, `h7-weye-high.cfg`, the raw
+`h7-weye-02` trace, and `h7-perf-index-02`. Keep the route and settings
+for the requested 30 FPS replay and the M27 60/45 FPS gate.
 
 **H8 [Linux installation](M3-STANDALONE-BOOT.md#h8-clean-linux-package)
 passed.** The first-run launcher found the standard Steam Oblivion
