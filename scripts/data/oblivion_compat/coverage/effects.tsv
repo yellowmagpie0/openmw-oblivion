@@ -28,7 +28,7 @@ FIDG SABS	operation	P2	E3	observed	SHIVERING-ISLES-PLAYTHROUGH.md#third-judgment
 RFLC	partial	P2	E3	observed	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#crusaders-shield	Ghost encounter with controlled reflection chance. Other spell families and stacking still need checks.
 ABSK	partial	P2	E3	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Speechcraft transfer survived a reload and expired. One authored payload outside the shared operation.
 CALM FRNZ RALY	operation	P2	E3	focused	M19-UI-EVIDENCE.md#input-spells-and-effects	Focused AI effect rules. Need in-world behavior through expiry.
-DTCT NEYE	operation	P2	E3	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Hunter's Sight expiry with independent worn source.
+DTCT NEYE	operation	P2	G4	observed	M10-ENVIRONMENT-MEDIA.md#g4-hunters-sight-onset-and-expiry	Normal cast of Hunter's Sight, active timers and visuals restored after a cold load, then both effects cleared.
 TELE	operation	P2	F7	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Shield pulled, timer saved and shield pushed after reloading.
 STRP	operation	P2	E4	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Longsword captured a soul. Check other kill sources and timing.
 FRSH RESP CHML	operation	P2	E3	observed	CONTENT-DEPENDENCY-RESULTS.md#coverage-by-case	Frost Shell, restoration and Chameleon scroll probes. Verify other sources and stacking.

@@ -4,10 +4,13 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is the Milestone G integration review.**
-Run the broad checks on the candidate and replay the voiced
-New through Continue course with ordinary input. Reconcile
-the visual coverage against the roadmap before H1.
+**Current assignment is H1, cold-load divergence.**
+The historical `build/mq-dec16/control02` and `drop02` directories
+are absent. Use the receipt-verified stage-22 autosave
+`milestone-g-new-continue-01/course/retained-saves/3-0011-Autosave.omwsave`
+(`511aa80da6d7`) in `build/evidence/b-01b1e0a2d8`.
+Cold-load identical copies in two processes and compare the
+player, quests and references against the saved state.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -808,3 +811,12 @@ repaired daytime hills. Archived extended views show the old
 dark terrain at both the western rise and wooded road. A
 second exact cold replay in `f046` cleared it at the wooded road.
 Matched original-game views and other weather remain unverified.
+
+**Milestone G [integration review](M19-UI-EVIDENCE.md#milestone-g-visual-coverage-review).**
+The broad tests passed on `c270683446`. The voiced New course
+reached section 56 before an assassin killed the player.
+A focused cold recovery passed the ambush and class handoff
+and reached section 65. Keep its receipt-verified waypoint 11
+save `3-0021-Quicksave` (`60a167240c38`) for the sewer rat
+stall. New through Continue on the current candidate and full
+visual acceptance remain open.

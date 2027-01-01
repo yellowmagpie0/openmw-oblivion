@@ -2255,3 +2255,55 @@ attempts retain a missing observer dependency, an unsupported
 absolute SDL pointer command, and empty Weapons captures before
 the replay settled on Apparel. All 104 UI driver tests passed.
 The placement difference remains open in the M19 plan.
+## Milestone G visual coverage review
+
+| Required scene or state | Reviewed evidence | Remaining acceptance |
+| --- | --- | --- |
+| Interiors, ruins, caves, clutter, doors and traps | [M8 scene and asset audit](M8-STATIC-RENDERING.md#official-content-audit) and [M19 sewer opening and exit](M19-UI-EVIDENCE.md#frozen-m19-integration) | Current matched geometry-presence, depth and occlusion evidence for the whole gallery. |
+| Exterior terrain, vegetation, water and transitions | [Weye exterior catalog](M9-EXTERIOR-WORLD.md#g8-weye-exterior-scene-catalog) with two fixed-build cold pairs | Original-game pairs, other biomes and conditions, and the full aerial depth sweep. |
+| Time of day, weather, interiors and effects | [Anvil Chapel](M10-ENVIRONMENT-MEDIA.md#g3-anvil-chapel-daylight-to-night), [Hunter’s Sight](M10-ENVIRONMENT-MEDIA.md#g4-hunters-sight-onset-and-expiry) and [D4 weather power](SHIVERING-ISLES-PLAYTHROUGH.md#manipulate-weather-after-the-succession) | Full lighting and weather matrix, original exposure, other particle families and portal states. |
+| Actor appearance, equipment, movement and lip motion | [Arena claymore](M11-ACTORS-ANIMATION.md#g1-arena-claymore-swing-in-both-camera-modes) and [Rohssan](M11-ACTORS-ANIMATION.md#g2-rohssans-shop-greeting) | Race/sex and armor matrices, representative creature transitions and matched original capture of the focused scenes. |
+| Music, ambience, positional sound, voice and video | [Fort Nikel mix](M10-ENVIRONMENT-MEDIA.md#g6-fort-nikel-combat-music), Rohssan’s greeting, earlier title and loading visits | Full ambient and sound-class matrix, other playlist transitions and alternative speech conditions. |
+| M19 menus, HUD and interaction | [M19 audit](M19-UI-EVIDENCE.md#frozen-m19-integration) covers 51 layouts at three sizes, with original pairs for 47. [G7](M19-UI-EVIDENCE.md#g7-quick-key-wheel-with-matched-input) adds a held-number and controller replay. | The [M19 completion plan](M19-UI-COMPLETION-PLAN.md) retains the wide placement difference, the four unpaired layouts and additional interaction and input comparisons. |
+
+The candidate was `c270683446` with source fingerprint `395b8d4e8800`
+and runtime SHA-256 `3024206cb56d`. The integration run passed all
+3,592 component tests, 2,672 engine tests with installed Oblivion data,
+1,235 ASan/UBSan ESM4 component tests with leak detection disabled,
+and 1,218 Python tests. See
+`build/evidence/b-01b1e0a2d8/milestone-g-integration-01/verification.json`.
+
+The voiced normal-input replay started at New and reached the third
+escort ambush. Its Gameplay menu set difficulty to −82. The archive pairs
+for the title and race confirmation match pixel for pixel at 640×360.
+The Emperor dialogue, inventory, Natural Caverns and rolling-log trigger
+also show the expected choices or targets. Actor placement and camera
+framing differed in some pairs. See `milestone-g-opening-pair-1.png`
+through `milestone-g-opening-pair-6.png` in the evidence root.
+
+In `milestone-g-new-continue-01`, automated movement stalled at
+section 55 while a low-Health tutorial prompt was open. Return dismissed
+it. Healing and jumping were additional ordinary inputs that cleared the
+stair. Assassin 017752 killed the player in section 56 while the driver
+waited for stage 52. The engine exited after the death, so the result
+has exit code 0 and incomplete actions. The reproduced prompt and
+ordinary interventions are in `milestone-g-segment55-observation-01.png`
+and `milestone-g-interventions.log`.
+
+The focused recovery `milestone-g-escort-recovery-02` cold-loaded
+`milestone-g-new-continue-01/course/retained-saves/3-0093-Quicksave.omwsave`
+(`4ebc3784b114`) before the stair. The separate profile used the engine's
+default difficulty of 0. The escort killed assassin 01770C before
+the stair, the player reached stage 54 with full Health, and later took
+the Amulet and confirmed the class at stage 88. In section 65 the player
+remained near (−807.7, 355.4, 6614.2) while rat 066A04 attacked at the
+sewer step. Added ordinary healing and jumps did not clear it. The rat
+killed the player. The smallest retained restart is
+`milestone-g-escort-recovery-02/course/retained-saves/3-0021-Quicksave.omwsave`
+(`60a167240c38`), at waypoint 11 with 102.04 Health before the stall.
+Keep `milestone-g-segment65-observation.png` with that save.
+
+The current candidate has no completed New through Continue replay.
+The prior pc68 success remains historical evidence. The two current
+failures establish where to resume and leave the cause of the movement
+stalls open. The full visual contract also remains open.
