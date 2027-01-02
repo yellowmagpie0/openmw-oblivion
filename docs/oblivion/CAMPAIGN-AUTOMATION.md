@@ -2001,3 +2001,29 @@ separate from this failed invocation.
 The three invocation reports and their process logs, the confirmation
 screenshots, and both shore branches are under
 `build/evidence/b-01b1e0a2d8`.
+
+### Normal-difficulty shore clearance
+
+`h3-aya-shore-clearance-03` started from Aya's verified sewer exit
+(`a8d4805950d4`). Aya killed both mud crabs at normal difficulty. The
+second fight used a dive around the submerged obstruction. Keep
+`ShoreSecondCrabDown` (`de4a0ab86570`) before the return to land and
+`ShoreDryBeforeWait` (`72315db55951`) for the wait refusal. At the latter
+save, the remaining engagements were Imp 06C603 and slaughterfish 06C64F.
+
+The read-only navigation query in `h3-aya-shore-clearance-05` found a
+route back onto the bank. Ordinary movement reached `WestRidge`
+(`a6f657480298`) in the sewer exit cell, with the Amulet and delivery
+stage 20. At that point the travel restriction still applied.
+`h3-aya-shore-clearance-07` cold-loaded the ridge save and followed the
+inland route. The wait check allowed rest, which restored Health to 110.
+The world map then took Aya to Weynon Priory. A Door in Niben Bay opened
+a quest notice on arrival. Return resumed play, and
+`WeynonTravelAfterRetreat` (`056071f5dc44`) retained the Amulet and
+delivery stage 20 in the Weynon exterior.
+
+The main runner now reuses the inland route when starting at the ridge
+and acknowledges the specific quest notice when it appears after travel.
+The 190 main-quest tests and 29 campaign runtime and map tests passed.
+`h3-main-campaign-04` starts the full course from the original `WestRidge`
+save at normal difficulty, with two retries allowed and no rewinds.

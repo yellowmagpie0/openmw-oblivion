@@ -9,6 +9,23 @@ from verify_noon_inscription import form
 
 
 class DeliveryTest(unittest.TestCase):
+    def test_weynon_retreats_from_the_ridge_before_using_the_map(self):
+        from unittest.mock import Mock, call, patch
+
+        route = course.route('shore-retreat')
+        for position, retreat in (('45319.48, 83640.67, 562.77', True), ('47073, 82958, 298', False)):
+            with self.subTest(position=position), patch.object(course.time, 'sleep'):
+                game = Mock()
+                game.wait.return_value = (None, position)
+                with patch.object(course, 'travel', game.use_map):
+                    course.weynon(game)
+
+                path = [call.move(f'trek {x} {y} {z}', 55) for x, y, z in route[1:]] if retreat else []
+                path += [call.rest(1)] if retreat else []
+                game.assert_has_calls([*path, call.use_map(game, 'Weynon Priory',
+                    arrival_notice=f'setstage quest={course.FORM}0133bf stage=10'), call.move('talk 02461d', 60)])
+                self.assertEqual(game.rest.call_count, int(retreat))
+
     def test_west_road_checks_the_bend_and_rear_guard_before_resting(self):
         from unittest.mock import Mock, call, patch
         g = Mock()

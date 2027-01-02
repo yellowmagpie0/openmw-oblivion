@@ -13,10 +13,19 @@ from verify_weynon_amulet_handoff import AMULET, DELIVER, FIND_HEIR, HOUSE, coun
 
 
 def weynon(g):
-    g.wait(0, 'Course player ICPrisonSewerExit01 ', 180)
+    player = g.wait(0, r'Course player ICPrisonSewerExit01 \(([^)]+)\)', 180)
     time.sleep(4)
     g.shot('shore')
-    travel(g, 'Weynon Priory')
+    retreat = route('shore-retreat')
+    position = tuple(float(value) for value in player[1].split(','))
+    if math.dist(position, retreat[0]) < 100:
+        # This approach save is still within combat range. Climb inland
+        # before opening the map so the ordinary travel restriction applies.
+        for x, y, z in retreat[1:]:
+            g.move(f'trek {x} {y} {z}', 55)
+        g.rest(1)
+    # The elapsed journey can uncover A Door in Niben Bay before play resumes.
+    travel(g, 'Weynon Priory', arrival_notice=f'setstage quest={FORM}0133bf stage=10')
     # A door's origin is above the floor. Walk into activation range using the
     # same pathfinding and activation command as a conversation.
     pos = g.move('talk 02461d', 60)

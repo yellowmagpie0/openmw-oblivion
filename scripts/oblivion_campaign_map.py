@@ -2,6 +2,7 @@
 import ctypes as c
 import ctypes.util
 import io
+import re
 import subprocess
 import time
 
@@ -51,7 +52,7 @@ class Text:
             self.release(raw)
 
 
-def travel(game, destination):
+def travel(game, destination, *, arrival_notice=None):
     game.key('F4')
     time.sleep(.9)
 
@@ -88,4 +89,12 @@ def travel(game, destination):
     result = game.wait(pos, r'Fast travelled to (.+?) \(', 100)
     if result[1] != destination:
         raise RuntimeError(f'Wrong destination {result[1]}')
+    if arrival_notice:
+        after_travel = game.mark()
+        if arrival_notice not in game.since(pos):
+            event = game.wait(after_travel, r'Course player |' + re.escape(arrival_notice), 90)
+            if event[0] == 'Course player ':
+                return
+        time.sleep(2)
+        game.key('Return')
     game.wait(game.mark(), 'Course player ', 90)

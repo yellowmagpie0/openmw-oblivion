@@ -859,6 +859,11 @@ before delivering the Amulet. The first two exposed old map
 controls. The repair verified Weye to Weynon on the current
 build. Aya's branch still had an active enemy engagement.
 Keep `f048/ShoreWest` (`607fd5cf7c2d`) and blocker 06E407.
+The [normal shore clearance](CAMPAIGN-AUTOMATION.md#normal-difficulty-shore-clearance)
+defeated both mud crabs and used an inland retreat to clear the travel
+restriction. Weynon travel passed from the ordinary world map. Keep
+`h3-aya-shore-clearance-05/WestRidge` (`a6f657480298`) as the input
+to the full `h3-main-campaign-04` invocation.
 
 **H4 [persistence stress](M4-RUNTIME-STATE.md#h4-fallen-rock-cave-persistence-stress)
 passed.** All 100 F5/F9 pairs passed the player, quest, inventory, cave

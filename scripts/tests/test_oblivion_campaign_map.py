@@ -58,3 +58,19 @@ class MapTest(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, 'Wrong destination Skingrad'):
             campaign_map.travel(game, 'Kvatch')
+
+    @patch.object(campaign_map.time, 'sleep')
+    def test_arrival_returns_to_play_after_the_configured_quest_notice(self, sleep):
+        notice = 'setstage quest=content:oblivion.esm:0133bf stage=10'
+        for observation in (notice, 'Course player '):
+            with self.subTest(observation=observation):
+                game = Mock()
+                game.since.return_value = ''
+                game.wait.side_effect = [(None, '42', 'Weynon Priory'), (None, 'Weynon Priory'),
+                                         (observation,), (None,)]
+                campaign_map.travel(game, 'Weynon Priory', arrival_notice=notice)
+                keys = ['F4', 'Page_Down', 'Return']
+                if observation == notice:
+                    keys.append('Return')
+                    game.wait.assert_called_with(game.mark.return_value, 'Course player ', 90)
+                self.assertEqual(game.key.call_args_list, [call(key) for key in keys])

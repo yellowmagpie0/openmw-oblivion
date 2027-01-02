@@ -10,7 +10,7 @@ performance result below both targets.
 | Milestone | Evidence that carries forward | Remaining acceptance |
 | --- | --- | --- |
 | M20 base-game engine coverage | The [Milestone A audit](MILESTONE-A-GAPS.md) classified the official corpus. D through H added focused and live coverage for powers, combat, AI, crime, ownership, respawn, terrain and UI. | Reconcile the remaining reachable commands, conditions, data fields, effect combinations, leveled encounters and presentation paths. The basic live scenarios and historical static counts cover different populations. |
-| M21 main quest | The [linked campaign](MAIN-QUEST-PLAYTHROUGH-HISTORY.md) reached the ending and reloaded. H2 repaired the Gutted Mine driver and verified both vampire deaths. | The [current New replay and recovery](M19-UI-EVIDENCE.md#milestone-g-visual-coverage-review) stopped at the escort and sewer fights. [H3](CAMPAIGN-AUTOMATION.md#h3-main-campaign-invocation-and-map-driver) repaired map input but reached zero verified chapters in the full invocation. On Aya's Shore branch enemy 06E407 kept travel blocked. A current end-to-end course and major-stage original comparisons remain open. |
+| M21 main quest | The [linked campaign](MAIN-QUEST-PLAYTHROUGH-HISTORY.md) reached the ending and reloaded. H2 repaired the Gutted Mine driver and verified both vampire deaths. The [normal shore clearance](CAMPAIGN-AUTOMATION.md#normal-difficulty-shore-clearance) recovered Weynon travel from an earned sewer exit. | The [normal tutorial continuation](M19-UI-EVIDENCE.md#section-55-stair-and-the-final-escort-gate) stopped at the final escort gate. The earlier H3 invocations verified zero chapters. A current end-to-end course and major-stage original comparisons remain open. |
 | M22 factions and Arena | The [Arena](ARENA-PLAYTHROUGH.md#champion) ran all 21 paid bouts at normal difficulty. Archived Fighters, Mages and Thieves routes reached their leadership handoffs, and the [Brotherhood driver](CAMPAIGN-AUTOMATION.md) passed through the weekly reset. | Alternate contracts, expulsions, re-entry and other consequential branches remain open. Mage and Thief course evidence is at −100 difficulty. The current single-invocation checks cover only the recorded subsets. |
 | M23 base quests | The editable inventory has 114 outcomes among 217 playable base quests, including faction and main quests. Across base and official add-ons it has 151 outcomes among 270 playable quests, up from 137 in the A review. | Another 119 playable records across the official corpus lack a recorded outcome. Branches remain open even where a primary outcome exists. The [inventory](../../scripts/data/oblivion_compat/coverage/) retains per-quest gaps. |
 | M24 Shivering Isles | Both [archived succession endings](SHIVERING-ISLES-PLAYTHROUGH.md#final-cold-loads) persisted. D4 verified Manipulate Weather with installed data, including the buff, expiry, realm departure and daily-use persistence. The D review recorded 19 of 35 playable outcomes. | Sixteen playable quests lack an outcome. Other weather rolls, the next-day reset, protection and realm-wide visuals remain open. The isolated original executable stopped at Steam startup error `P:0000065432`. |
@@ -30,14 +30,13 @@ for a separate comparison.
 
 ## Next runnable reproduction
 
-Start with the retained normal-difficulty waypoint 11 save
-`milestone-g-escort-recovery-02/course/retained-saves/3-0021-Quicksave.omwsave`
-(`60a167240c38`) under `build/evidence/b-01b1e0a2d8`. Load a private
-copy with installed Oblivion data. Replay the ordinary-input approach
-to the section 65 sewer step and capture movement, contact and the
-attack from rat 066A04 around (−807.7, 355.4, 6614.2). Preserve that
-input before changing the movement or combat path. A verified recovery
-can then support a fresh New through Continue replay.
+Start with the retained normal-difficulty escort save
+`milestone-g-cavern-patrol-recovery-05/course/retained-saves/3-0043-Quicksave.omwsave`
+(`92d077264cfe`) under `build/evidence/b-01b1e0a2d8`. Load a private
+copy with installed Oblivion data. Track Glenroy's escort package to
+marker F, assassin 017752, and the package callback that advances
+Charactergen to stage 52. Compare the blocked branch with the successful
+callback in `milestone-g-escort-recovery-02`.
 
 The H9 tested source is `8647741a96`. The receipt, test inventories and
 runtime hashes are in `build/evidence/b-01b1e0a2d8/h9-linux-integration-01`.
