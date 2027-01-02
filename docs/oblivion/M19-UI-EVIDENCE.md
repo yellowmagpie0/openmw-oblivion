@@ -2389,3 +2389,19 @@ The route entered section 43 at normal difficulty. Keep
 `course/retained-saves/3-0003-Quicksave.omwsave` (`aa6b02b9d2e5`) and
 `course/s42-bolt.png`. All 34 focused UI tests passed. The continuous
 title replay remains open.
+
+### Section 45 supplies after reload
+
+The section 42 continuation restored full Health, then stopped at the
+supplies check. Its cold profile started Inventory on All, while the
+continuous route had selected Potions in section 40. Keep
+`milestone-g-cavern-patrol-recovery-04/course/retained-saves/3-0005-Quicksave.omwsave`
+(`97e8be9a4754`) before opening Inventory.
+
+`milestone-g-cavern-patrol-recovery-05` loaded that save at difficulty 0,
+selected Potions with three controller presses, and consumed Respite and
+Sorcery. The observer verified both removals and Magicka restoration.
+The player entered section 46 after recovering full Health and Magicka.
+Keep `course/retained-saves/3-0004-Quicksave.omwsave` (`b36bc5bcb8a8`),
+`resume41.json`, and `course/s45-hands.png` from the latter run. All
+1,218 Python tests passed in `g-normal-python-integration-02`.

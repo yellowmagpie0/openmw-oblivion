@@ -18,6 +18,9 @@ modal interrupted healing. The focused recovery killed the patrol and
 entered section 42. The [cavern shot recovery](M19-UI-EVIDENCE.md#section-42-cavern-shot-recovery)
 then killed the ledge goblin and entered section 43. Keep its earned
 quicksave (`aa6b02b9d2e5`) and the preceding patrol quicksave (`53cf17b76701`).
+The [supplies recovery](M19-UI-EVIDENCE.md#section-45-supplies-after-reload)
+then reached section 46 at full Health and Magicka. Its quicksave is
+`b36bc5bcb8a8`.
 The bridge restart is the normal-difficulty
 `milestone-g-escort-recovery-02/course/retained-saves/3-0021-Quicksave.omwsave`
 (`60a167240c38`) in `build/evidence/b-01b1e0a2d8`.
