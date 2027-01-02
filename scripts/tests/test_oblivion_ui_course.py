@@ -261,6 +261,15 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertIn("aim(ui.cavernShot(rat))", self.lua)
         self.assertNotIn("c", [a.get("value") for a in walk(steps[gate]["actions"])])
 
+    def test_cavern_patrol_dismisses_a_notice_interrupting_a_cast(self):
+        decision, = [a for a in walk(self.course_data["actions"])
+                     if "Patrol decision=" in a.get("pattern", "") and "continue" in a.get("cases", {})]
+        self.assertRegex("Escape segment 41:\tWest course phase 2:\tPatrol decision=continue", decision["pattern"])
+        self.assertIn({"type": "key", "value": "Return"}, decision["cases"]["continue"])
+        self.assertEqual([a["value"] for a in decision["cases"]["heal"] if a["type"] == "key"], ["c"])
+        self.assertTrue(all(a["type"] != "repeat_until_log" for a in decision["cases"]["heal"]))
+        self.assertIn("if core.isWorldPaused() then choice='continue'\n elseif done", self.lua)
+
     def test_escort_consumes_one_fresh_recovery_before_returning_to_combat(self):
         recovery, = [a for a in self.course_data["actions"] if "Fresh escort health restored" in a.get("pattern", "")]
         self.assertEqual(recovery["type"], "repeat_until_log")

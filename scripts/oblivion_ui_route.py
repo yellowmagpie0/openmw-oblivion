@@ -349,6 +349,12 @@ def caverns(segment, a):
         cases["attack"][8]["seconds"] = 1.5
         cases["attack"][10]["seconds"] = .94
         cases["wait"] = cases["move"]
+        # A low-health prompt can intercept a cast. Sample the game again
+        # after each attempt so the patrol loop can dismiss that prompt.
+        cases["continue"] = DISMISS
+        cases["heal"] = [release("w"), MOUSE_UP, {"type": "mouse_up", "button": 3}, key("c"), sleep(1.5)]
+        decision = attack["actions"][0]
+        decision["pattern"] = decision["pattern"].replace("heal|", "continue|heal|", 1)
         attack.update(maximum_iterations=210, timeout_seconds=600)
         return [*a[:210], WEAPON, *a[210:]]
     if segment == 42:

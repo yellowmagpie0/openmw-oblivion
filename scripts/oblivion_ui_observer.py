@@ -215,6 +215,10 @@ def adapt_observer(source):
     approach(chunks, 24)
     approach(chunks, 25)
     approach(chunks, 26)
+    chunks[41] = change(chunks[41], " if done then choice='done'", """ if core.isWorldPaused() then choice='continue'
+ elseif done then choice='done'""")
+    chunks[41] = change(chunks[41], "if done then print('Patrol controlled encounter complete') end",
+                        "if choice=='done' then print('Patrol controlled encounter complete') end")
     exit_route(chunks)
     header = "local ui=(function()\n" + HELPER.read_text() + "\nend)()\n"
     return (header + "".join(chunks)).replace("{", "{{").replace("}", "}}")

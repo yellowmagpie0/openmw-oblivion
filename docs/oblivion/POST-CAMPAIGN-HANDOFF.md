@@ -12,8 +12,11 @@ then defeated 0666A7 and entered section 66. The [lower-bank recovery](M19-UI-EV
 walked up the navigable slope and rejoined the route to the exit.
 The recovered [exit and fresh Continue](M19-UI-EVIDENCE.md#recovered-sewer-exit-and-continue)
 passed from `milestone-g-sewer-step-recovery-03/exterior-earned/Quicksave.omwsave`
-(`a8d4805950d4`). The next G check starts a full normal-difficulty New
-through Continue replay. The bridge restart is the normal-difficulty
+(`a8d4805950d4`). The normal-difficulty title replay reached the [section 41
+patrol](M19-UI-EVIDENCE.md#section-41-cavern-patrol-recovery) before a
+modal interrupted healing. The focused recovery killed the patrol and
+entered section 42. Resume from its earned quicksave (`53cf17b76701`).
+The bridge restart is the normal-difficulty
 `milestone-g-escort-recovery-02/course/retained-saves/3-0021-Quicksave.omwsave`
 (`60a167240c38`) in `build/evidence/b-01b1e0a2d8`.
 
@@ -823,8 +826,9 @@ reached section 56 before an assassin killed the player.
 A focused cold recovery passed the ambush and class handoff
 and reached section 65. Keep its receipt-verified waypoint 11
 save `3-0021-Quicksave` (`60a167240c38`) for the sewer rat
-stall. New through Continue on the current candidate and full
-visual acceptance remain open.
+stall. The latest normal-difficulty title run reached section 41 and
+the focused recovery reached section 42. New through Continue and
+full visual acceptance remain open.
 
 **H1 [stage-22 cold-load comparison](MAIN-QUEST-PLAYTHROUGH-HISTORY.md#h1-stage-22-cold-load-comparison).**
 Two processes produced identical snapshots. Player and quest

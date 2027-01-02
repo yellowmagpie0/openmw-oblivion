@@ -2358,3 +2358,22 @@ The title run `milestone-g-new-continue-02` was stopped at section 1.
 The inherited Gameplay menu inputs changed difficulty from 0 to −82.
 The normal course still visits and captures the Gameplay menu. It now
 leaves the slider at 0 and rejects a nonzero difficulty change in the log.
+
+### Section 41 cavern patrol recovery
+
+`milestone-g-new-continue-03` started at New, kept difficulty at 0,
+and reached the cavern patrol with 80 Health. The first two healing casts
+released. A modal then blocked further cast input, and the driver stopped
+after eight attempts. Keep the preceding quicksave
+`course/retained-saves/3-0073-Quicksave.omwsave` (`89887321548e`) and
+`course/scenario.json`. The title replay retained 72 receipt-matched saves.
+The Python integration run passed 1,217 tests in `g-normal-python-integration-01`.
+
+The patrol driver now makes one cast attempt and samples the game again.
+If a modal has paused play, the next action dismisses it with Return.
+`milestone-g-cavern-patrol-recovery-02` loaded the retained save at difficulty 0,
+credited Aya with killing patrol goblin 03B543, and reached section 42 at
+60.00 Health. The modal did not recur on this replay. All 34 focused UI
+tests passed, including the check for prompt dismissal. Keep the earned
+`course/userdata/saves/Aya/Quicksave.omwsave` (`53cf17b76701`) from the
+recovery. Section 42 onward and a continuous title replay remain open.
