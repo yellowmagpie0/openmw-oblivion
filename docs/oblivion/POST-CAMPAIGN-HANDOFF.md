@@ -21,6 +21,10 @@ quicksave (`aa6b02b9d2e5`) and the preceding patrol quicksave (`53cf17b76701`).
 The [supplies recovery](M19-UI-EVIDENCE.md#section-45-supplies-after-reload)
 then reached section 46 at full Health and Magicka. Its quicksave is
 `b36bc5bcb8a8`.
+The [stair recovery](M19-UI-EVIDENCE.md#section-55-stair-and-the-final-escort-gate)
+passed a cold replay. The longer continuation stopped at the section 56
+escort gate with Charactergen at 50. Keep `92d077264cfe` for that gate and
+use the verified exterior save `a8d4805950d4` for the H3 shore clearance.
 The bridge restart is the normal-difficulty
 `milestone-g-escort-recovery-02/course/retained-saves/3-0021-Quicksave.omwsave`
 (`60a167240c38`) in `build/evidence/b-01b1e0a2d8`.

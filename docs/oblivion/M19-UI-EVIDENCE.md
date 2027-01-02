@@ -2405,3 +2405,27 @@ The player entered section 46 after recovering full Health and Magicka.
 Keep `course/retained-saves/3-0004-Quicksave.omwsave` (`b36bc5bcb8a8`),
 `resume41.json`, and `course/s45-hands.png` from the latter run. All
 1,218 Python tests passed in `g-normal-python-integration-02`.
+
+### Section 55 stair and the final escort gate
+
+The normal-difficulty continuation advanced through the Warrior birthsign
+and Charactergen stage 50. Aya killed assassin 01770C, then came to a stop
+below waypoint 7 at (1749.19, 7363.74, −1244.76) with 53.49 Health.
+An ordinary F5 retained `milestone-g-cavern-patrol-recovery-05/course/retained-saves/3-0041-Quicksave.omwsave`
+(`e5a6dd2b30dd`). A forward jump cleared the lip. Both added inputs are
+recorded in that run's `interventions.log`.
+
+`milestone-g-escort-stair-recovery-01` cold-loaded the same save at
+difficulty 0 and cleared waypoint 7 using the driver's new jump condition.
+It entered section 56 with the same Health. Keep the focused
+`resume55.json`, `verification.json`, and ending quicksave (`e76303383eb1`).
+All 34 focused UI tests passed.
+
+The longer continuation then waited 180 seconds for Charactergen stage 52.
+Glenroy did not finish his escort package, and assassin 017752 was alive.
+The installed Glenroy script advances stage 52 on completion of the escort
+package to marker F. The earlier `milestone-g-escort-recovery-02` had both
+assassins dead before the package callback and reached stage 54. Keep
+`milestone-g-cavern-patrol-recovery-05/course/retained-saves/3-0043-Quicksave.omwsave`
+(`92d077264cfe`) as the current escort reproduction. The earlier normal
+sewer exit and fresh Continue remain available for the main campaign.

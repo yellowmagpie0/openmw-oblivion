@@ -513,11 +513,13 @@ end
 function ui.escortPassage(step, point, aim)
     local foe = nearest({0x1770c, 0x17752}, 118)
     local p = self.position
+    local delta = point - p
     local x, y = aim(foe and foe.position + vec(0, 0, 75) or vec(point.x, point.y, p.z + 100))
     local action = ui.bankAction(false, point, x)
     if foe then
         action = math.abs(x) < 400 and math.abs(y) < 540 and 'strike' or 'align'
-    elseif step == 6 and (point - p):length() < 90 and math.abs(x) < 500 then
+    elseif math.abs(x) < 500 and (step == 6 and delta:length() < 90
+        or step == 7 and delta.z > 45 and delta:length() < 160) then
         action = 'jump'
     end
     print('UI passage ' .. action)
