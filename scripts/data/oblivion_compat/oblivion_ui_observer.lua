@@ -409,6 +409,9 @@ function ui.cavernShot(target)
         print('UI cavern shot clear')
     elseif p.x < 4440 then
         print('UI cavern shot advance')
+        -- The patrol can leave the player west of the ledge. Follow the
+        -- approach from the corridor before aiming down at the target.
+        return vec(4589, 2872, p.z + 100)
     else
         print('UI cavern shot sidestep')
     end

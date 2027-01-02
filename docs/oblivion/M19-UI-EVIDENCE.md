@@ -2376,4 +2376,16 @@ credited Aya with killing patrol goblin 03B543, and reached section 42 at
 60.00 Health. The modal did not recur on this replay. All 34 focused UI
 tests passed, including the check for prompt dismissal. Keep the earned
 `course/userdata/saves/Aya/Quicksave.omwsave` (`53cf17b76701`) from the
-recovery. Section 42 onward and a continuous title replay remain open.
+recovery.
+
+### Section 42 cavern shot recovery
+
+The cold continuation `milestone-g-cavern-patrol-recovery-03` aimed
+through the north wall from the west side of the ledge and exhausted its
+movement attempts. From the same save, `milestone-g-cavern-patrol-recovery-04`
+followed the recorded approach around the wall, found a clear shot, and
+cast scroll 0888BF. Native combat credited Aya with killing goblin 03B541.
+The route entered section 43 at normal difficulty. Keep
+`course/retained-saves/3-0003-Quicksave.omwsave` (`aa6b02b9d2e5`) and
+`course/s42-bolt.png`. All 34 focused UI tests passed. The continuous
+title replay remains open.

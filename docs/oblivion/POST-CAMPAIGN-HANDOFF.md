@@ -15,7 +15,9 @@ passed from `milestone-g-sewer-step-recovery-03/exterior-earned/Quicksave.omwsav
 (`a8d4805950d4`). The normal-difficulty title replay reached the [section 41
 patrol](M19-UI-EVIDENCE.md#section-41-cavern-patrol-recovery) before a
 modal interrupted healing. The focused recovery killed the patrol and
-entered section 42. Resume from its earned quicksave (`53cf17b76701`).
+entered section 42. The [cavern shot recovery](M19-UI-EVIDENCE.md#section-42-cavern-shot-recovery)
+then killed the ledge goblin and entered section 43. Keep its earned
+quicksave (`aa6b02b9d2e5`) and the preceding patrol quicksave (`53cf17b76701`).
 The bridge restart is the normal-difficulty
 `milestone-g-escort-recovery-02/course/retained-saves/3-0021-Quicksave.omwsave`
 (`60a167240c38`) in `build/evidence/b-01b1e0a2d8`.
