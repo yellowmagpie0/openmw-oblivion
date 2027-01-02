@@ -1413,6 +1413,10 @@ namespace MWWorld
         ESM::RefId extWorldspace = mWorld.getCurrentWorldspace();
 
         int cellSize = ESM::getCellSize(extWorldspace);
+        // At a grid change the center of the next outer cell is still beyond
+        // the current grid radius. Account for that radius before adding the
+        // preload margin, including the wider TES4 active grid.
+        const float loadDist = cellSize / 2 + mHalfGridSize * cellSize - mCellLoadingThreshold + mPreloadDistance;
 
         for (int dx = -halfGridSizePlusOne; dx <= halfGridSizePlusOne; ++dx)
         {
@@ -1429,7 +1433,6 @@ namespace MWWorld
                 dist = std::min(dist,
                     std::max(std::abs(thisCellCenter.x() - predictedPos.x()),
                         std::abs(thisCellCenter.y() - predictedPos.y())));
-                float loadDist = cellSize / 2 + cellSize - mCellLoadingThreshold + mPreloadDistance;
 
                 if (dist < loadDist)
                     preloadCell(mWorld.getWorldModel().getExterior(cellIndex));

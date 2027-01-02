@@ -252,6 +252,25 @@ for profiling the streaming stalls. The frame timings alone do not
 identify which part of the grid update consumed the time. See
 `h7-grid-stalls-01.json` for the frame and route alignment.
 
+### Exterior preload radius
+
+The exterior preloader used the distance for a one-cell active radius.
+Oblivion's radius is two cells, which put the incoming cell centers
+outside that distance until the grid changed. The distance now uses the
+active radius and the same configured preload margin. Morrowind's
+one-cell calculation gives the same distance as before.
+
+On the same Weye save and settings, the revised executable
+`4d5cbe2d0dc9` recorded 33.24 FPS median, 29.10 FPS mean, and a 5.47 FPS
+1% low in `h7-perf-index-08-clean`. The worst frame was 1,092 ms.
+The serial diagnostic passes scheduled zero exterior preloads on the
+prior executable and 20 on the revision, with 19 consumed when their
+cells loaded. The diagnostics recorded 30.02 and 32.74 FPS median,
+respectively, with instrumentation enabled on both. The revised pass
+still spent up to 878 ms in a script update. See
+`h7-preload-diagnostic-report.json` and `h7-preload-radius-focused-01`,
+which passed 21 engine tests.
+
 The integration build passed 3,574 component and 2,664 engine tests.
 The installed data added 18 menu tests and 10 magic and resolver tests.
 The inventories matched and no tests failed or skipped. See

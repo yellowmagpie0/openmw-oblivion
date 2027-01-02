@@ -873,7 +873,10 @@ process and matched the checked gameplay state.
 went from 8.26 FPS median to 33.08 and 34.12 FPS. The 1% lows were 5.60
 and 5.78 FPS and the worst frames remained near one second. Keep
 `f041/WeyeBridgeShore`, `h7-weye-high.cfg`, and `h7-perf-index-07-clean`
-and `h7-perf-index-07-repeat`. The M27 60/45 FPS gate remains open.
+and `h7-perf-index-07-repeat`. The [preload radius fix](M9-EXTERIOR-WORLD.md#exterior-preload-radius)
+restored 19 incoming-cell preloads in the timed diagnostic. The clean
+revision measured 33.24 FPS median and 29.10 FPS mean, with a 5.47 FPS
+1% low. The M27 60/45 FPS gate remains open.
 
 **H8 [Linux installation](M3-STANDALONE-BOOT.md#h8-clean-linux-package)
 passed.** The first-run launcher found the standard Steam Oblivion
